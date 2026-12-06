@@ -61,7 +61,7 @@ public final class SequenceParser {
       Pattern.CASE_INSENSITIVE);
   private static final Pattern NOTE = Pattern.compile("^(note|hnote|rnote)\\s+(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern END_BLOCK = Pattern.compile("^end\\s*(\\w+)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern AUTONUMBER_START = Pattern.compile("^\\d+(\\.\\d+)*$");
+  private static final Pattern AUTONUMBER_START = Pattern.compile("^\\d++(?:\\.\\d++)*+$");
   private static final Set<String> FOREIGN_KEYWORDS = Set.of("class", "interface", "enum", "abstract", "annotation",
       "state", "component", "node", "package", "rectangle", "usecase", "object", "artifact", "cloud", "folder", "frame",
       "storage", "agent", "card", "file", "hexagon", "label", "stack", "together", "namespace", "map", "json", "yaml",
@@ -119,7 +119,7 @@ public final class SequenceParser {
       SourceLine at = f.at != null ? f.at : run.current();
       Issue issue = at != null ? at.report(Issue.Severity.ERROR, file, f.getMessage())
           : Issue.error(file, 0, f.getMessage());
-      return new ParseResult(ParseResult.Outcome.ERROR, Optional.empty(), List.of(issue));
+      return new ParseResult(ParseResult.Outcome.ERROR, Optional.empty(), List.of(issue), f.nestingLimitExceeded);
     } catch (LayoutClock.Expired e) {
       throw e;
     } catch (RuntimeException | StackOverflowError e) {
@@ -460,7 +460,7 @@ public final class SequenceParser {
       while (e < t.length() && !Character.isWhitespace(t.charAt(e))) {
         e++;
       }
-      return t.substring(p, e).matches("[ox]?(?:[-<>/\\\\?\\]]|\\[[^\\]]*\\])+[ox]?");
+      return t.substring(p, e).matches("[ox]?(?:[-<>/\\\\?\\]]|\\[[^\\]]*+\\])++[ox]?");
     }
 
     private static boolean looksLikeLink(String t) {
@@ -1100,7 +1100,7 @@ public final class SequenceParser {
       count();
       if (boxStack.size() >= limits.maxNestingDepth()) {
         // the layout walks the chain of enclosing boxes for every box: thousands of levels took minutes (decision 1347)
-        throw Fail.of("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)");
+        throw Fail.nestingLimit(limits.maxNestingDepth());
       }
       boxes.add(new Box(blankToNull(title), color, boxStack.isEmpty() ? -1 : boxStack.peek(), sl));
       boxStack.push(boxes.size() - 1);
@@ -1158,6 +1158,9 @@ public final class SequenceParser {
     }
 
     private void group(Matcher m, SourceLine sl) {
+      if (groups.size() >= limits.maxNestingDepth()) {
+        throw Fail.nestingLimit(limits.maxNestingDepth());
+      }
       Item.GroupKind kind = Item.GroupKind.valueOf(m.group(1).toUpperCase(Locale.ROOT));
       String color = null;
       boolean attachedColor = false;

@@ -232,7 +232,9 @@ class DataDiagramsTest {
     }
     wide.append(']');
     RenderResult r = render("@startjson\n" + wide + "\n@endjson\n");
-    assertFalse(r.images().isEmpty() && !r.hasErrors());
+    assertEquals(List.of(), r.issues());
+    assertEquals(1, r.images().size());
+    assertTrue(r.images().get(0).svg().contains(">2999<"));
     StringBuilder chain = new StringBuilder();
     for (int i = 0; i < 100; i++) {
       chain.append("{\"k\":");

@@ -36,8 +36,8 @@ import java.util.Optional;
  */
 public final class YamlReader {
 
-  /** Zero-based safety ceiling from the original reader. */
-  public static final int MAX_DEPTH = 100;
+  /** Stack-safety ceiling on the number of open collections. */
+  public static final int MAX_DEPTH = 101;
 
   private record Line(int indent, String text) {
   }
@@ -46,13 +46,13 @@ public final class YamlReader {
   private final DataReadBudget budget;
 
   private YamlReader(int maxValues, int maxDepth) {
-    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH + 1));
+    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH));
   }
 
   /** Reads the lines of a YAML body; empty when they are invalid or exceed the reader's limits. */
   public static Optional<DataValue> read(List<String> source, int maxValues) {
     try {
-      return read(source, maxValues, MAX_DEPTH + 1);
+      return read(source, maxValues, MAX_DEPTH);
     } catch (DataReadBudget.Exceeded e) {
       return Optional.empty();
     }

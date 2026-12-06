@@ -100,6 +100,9 @@ public final class ActivityParser {
   private static final Pattern STEREO = Pattern.compile("<<(.*?)>>");
   private static final Pattern LANE_NUMERIC = Pattern.compile("^\\|+\\s*\\d*\\s*\\|+$");
 
+  /** Bounds the recursive layout even if the caller raises the configured nesting limit. */
+  public static final int MAX_DEPTH = 128;
+
   private ActivityParser() {
   }
 
@@ -202,8 +205,8 @@ public final class ActivityParser {
 
   /** The words that open a multi-line block whose lines are text, not statements, and the words that close it. */
   private static final Pattern TEXT_BLOCK_OPEN = Pattern.compile(
-      "^(?:(?:left|right|center|centered|top|bottom)\\s+)*(?:legend|header|footer|title|caption)"
-          + "(?:\\s+(?:left|right|center|top|bottom))*\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
+      "^(?:(?:left|right|center|centered|top|bottom)\\s++)*+(?:legend|header|footer|title|caption)"
+          + "(?:\\s++(?:left|right|center|top|bottom))*+\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
   private static final Pattern TEXT_BLOCK_CLOSE = Pattern.compile(
       "^end\\s*(?:legend|header|footer|title|caption|[rh]?note|ref)\\s*$", Pattern.CASE_INSENSITIVE);
 
@@ -418,9 +421,9 @@ public final class ActivityParser {
      * fork, split, partition and its aliases; decision 1390 F3).
      */
     private void push(Frame f) {
-      if (stack.size() > limits.maxNestingDepth()) {
-        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)",
-            current);
+      int maxDepth = Math.min(limits.maxNestingDepth(), MAX_DEPTH);
+      if (stack.size() > maxDepth) {
+        throw new Fail("The diagram is nested too deeply (more than " + maxDepth + " levels)", current);
       }
       stack.push(f);
     }

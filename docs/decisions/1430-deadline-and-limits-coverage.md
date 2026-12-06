@@ -15,21 +15,30 @@ that start in time use the existing layout budgets for these two families.
 
 JSON and YAML count each source value once, including the root, every collection and every scalar. Mapping keys
 are labels. A value from a repeated YAML key counts even when a later value replaces it in the drawing.
-The readers stop when a value exceeds `maxElements`. The error is `The diagram has more than N elements` at
-the block's opening line. The block produces no image and the CLI exits with status 1. Invalid data within the
-resource limits still draws the invalid-data banner.
+The readers stop at the first value over `maxElements`, even if syntax later in the input would be invalid.
+For example, `[1,2,3,]` reaches the limit with `--max-elements 2` before the reader sees the trailing comma.
+JSON checks a scalar's token boundary before counting it. The limit produces the error
+`The diagram has more than N elements` at the block's opening line, no image and CLI exit status 1.
+Invalid data within the resource limits still draws the invalid-data banner.
 
 | Family | What `maxNestingDepth` counts |
 |-|-|
 | Mindmap | Nodes along the path from a root to the current node. Each root is level one. A node attached across a permitted gap in the written levels adds one level. |
 | WBS | Nodes along the path from the single root to the current node, with the root at level one. |
+| Activity (current syntax) | Open control-flow and partition frames, counted together. Activity enforces a stack-safety ceiling of 128 frames when the configured limit is higher. |
+| Sequence | Open participant boxes and open combined fragments are counted separately, with the outermost of each at level one. `group`, `alt`, `opt`, `loop`, `par`, `break`, and `critical` open fragments. `else` starts a branch of the same fragment. A `ref` is standalone, including its multiline text form. |
 | JSON | Open objects and arrays, with a top-level collection at level one. A scalar adds no level. |
 | YAML | Open mappings and sequences, with a top-level collection at level one. Inline sequences and sequences at the same indentation as their owning key count as collections. A scalar adds no level. |
 
 These checks use `The diagram is nested too deeply (more than N levels)`. For a tree, the error points to the
-offending node. For data, it points to the opening line. The tree parser checks the actual path before adding the node
-and retains its ceiling on written levels. The data readers check collections before descending. Their stack-safety
+offending node. For activity and sequence it points to the statement opening the frame, box or fragment. A sequence
+nesting error ends family dispatch. For data it points to the block's opening line. The tree parser checks the actual
+path before reading the label and retains its ceiling on written levels. The data readers check collections before descending. Their stack-safety
 ceilings are 201 collection levels for JSON and 101 for YAML, derived from their previous zero-based guards.
+
+Sequence layout still draws frames through 120 levels and walks deeper, permitted fragments without frames.
+It traverses the branches at that cutoff with an explicit stack, preserving branch order and per-branch lookahead.
+The sequence warning scan also visits nested fragments without recursion.
 
 Current-syntax activity, mindmap, WBS, JSON and YAML now check `maxOutputChars` after serializing the complete
 SVG, including titles and banners. An SVG that exceeds the limit produces no image and reports the same
@@ -47,6 +56,19 @@ line-free error as the other families, `the drawing is too large (more than N ch
   100-level JSON mapping. `MainOptionsTest` checks exit status 1 and the absence of both SVG files when data
   crosses `--max-elements`.
 
+## Review fixes
+
+The tree parser now finds trailing stereotypes by scanning backward, and data highlight paths scan quoted tokens
+by skipping escape pairs. The activity probe makes leading and trailing alignment repeats possessive.
+An audit of repeated-group patterns on those paths also found sequence repetitions in arrow recognition,
+automatic numbering and participant link labels. Those patterns now use stack-safe quantifiers.
+
+`DiagramLimits1430Test` exercises the three reported parser sites with lines of about 65,000 characters.
+It checks the activity ceiling at 128 and 129 frames, renders data at the 201-level JSON and 101-level YAML
+ceilings and checks the error one level higher. Sequence tests check a two-level fragment and a 3,000-level
+fragment against the configured limit. JSON tests cover incomplete scalar tokens and the first over-limit value
+in an input with later invalid syntax.
+
 ## Verification
 
 On macOS arm64 with JDK 21.0.6 and Maven 3.9.11, based on `2384496e`:
@@ -56,3 +78,8 @@ On macOS arm64 with JDK 21.0.6 and Maven 3.9.11, based on `2384496e`:
 - `./mvnw verify` passed the full reactor. Core reported 1,231 tests with 17 skipped, CLI 49 with none skipped,
   and conformance 155 with 12 skipped. Feature snapshots passed without approval or changes. The skipped tests
   require the corpus, which was unavailable in the implementation worktree.
+
+The review regressions reproduced all three long-line failures with production code from `4d301b90`.
+After the fixes, the focused run passed 145 core tests and 34 CLI tests. The full `./mvnw verify` passed with
+1,241 core tests (17 skipped), 49 CLI tests (none skipped) and 155 conformance tests (12 skipped).
+Feature snapshots again passed without approval or changes.

@@ -53,10 +53,9 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
 
   private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*#\\s*highlight\\s+(.*)$", Pattern.CASE_INSENSITIVE);
   private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]++|\\\\.)*)\"");
 
   /** Reads a block or throws a data limit error. {@code yaml} says which language the body is. */
-  public static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
+  static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
     SkinparamStore sp = new SkinparamStore();
     SkinparamReader reader = new SkinparamReader(sp);
     CommonCommandParser common = new CommonCommandParser();
@@ -112,9 +111,17 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
 
   private static List<String> path(String text) {
     List<String> out = new ArrayList<>();
-    Matcher m = QUOTED.matcher(text);
-    while (m.find()) {
-      out.add(m.group(1).replace("\\\"", "\"").replace("\\\\", "\\"));
+    int start = text.indexOf('"');
+    while (start >= 0) {
+      int end = start + 1;
+      while (end < text.length() && text.charAt(end) != '"') {
+        end += text.charAt(end) == '\\' ? 2 : 1;
+      }
+      if (end >= text.length()) {
+        break;
+      }
+      out.add(text.substring(start + 1, end).replace("\\\"", "\"").replace("\\\\", "\\"));
+      start = text.indexOf('"', end + 1);
     }
     return out;
   }

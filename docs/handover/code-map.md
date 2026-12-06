@@ -172,7 +172,7 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   tidy trees after Buchheim, Jünger, Leipert (2002) per plan §6.5; limits in decision
   [1430](../decisions/1430-deadline-and-limits-coverage.md).
 
-### `.data` — JSON and YAML (11 files, 1,900 lines)
+### `.data` — JSON and YAML (10 files, 1,837 lines)
 
 - **For:** `@startjson` / `@startyaml`: readers, the table-tree layout, `#highlight`, drawing. **Main classes:**
   `DataLayout`, `YamlReader`, `JsonReader`, `DataReadBudget` (checks `maxElements` and `maxNestingDepth` while

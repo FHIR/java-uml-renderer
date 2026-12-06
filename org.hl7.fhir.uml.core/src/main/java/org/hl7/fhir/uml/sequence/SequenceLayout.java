@@ -439,7 +439,7 @@ final class SequenceLayout {
       // a name written between double angle brackets is shown with guillemets (corpus)
       String shown = Guillemets.apply(text.toString());
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
-      shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
+      shown = shown.replaceAll("(?<!\\\\n)(?<!\n)(?:\\\\n|\n)++(?=\\]\\])", "");
       // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)
       String dta = SeqStyle.lower(st.string("defaulttextalignment", sel));
       Align nameAlign = "left".equals(dta) ? Align.LEFT : "right".equals(dta) ? Align.RIGHT : Align.CENTER;
@@ -627,8 +627,21 @@ final class SequenceLayout {
   }
 
   private void walk(List<Item> items, Placed.Frame frame, int depth) {
-    for (int ix = 0; ix < items.size(); ix++) {
-      Item it = items.get(ix);
+    record Position(List<Item> items, int index) {
+    }
+    Deque<Position> pending = null;
+    int ix = 0;
+    while (true) {
+      if (ix == items.size()) {
+        if (pending == null || pending.isEmpty()) {
+          return;
+        }
+        Position next = pending.pop();
+        items = next.items();
+        ix = next.index();
+        continue;
+      }
+      Item it = items.get(ix++);
       checkBudget();
       if (!(it instanceof Item.Note || it instanceof Item.AutoNumber || it instanceof Item.AutoActivate)) {
         // a 'note left:' / 'note right:' binds to a frame only right after its 'end' (spec 21.6: the previous item);
@@ -652,7 +665,7 @@ final class SequenceLayout {
         // a 'note right of P' that an 'activate P' follows sits beside the bar the activation opens at the last
         // message row (corpus fhircast ContentExchange*)
         noteBarFollows = false;
-        for (int k = ix + 1; k < items.size() && nt.participants().size() == 1
+        for (int k = ix; k < items.size() && nt.participants().size() == 1
             && items.get(k) instanceof Item.Lifecycle lc && lc.action() != LifecycleAction.CREATE; k++) {
           if (lc.action() == LifecycleAction.ACTIVATE && nt.participants().get(0).equals(lc.participant())) {
             noteBarFollows = true;
@@ -663,9 +676,15 @@ final class SequenceLayout {
         noteBarFollows = false;
       } else if (it instanceof Item.Group g) {
         if (depth >= MAX_DEPTH) {
-          for (Item.Branch b : g.branches()) {
-            walk(b.items(), frame, depth);
+          // Keep the existing unframed traversal beyond the drawing cutoff, using heap space for pending branches.
+          if (pending == null) {
+            pending = new ArrayDeque<>();
           }
+          pending.push(new Position(items, ix));
+          for (int b = g.branches().size() - 1; b >= 0; b--) {
+            pending.push(new Position(g.branches().get(b).items(), 0));
+          }
+          ix = items.size();
         } else {
           group(g, frame, depth);
         }

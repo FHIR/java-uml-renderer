@@ -379,6 +379,10 @@ public final class UmlRenderer {
       budgetExceeded(block, issues);
       return;
     }
+    if (r.nestingLimitExceeded()) {
+      issues.addAll(r.issues());
+      return;
+    }
     switch (r.outcome()) {
       case SEQUENCE -> {
         issues.addAll(r.issues());

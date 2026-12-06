@@ -59,7 +59,8 @@ empty `while`, `repeat` or `case` (ACT-04/j; ACT-05/l; ACT-06/i); a goto to an u
 
 **Our resource limits** (not oracle behaviour; input is untrusted): more than `maxNestingDepth` open frames of any kind (`if`, `switch`, `while`,
 `repeat`, `fork`, `split`, `partition`, `group`, `package`, `rectangle`, `card`) is the error `The diagram is nested too deeply (more than N levels)` at
-the line that opens the deepest one; more than `maxElements` elements (every statement node, every closed frame, the first action of a `repeat` and a
+the line that opens the deepest one. A stack-safety ceiling of 128 frames applies when the configured limit is higher.
+More than `maxElements` elements (every statement node, every closed frame, the first action of a `repeat` and a
 `backward` action) is `Too many elements in the diagram (limit N)`. A layout that ends after its budget is `layout budget exceeded`, never a late
 image (decision 1390). The probe that decides whether a block is an activity diagram, and the parse, poll the block's deadline at every
 line. The renderer also checks the deadline after a successful parse, before drawing. If it has passed, the block

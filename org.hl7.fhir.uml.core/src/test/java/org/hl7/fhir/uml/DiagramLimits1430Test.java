@@ -28,7 +28,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
+import org.hl7.fhir.uml.activity.ActivityParser;
+import org.hl7.fhir.uml.data.JsonReader;
+import org.hl7.fhir.uml.data.YamlReader;
+import org.hl7.fhir.uml.source.SourceLine;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -65,6 +70,7 @@ class DiagramLimits1430Test {
         Arguments.of("mindmap", "* root\n  * child", 3),
         Arguments.of("mindmap", "* root\n**** child", 3),
         Arguments.of("wbs", "* root\n** child", 3),
+        Arguments.of("uml", "participant A\ngroup outer\nopt inner\nA -> B\nend\nend", 4),
         Arguments.of("json", "{\"items\": [1]}", 1),
         Arguments.of("yaml", "items:\n  - 1", 1),
         Arguments.of("yaml", "items:\n- 1", 1),
@@ -100,23 +106,92 @@ class DiagramLimits1430Test {
 
   static Stream<Arguments> invalidCases() {
     return Stream.of(
-        Arguments.of("json", "[1,]", "JSON"),
-        Arguments.of("yaml", "a: 1\nb: |", "YAML"));
+        Arguments.of("json", "[1,]", "JSON", 2),
+        Arguments.of("json", "[truex]", "JSON", 1),
+        Arguments.of("json", "[01]", "JSON", 1),
+        Arguments.of("yaml", "a: 1\nb: |", "YAML", 2));
   }
 
   @ParameterizedTest
   @MethodSource("invalidCases")
-  void invalidDataKeepsTheBannerEvenWhenTheValueBudgetIsUsedUp(String kind, String body, String language) {
-    String drawing = svg(render(kind, body, DEFAULTS.withMaxElements(2))).replace('\u00A0', ' ');
+  void invalidDataKeepsTheBannerEvenWhenTheValueBudgetIsUsedUp(String kind, String body, String language, int elements) {
+    String drawing = svg(render(kind, body, DEFAULTS.withMaxElements(elements))).replace('\u00A0', ' ');
     assertTrue(drawing.contains("Your data does not sound like " + language + " data"));
+  }
+
+  @Test
+  void treeDepthAndStereotypesAreSafeOnLongLines() {
+    String body = "* root\n** child " + "<<s>>".repeat(13_000);
+    for (String kind : List.of("mindmap", "wbs")) {
+      assertError(render(kind, body, DEFAULTS.withMaxNestingDepth(1)), 3,
+          "The diagram is nested too deeply (more than 1 levels)");
+      assertTrue(svg(render(kind, body, DEFAULTS.withMaxNestingDepth(2))).contains(">child"));
+    }
+  }
+
+  @Test
+  void dataHighlightPathsAreSafeWithManyEscapes() {
+    String highlight = "#highlight \"" + "\\\\".repeat(32_500) + "\"\n";
+    assertTrue(svg(render("json", highlight + "{\"a\": 1}", DEFAULTS)).contains(">a<"));
+    assertTrue(svg(render("yaml", highlight + "a: 1", DEFAULTS)).contains(">a<"));
+  }
+
+  @Test
+  void theActivityProbeRecognisesTextBlocksWithManyAlignmentWords() {
+    for (String opener : List.of("left ".repeat(13_000) + "title", "title" + " left".repeat(13_000))) {
+      var lines = List.of(new SourceLine(opener, FILE, 2), new SourceLine("* title bullet", FILE, 3),
+          new SourceLine("end title", FILE, 4));
+      var parsed = ActivityParser.parse(lines, FILE, Map.of(), DEFAULTS);
+      assertEquals(ActivityParser.Outcome.NOT_ACTIVITY, parsed.outcome());
+      assertEquals(List.of(), parsed.issues());
+    }
+  }
+
+  @Test
+  void raisedDataDepthLimitsReachTheirSafetyCeilings() {
+    Limits raised = DEFAULTS.withMaxNestingDepth(100_000);
+    String json = "[".repeat(JsonReader.MAX_DEPTH) + "\"bottom\"" + "]".repeat(JsonReader.MAX_DEPTH);
+    assertTrue(svg(render("json", json, raised)).contains("bottom"));
+    assertError(render("json", "[" + json + "]", raised), 1, nestingError(JsonReader.MAX_DEPTH));
+    String yaml = "- ".repeat(YamlReader.MAX_DEPTH) + "bottom";
+    assertTrue(svg(render("yaml", yaml, raised)).contains("bottom"));
+    assertError(render("yaml", "- " + yaml, raised), 1, nestingError(YamlReader.MAX_DEPTH));
+  }
+
+  @Test
+  void raisedActivityDepthLimitsStillBoundRecursivePlacement() {
+    int ceiling = ActivityParser.MAX_DEPTH;
+    Limits raised = DEFAULTS.withMaxNestingDepth(100_000);
+    String nested = "partition titled {\n".repeat(ceiling) + ":bottom;\n" + "}\n".repeat(ceiling);
+    assertTrue(svg(render("uml", "start\n" + nested + "stop", raised)).contains("bottom"));
+    assertError(render("uml", "start\npartition outer {\n" + nested + "}\nstop", raised), ceiling + 3,
+        nestingError(ceiling));
+  }
+
+  @Test
+  void sequenceWalksThousandsOfFragmentsWhenTheLimitIsRaised() {
+    int depth = 3_000;
+    String body = "participant A\n" + "group nested\n".repeat(depth) + "A -> B : bottom\n" + "end\n".repeat(depth);
+    assertTrue(svg(render("uml", body, DEFAULTS.withMaxNestingDepth(depth))).contains("bottom"));
+    assertError(render("uml", body, DEFAULTS.withMaxNestingDepth(depth - 1)), depth + 2,
+        nestingError(depth - 1));
+  }
+
+  @Test
+  void theDataReaderStopsAtTheFirstValueOverTheLimit() {
+    assertError(render("json", "[1,2,3,]", DEFAULTS.withMaxElements(2)), 1, "The diagram has more than 2 elements");
   }
 
   @Test
   void veryDeepJsonHitsTheNestingLimitBeforeRecursingTooFar() {
     String body = ("[".repeat(100) + "\n").repeat(1_000) + ("]".repeat(100) + "\n").repeat(1_000);
-    assertError(render("json", body, DEFAULTS), 1, "The diagram is nested too deeply (more than 100 levels)");
+    assertError(render("json", body, DEFAULTS), 1, nestingError(DEFAULTS.maxNestingDepth()));
     assertError(render("json", body, DEFAULTS.withMaxNestingDepth(100_000)), 1,
-        "The diagram is nested too deeply (more than 201 levels)");
+        nestingError(JsonReader.MAX_DEPTH));
+  }
+
+  private static String nestingError(int limit) {
+    return "The diagram is nested too deeply (more than " + limit + " levels)";
   }
 
   private static RenderResult render(String kind, String body, Limits limits) {

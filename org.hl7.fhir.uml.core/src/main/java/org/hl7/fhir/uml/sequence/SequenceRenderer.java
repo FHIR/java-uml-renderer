@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.sequence;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -61,11 +62,15 @@ public final class SequenceRenderer {
   public record Page(int index, String svg) {
   }
 
-  /** The outcome: pages (empty on error or for another kind) and the issues found. */
-  public record Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues) {
+  /** The outcome: pages (empty on error or for another kind) and the issues found. A nesting error ends dispatch. */
+  public record Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues, boolean nestingLimitExceeded) {
     public Result {
       pages = List.copyOf(pages);
       issues = List.copyOf(issues);
+    }
+
+    public Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues) {
+      this(outcome, pages, issues, false);
     }
   }
 
@@ -112,13 +117,13 @@ public final class SequenceRenderer {
           + sprites.set().useLimit() + " shapes and path segments in all"));
       return new Result(ParseResult.Outcome.ERROR, List.of(), all);
     }
-    return new Result(r.outcome(), r.pages(), all);
+    return new Result(r.outcome(), r.pages(), all, r.nestingLimitExceeded());
   }
 
   private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long blockDeadline) {
     ParseResult pr = SequenceParser.parse(pre, limits, blockDeadline);
     if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
-      return new Result(pr.outcome(), List.of(), pr.issues());
+      return new Result(pr.outcome(), List.of(), pr.issues(), pr.nestingLimitExceeded());
     }
     List<Issue> issues = new ArrayList<>(pr.issues());
     SequenceDiagram d = pr.diagram().get();
@@ -273,14 +278,16 @@ public final class SequenceRenderer {
   }
 
   private static boolean hasLegacySlashNote(List<Item> items) {
-    for (Item it : items) {
-      if (it instanceof Item.Note n && n.legacySlash()) {
-        return true;
-      }
-      if (it instanceof Item.Group g) {
-        for (Item.Branch b : g.branches()) {
-          if (hasLegacySlashNote(b.items())) {
-            return true;
+    ArrayDeque<List<Item>> pending = new ArrayDeque<>();
+    pending.push(items);
+    while (!pending.isEmpty()) {
+      for (Item it : pending.pop()) {
+        if (it instanceof Item.Note n && n.legacySlash()) {
+          return true;
+        }
+        if (it instanceof Item.Group g) {
+          for (Item.Branch b : g.branches()) {
+            pending.push(b.items());
           }
         }
       }

@@ -127,13 +127,20 @@ decision 1416, before which it shared `maxExpandedChars`). A single line longer 
 
 - **Mindmap and WBS depth** counts nodes on a path from the root. Each root is level one. A mindmap node attached
   across a permitted gap in the written levels adds one level. The error points to the node that exceeds the limit.
+- **Activity depth** counts open current-syntax control-flow and partition frames together. A ceiling of 128 frames
+  applies when the configured limit is higher.
+- **Sequence depth** counts open participant boxes separately from open combined fragments. A `group`, `alt`,
+  `opt`, `loop`, `par`, `break` or `critical` opens a fragment. An `else` starts another branch at the same
+  level, and a `ref` is standalone. Exceeding either depth limit reports an error at the opening statement.
 - **JSON and YAML depth** counts nested collections. A top-level JSON object or array, or a top-level YAML mapping
   or sequence, is level one. Each nested collection adds one level, including inline YAML sequences and sequences
   written at the same indentation as their owning key. Scalars add no level. Stack-safety ceilings of 201 levels
   for JSON and 101 for YAML still apply if a caller raises the limit. The error points to the block's opening line.
 - **JSON and YAML element counts** include the root, each collection and each scalar value. Mapping keys are labels.
   A value assigned to a repeated YAML key still counts. Exceeding the limit produces an error and no image
-  (CLI exit status 1). Invalid data within the limits still draws the [invalid-data banner](syntax-json-yaml.md#data-that-is-not-understood).
+  (CLI exit status 1). The reader stops at the first over-limit value, so it can reach the limit before finding a
+  later syntax error. For example, `[1,2,3,]` with `--max-elements 2` produces the limit error. Invalid data within
+  the limits still draws the [invalid-data banner](syntax-json-yaml.md#data-that-is-not-understood).
 
 Both `maxNestingDepth` and `maxOutputChars` apply to every supported diagram family. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).
 

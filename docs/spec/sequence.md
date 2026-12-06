@@ -296,7 +296,12 @@ Format characters other than digits, `#` and tags are literal, but a `.` between
 ### 6.1 Syntax
 
 `alt`, `opt`, `loop`, `group`, `par`, `break`, `critical` open a frame; `end` closes it; `else` adds a branch (any group kind takes it; `par` uses `else`, not `and`: SEQ-19/e2, p valid, e-par-err-and error). `end` or `else`
-without an open group is `Cannot create group` (SEQ-19/t, u). An unclosed group renders (SEQ-19/s). Nesting is unlimited (SEQ-19/h, o). Corpus counts: `group` 389, `else` 326, `alt` 247, `loop` 132, `opt` 57, `par` 5.
+without an open group is `Cannot create group` (SEQ-19/t, u). An unclosed group renders (SEQ-19/s). The oracle
+probes cover nested groups (SEQ-19/h, o). This renderer counts open fragments against `maxNestingDepth`
+independently of participant boxes. The limit error points to the fragment that would exceed it. With a limit
+above 120, the renderer draws the first 120 levels of frames and lays out the contents of deeper fragments without
+their frames. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).
+Corpus counts: `group` 389, `else` 326, `alt` 247, `loop` 132, `opt` 57, `par` 5.
 
 Title text after the keyword:
 

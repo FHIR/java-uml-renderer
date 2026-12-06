@@ -77,6 +77,7 @@ public final class DataRenderer {
   /** Renders a preprocessed block of kind {@code json} or {@code yaml}. */
   public static Result render(PreprocessResult pre, boolean yaml, Limits limits, TextMeasurer measurer) {
     String file = pre.block() == null ? "" : pre.block().file();
+    int line = pre.block() == null ? 0 : pre.block().startLine();
     try {
       DataBlock block = DataBlock.read(pre, yaml, limits);
       String type = yaml ? "YAML" : "JSON";
@@ -113,10 +114,9 @@ public final class DataRenderer {
       }
       return new Result(doc.text(), List.of());
     } catch (DataReadBudget.Exceeded e) {
-      int line = pre.block() == null ? 0 : pre.block().startLine();
       return new Result(null, List.of(Issue.error(file, line, e.getMessage())));
     } catch (DataLayout.TooLarge e) {
-      return new Result(null, List.of(Issue.error(file, 0,
+      return new Result(null, List.of(Issue.error(file, line,
           "The diagram has more than " + limits.maxElements() + " elements")));
     } catch (RuntimeException | StackOverflowError e) {
       return new Result(null, List.of(Issue.error(file, 0, e instanceof StackOverflowError

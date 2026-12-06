@@ -33,8 +33,8 @@ import java.util.Optional;
  */
 public final class JsonReader {
 
-  /** Zero-based safety ceiling from the original reader. */
-  public static final int MAX_DEPTH = 200;
+  /** Stack-safety ceiling on the number of open collections. */
+  public static final int MAX_DEPTH = 201;
 
   private final String s;
   private final DataReadBudget budget;
@@ -42,13 +42,13 @@ public final class JsonReader {
 
   private JsonReader(String text, int maxValues, int maxDepth) {
     this.s = text;
-    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH + 1));
+    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH));
   }
 
   /** Reads {@code text}; empty when it is invalid or exceeds the reader's limits. */
   public static Optional<DataValue> read(String text, int maxValues) {
     try {
-      return read(text, maxValues, MAX_DEPTH + 1);
+      return read(text, maxValues, MAX_DEPTH);
     } catch (DataReadBudget.Exceeded e) {
       return Optional.empty();
     }
@@ -64,14 +64,21 @@ public final class JsonReader {
   }
 
   private void skipWs() {
-    while (pos < s.length()) {
-      char c = s.charAt(pos);
-      if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-        pos++;
-      } else {
-        break;
-      }
+    while (pos < s.length() && whitespace(s.charAt(pos))) {
+      pos++;
     }
+  }
+
+  private static boolean whitespace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+  }
+
+  private boolean scalarBoundary() {
+    if (pos == s.length()) {
+      return true;
+    }
+    char c = s.charAt(pos);
+    return whitespace(c) || c == ',' || c == ']' || c == '}';
   }
 
   private DataValue value(int depth) {
@@ -93,9 +100,10 @@ public final class JsonReader {
       case 'n' -> literal("null", DataValue.Kind.NULL);
       default -> c == '-' || (c >= '0' && c <= '9') ? number() : null;
     };
-    if (scalar != null) {
-      budget.element();
+    if (scalar == null || !scalarBoundary()) {
+      return null;
     }
+    budget.element();
     return scalar;
   }
 

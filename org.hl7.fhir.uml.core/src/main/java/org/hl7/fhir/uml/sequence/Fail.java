@@ -32,13 +32,19 @@ final class Fail extends RuntimeException {
 
   /** True when the statements belong to another diagram family rather than being wrong. */
   final transient boolean foreign;
+  final transient boolean nestingLimitExceeded;
   /** The line to report; null means the statement being parsed. */
   final transient SourceLine at;
 
   Fail(String message, SourceLine at, boolean foreign) {
+    this(message, at, foreign, false);
+  }
+
+  private Fail(String message, SourceLine at, boolean foreign, boolean nestingLimitExceeded) {
     super(message, null, false, false);
     this.at = at;
     this.foreign = foreign;
+    this.nestingLimitExceeded = nestingLimitExceeded;
   }
 
   static Fail syntax() {
@@ -51,5 +57,9 @@ final class Fail extends RuntimeException {
 
   static Fail foreign() {
     return new Fail("not a sequence diagram", null, true);
+  }
+
+  static Fail nestingLimit(int limit) {
+    return new Fail("The diagram is nested too deeply (more than " + limit + " levels)", null, false, true);
   }
 }
