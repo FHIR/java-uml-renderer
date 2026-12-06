@@ -64,9 +64,9 @@ class ThemesTest {
 
   @Test
   void anUnknownThemeAndAnyFromFormCannotBeLoaded() {
-    assertEquals("Cannot load theme nosuchtheme",
+    assertEquals("Theme 'nosuchtheme' is unavailable",
         Themes.problem(Themes.parse("!theme nosuchtheme").orElseThrow()).orElseThrow());
-    assertEquals("Cannot load theme mine in ./themes",
+    assertEquals("Theme 'mine' cannot be loaded from ./themes",
         Themes.problem(Themes.parse("!theme mine from ./themes").orElseThrow()).orElseThrow());
     // a built-in name does not make the file form loadable: nothing is read from a directory
     assertTrue(Themes.problem(Themes.parse("!theme plain from ./x").orElseThrow()).isPresent());

@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.conformance;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -32,8 +33,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -75,6 +80,16 @@ class ErrorSuiteTest {
       "ERR-12-kind-dot-body-error");
 
   private static final Pattern LINE = Pattern.compile("\"errors\"\\s*:\\s*\\[\\s*\\{\\s*\"line\"\\s*:\\s*(\\d+)");
+  private static final int SHARED_WORDS = 5;
+  private static final Pattern QUOTED_IDENTIFIER = Pattern.compile(
+      "\"[^\"\\r\\n]+\"|(?<!\\p{L})'[\\p{L}\\p{N}_.: -]+'(?!\\p{L})|\\([\\p{L}\\p{N}_.: -]+\\)");
+  private static final Pattern QUALIFIED_IDENTIFIER = Pattern.compile(
+      "\\b[\\p{L}_][\\p{L}\\p{N}_]*(?:(?:\\.|::)[\\p{L}_][\\p{L}\\p{N}_]*)+\\b");
+  private static final Pattern BARE_IDENTIFIER = Pattern.compile(
+      "^(function not found|no such element|no such entity|no such internal sprite:) .+$");
+  private static final Pattern THEME_FROM = Pattern.compile("^cannot load theme .+? in .+$");
+  private static final Pattern THEME_NAME = Pattern.compile("^cannot load theme .+$");
+  private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}_]+");
 
   private static Path repoRoot() {
     Path p = Path.of("").toAbsolutePath();
@@ -137,6 +152,88 @@ class ErrorSuiteTest {
       }
     }
     assertTrue(differ.isEmpty(), "first error line differs from the oracle's: " + differ);
+  }
+
+  /** Decision 1424: use the stored feature outputs as the list of observable oracle wording. */
+  @Test
+  void longerDiagnosticsUseOurOwnWording() throws IOException {
+    Path root = repoRoot().resolve("testdata/features");
+    List<Path> oracleFiles;
+    try (Stream<Path> files = Files.walk(root)) {
+      oracleFiles = files.filter(p -> p.endsWith("official/oracle.json")).sorted().toList();
+    }
+    Set<String> oracleMessages = new HashSet<>();
+    Set<String> oracleWordRuns = new HashSet<>();
+    List<Path> rejectedCases = new ArrayList<>();
+    for (Path file : oracleFiles) {
+      Map<String, Object> output = Json.parseObject(Files.readString(file));
+      if (!(output.get("errors") instanceof List<?> errors) || errors.isEmpty()) {
+        continue;
+      }
+      rejectedCases.add(file.getParent().getParent());
+      for (Object entry : errors) {
+        if (entry instanceof Map<?, ?> error && error.get("message") instanceof String message) {
+          String wording = diagnosticWording(message);
+          if (!runnerDiagnostic(wording) && !shortIdentifierLabel(wording)
+              && wording.split("\\s+").length > 3) {
+            oracleMessages.add(wording);
+            oracleWordRuns.addAll(wordRuns(wording));
+          }
+        }
+      }
+    }
+
+    assertFalse(oracleMessages.isEmpty(), "stored long oracle diagnostics are missing");
+    UmlRenderer renderer = SequenceSuite.builder().build();
+    List<String> matches = new ArrayList<>();
+    for (Path dir : rejectedCases) {
+      Path source = dir.resolve("case.puml");
+      RenderResult result = renderer.render(RenderRequest.of(SourceText.decode(Files.readAllBytes(source)))
+          .sourceName("case.puml").includeResolver(SequenceSuite.resolver(dir)));
+      for (Issue issue : result.issues()) {
+        String wording = diagnosticWording(issue.message());
+        if (!shortIdentifierLabel(wording) && (oracleMessages.contains(wording)
+            || wordRuns(wording).stream().anyMatch(oracleWordRuns::contains))) {
+          matches.add(root.relativize(dir) + ": " + issue.message());
+        }
+      }
+    }
+    assertTrue(matches.isEmpty(), () -> "long diagnostics share oracle wording:\n" + String.join("\n", matches));
+  }
+
+  private static String diagnosticWording(String message) {
+    String wording = message.replaceFirst("^PlantUML: ", "")
+        .replaceFirst(" \\(Assumed diagram type: [^)]+\\)", "")
+        .replaceFirst(" \\(at line \\d+ of [^)]+\\)$", "")
+        .replaceFirst("\\.$", "")
+        .toLowerCase(Locale.ROOT);
+    wording = QUOTED_IDENTIFIER.matcher(wording).replaceAll("<identifier>");
+    wording = QUALIFIED_IDENTIFIER.matcher(wording).replaceAll("<identifier>");
+    if (THEME_FROM.matcher(wording).matches()) {
+      return "cannot load theme <identifier> in <identifier>";
+    }
+    wording = THEME_NAME.matcher(wording).replaceFirst("cannot load theme <identifier>");
+    return BARE_IDENTIFIER.matcher(wording).replaceFirst("$1 <identifier>");
+  }
+
+  private static boolean shortIdentifierLabel(String wording) {
+    // The entire argument is one identifier, even when it contains spaces.
+    return wording.startsWith("no class ") || wording.startsWith("not known: ");
+  }
+
+  private static boolean runnerDiagnostic(String wording) {
+    // oracle_common.py supplies these two labels itself.
+    return wording.startsWith("plantuml exited with code ")
+        || wording.startsWith("includes are nested more than ") && wording.endsWith("the diagram hasn't been rendered");
+  }
+
+  private static List<String> wordRuns(String wording) {
+    List<String> words = WORD.matcher(wording).results().map(MatchResult::group).toList();
+    List<String> runs = new ArrayList<>();
+    for (int i = 0; i + SHARED_WORDS <= words.size(); i++) {
+      runs.add(String.join(" ", words.subList(i, i + SHARED_WORDS)));
+    }
+    return runs;
   }
 
   /**

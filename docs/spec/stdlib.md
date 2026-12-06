@@ -432,6 +432,6 @@ So the two kinds are disjoint: **object-like** (`!define NAME text`) is expanded
 ## 13. Implementation notes (decision [1364](../decisions/1364-non-graph-rules-implementation.md))
 
 Section 12 is implemented in `Preprocessor`: `!define N(params) body` and `!definelong N[(params)]` are function-like (`fnDefines`; a parameter-less `!definelong N` is the
-zero-parameter case) and are expanded only as `N(args)` with the exact arity, else the error `Function not found N` at that line; `!define N body` stays object-like and expands by its
+zero-parameter case) and are expanded only as `N(args)` with the exact arity, else the error `No matching function for N` at that line; `!define N body` stays object-like and expands by its
 bare name. `PRE-06-define` now reports line 12 and expands `BANNER` as text; `PRE-06-definelong-call-forms`, `PRE-07-variables` and `PRE-11-archimate-relations` pass every tier.
 The ArchiMate arrow words (`description.md` 16.2: `~`, `@`, `>>`, two backslashes, a single backslash an error) are in `Arrows`; the 26 blocks of `PRE-11-archimate-arrow-words` pass.

@@ -339,7 +339,7 @@ Probes `COM-14-scale-statement-errors` (49 blocks: seven families times seven st
 | Statement (own line, first statement of the block) | class, object, component, sequence | state, activity (new), mindmap |
 |---|---|---|
 | `scale abc`, bare `scale`, `scale 2 x` | **error at the statement line**, "Syntax Error?" | the same |
-| `scale 0` | **error at the statement line**, "Scale cannot be zero" | the same |
+| `scale 0` | **error at the statement line** (oracle `Scale cannot be zero`, ours `Use a nonzero scale factor`) | the same |
 | `scale 0 width`, `scale 1 width` | accepted (section 2) | the same |
 | `scale -3` | **accepted, and drawn as a link**: `scale -3` is the link `scale - 3`, an element `scale` and an element `3` joined by a flat link (a class diagram with classes `scale`, `3`, `A`, `B` in a class block; a description element each in a component block; a **sequence block becomes a class diagram**) | **error at the line after** the statement: the first line makes the block a class diagram, the next `state`, `start` or `* x` line is rejected ("Use 'allowmixing'..." for `state`, "Syntax Error?" for the others, class assumed) |
 

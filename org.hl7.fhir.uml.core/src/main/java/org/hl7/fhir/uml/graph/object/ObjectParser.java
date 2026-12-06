@@ -1136,14 +1136,14 @@ public final class ObjectParser {
       }
       Matcher m = ANCHOR.matcher(t);
       if (!m.matches()) {
-        n.pendingMessage = "Map definition should contains key => value";
+        n.pendingMessage = "A map row needs a key followed by '=>' and a value";
         n.pendingAt = sl;
         return;
       }
       String targetText = unquote(m.group(3));
       NB target = find(targetText);
       if (target == null) {
-        n.pendingMessage = "No such entity " + targetText;
+        n.pendingMessage = "Unknown map target: " + targetText;
         n.pendingAt = sl;
         return;
       }

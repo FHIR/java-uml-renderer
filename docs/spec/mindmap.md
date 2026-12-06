@@ -314,7 +314,7 @@ Same bullet syntax as the mindmap (`*`, `**`, `+`, `-`, `_` boxless, `[#c]` colo
 ### 11.2 Errors
 
 - `Bad tree structure`: a level skipped (`* R`, `**** skip`, WBS-01/j).
-- `WBS diagram only accepts one root first declared.`: a second root (WBS-01/k).
+- A second root (WBS-01/k) gives `A WBS diagram must have a single root`.
 - `Syntax Error?`: `left side` (WBS-01/e).
 
 ### 11.3 Layout (org chart)

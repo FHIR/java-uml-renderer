@@ -123,7 +123,8 @@ public final class Themes {
     if (resolve(ref).isPresent()) {
       return Optional.empty();
     }
-    return Optional.of("Cannot load theme " + ref.name() + (ref.from() == null ? "" : " in " + ref.from()));
+    return Optional.of("Theme '" + ref.name() + "'"
+        + (ref.from() == null ? " is unavailable" : " cannot be loaded from " + ref.from()));
   }
 
   /**

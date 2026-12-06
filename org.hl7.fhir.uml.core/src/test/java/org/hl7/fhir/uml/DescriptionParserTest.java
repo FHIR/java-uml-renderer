@@ -80,7 +80,7 @@ class DescriptionParserTest {
     // an alias written after the anonymous container does not merge into it, either
     DescriptionParseResult late = parse("cloud {\n[X]\n}\nrectangle R as ..1");
     assertTrue(late.issues().stream().anyMatch(Issue::isError), late.issues().toString());
-    assertTrue(late.issues().get(0).message().contains("already defined"), late.issues().toString());
+    assertEquals("Duplicate element declaration for 'R'", late.issues().get(0).message());
   }
 
   @Test

@@ -458,7 +458,7 @@ public final class DescriptionParser {
         return;
       }
       if (evidence) {
-        throw new Fail("Use 'allowmixing' if you want to mix classes and other UML elements", sl, false);
+        throw new Fail("Add 'allowmixing' before combining classes with other UML elements", sl, false);
       }
     }
 
@@ -611,7 +611,7 @@ public final class DescriptionParser {
         }
       }
       if (!ok) {
-        throw new Fail("Cannot read: " + m.group(1) + " " + m.group(3), sl, false);
+        throw new Fail("Invalid bitmap sprite data: " + m.group(1) + " " + m.group(3), sl, false);
       }
     }
 
@@ -1050,7 +1050,7 @@ public final class DescriptionParser {
     /** {@code keyword rest}: name, alias, stereotypes, colour, url, body. */
     private void declare(ElementKind kind, String word, boolean business, String rest, SourceLine sl) {
       if (kind == ElementKind.PORT && currentContainer().isEmpty()) {
-        throw new Fail("Port can only be used inside an element and not at the root", sl, false);
+        throw new Fail("Declare the port within an element body", sl, false);
       }
       if (rest.isEmpty()) {
         throw syntax();
@@ -1271,10 +1271,10 @@ public final class DescriptionParser {
       }
       if (old != null) {
         if (old.anonymous != e.anonymous) {
-          throw new Fail("This element (" + e.display + ") is already defined", sl, false);
+          throw new Fail("Duplicate element declaration for '" + e.display + "'", sl, false);
         }
         if (!old.implicit && old.kind != e.kind) {
-          throw new Fail("This element (" + e.display + ") is already defined", sl, false);
+          throw new Fail("Duplicate element declaration for '" + e.display + "'", sl, false);
         }
         if (old.implicit) {
           // a link named it first; the declaration replaces it in place

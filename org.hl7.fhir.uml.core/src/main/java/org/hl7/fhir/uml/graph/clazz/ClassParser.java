@@ -159,7 +159,7 @@ public final class ClassParser {
         // "scale -3" first made this a class diagram (the link scale - 3): the first statement that is not class
         // syntax is the error, whatever family it belongs to (spec scale.md 11)
         String word = run.current.text().strip().split("\\s+")[0].toLowerCase(Locale.ROOT);
-        String msg = word.equals("state") ? "Use 'allowmixing' if you want to mix classes and other UML elements"
+        String msg = word.equals("state") ? "Add 'allowmixing' before combining classes with other UML elements"
             : "Syntax Error?";
         return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
             List.of(run.current.report(Issue.Severity.ERROR, file, msg)));
@@ -694,7 +694,7 @@ public final class ClassParser {
         return;
       }
       classEvidence = true;
-      throw new Fail("No such element " + scope, sl, false);
+      throw new Fail("Unknown hide/show target: " + scope, sl, false);
     }
 
     private boolean setStatement(String t, SourceLine sl) {

@@ -119,6 +119,12 @@ class StateParserTest {
     StateParseResult bad = run("[*] --> P.q.r");
     assertEquals(StateParseResult.Outcome.ERROR, bad.outcome());
     assertEquals(1, bad.issues().get(0).line());
+
+    StateParseResult missingPrefix = run("state P.q", "state X", "P.q --> X.y");
+    assertEquals(StateParseResult.Outcome.ERROR, missingPrefix.outcome());
+    assertEquals("Declare a dotted state under 'X' to reference 'X.y'", missingPrefix.issues().get(0).message());
+    assertEquals(3, missingPrefix.issues().get(0).line());
+    assertEquals("X.y", ok("state P.q", "state X", "P.q --> X.y", "state X.z").transitions().get(0).to());
   }
 
   @Test

@@ -41,4 +41,9 @@ tightens T0's definition, which is the owners' call (D16).
 
 - `ERR-07-c4-include-only`: the oracle has the C4 library and renders; we report an error (decision 1300, accepted).
 - Salt and Gantt blocks (out of scope, `testdata/corpus/baseline/exceptions.md`).
-- Messages: ours stay in our own words; the oracle's `(Assumed diagram type: X)` is not reproduced.
+
+## Message wording
+
+Short functional messages may match the oracle. Longer messages use our own words. See
+[decision 1414 item 12](1414-owner-answers-after-m7.md#decisions) and [decision 1424](1424-diagnostic-wording.md).
+The oracle's assumed diagram type is unscored.

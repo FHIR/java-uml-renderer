@@ -51,8 +51,10 @@ and 10 no-diagram files (5 `cqf-measures`, 3 `imaging-service-request-ig` incl. 
 
 Our renderer on the 41 files: status equal on 41 of 41; first error line equal on 22 of 23 error files. The exception is
 `tewhatuora/fhir-sdhr/.../api-logical-overview.plantuml`: the oracle reports line 26 (the first URL include), we report line 25
-(`!include <C4/C4_Container>`, section 5). T0 does not compare lines (the comparator checks status and image names), so no
-scorecard entry shows this. Since decision 1332 the line is 26 (the C4 error is reported after the URL error) and `ErrorSuiteTest` asserts equal first lines on all 23 error files.
+(`!include <C4/C4_Container>`, section 5). At the time, T0 checked status and image names only, so the
+scorecard did not show the difference. Decision 1332 corrected the line to 26 by reporting the C4 error after the URL
+error. `ErrorSuiteTest` asserts equal first lines on all 23 error files. Decision 1353 also added the first-line check to
+T0 (section 8).
 
 ## 3. What makes a block (and what "no-diagram" is)
 
@@ -182,8 +184,9 @@ and whatever precedes the block: ERR-01-crlf-line-numbers, ERR-01-late-error-aft
 
 Labels seen (informational): `Syntax Error?` (+ ` (Assumed diagram type: X)`), `Cannot find if`, `Cannot create group`, `No if related to
 this endif`, `Cannot open URL`, `Cannot load theme <name>[ in <dir>]`, `cannot include <file>`, `Fatal parsing error` (unknown
-`<lib/file>`), `Syntax error: component`. Our messages say what is wrong in our own words; only the line is compared (and only
-once decision 1328 step B is accepted).
+`<lib/file>`), `Syntax error: component`. Short functional messages such as `Syntax Error?` may match the oracle's wording. Longer
+messages use our own words ([decision 1414 item 12](../decisions/1414-owner-answers-after-m7.md#decisions),
+[decision 1424](../decisions/1424-diagnostic-wording.md)). Section 8 describes the first-line check.
 
 ## 5. Errors that come from the preprocessor
 
@@ -261,8 +264,8 @@ list in section 6 is the list.
 
 ## 8. What is scored and what is not
 
-The comparator's T0 compares the outcome and the image names only. It does not compare error lines or messages, and it
-does not look at the 18 no-diagram and error files that no suite selects (decision 1316). Decision 1328 proposes a small
+At the start of WP-5.7, the comparator's T0 compared only the outcome and the image names. The suites omitted
+18 no-diagram and error files (decision 1316). Decision 1328 proposed a small
 `ErrorSuite` for those 18 files and for these cases, and an opt-in check of the first error line; both change what is
 measured, not a tier's definition or a tolerance. Until they land, the only checks on this area are the 23 scored error
 and no-diagram corpus cases and `FeatureCaseTest`/`CorpusSourceTest` for the block rules.
@@ -276,6 +279,7 @@ above 0; line 0 means it names none) and we reject it too, our first error line 
 corpus stays at T0 1696 of 1699. Among the feature cases it newly fails `ERR-12-kind-dot-body-error` (by design, above), `PRE-06-define` (the oracle
 fails at the line of a `!definelong` call, we one line later: open) and the two `PRE-11-error-material-*` cases (the unsupported material library
 is reported at the include; they end with the material resources, decision 1348 section 1).
+Message text appears in first-line failure reports for context. The check compares line numbers.
 
 
 ## 9. Blocks with no statement that draws (ERR-05-styling-only-blocks, ERR-05-autonumber-only; 2026-12-03)
@@ -306,7 +310,7 @@ configuration-only block to the sequence family.
 ## 10. `scale` statement errors and `scale -3` (COM-14-scale-statement-errors, 2026-12-04; decision [1362](../decisions/1362-spec-round-3b.md))
 
 Details and the table by diagram family are in scale.md 11. Summary for the error line:
-- `scale abc`, a bare `scale` and `scale 2 x`: `Syntax Error?` at the statement line in every block family (class, object, component, sequence, state, activity, mindmap); `scale 0`: **`Scale cannot be zero`** at the statement line; `scale 0 width` and `scale 1 width` are accepted.
+- `scale abc`, a bare `scale` and `scale 2 x`: `Syntax Error?` at the statement line in every block family (class, object, component, sequence, state, activity, mindmap); `scale 0`: error at the statement line (oracle `Scale cannot be zero`, ours `Use a nonzero scale factor`); `scale 0 width` and `scale 1 width` are accepted.
 - `scale -3` is **not an error at its own line**: it is the link `scale - 3`. In class, component and sequence blocks it draws (two elements, a link); in state, activity and mindmap blocks the block becomes a class diagram and the **next** line fails (`Use 'allowmixing'...` for a `state` line, `Syntax Error?` otherwise, `Assumed diagram type: class`).
 - This replaces the "line after" description of scale.md 7 item 5 and COM-10.
 Our parsers: the class and object blocks drop `scale abc` and `scale 0` silently today and must raise at the statement line.

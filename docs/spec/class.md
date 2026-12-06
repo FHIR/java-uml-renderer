@@ -411,8 +411,8 @@ c). They override a global `hide circle` (`show A circle`, h). Quoted names are 
 
 - Implementation note (decision 1342): the unknown-target and before-declaration errors are evidenced for the circle form only; `hide A methods` before `class A` draws (CLS-17-hide-show/y), and `spot` is a scope word like `circle`.
 - `hide A stereotype` has **no effect** (both stereotypes stay, g). Only the global and the `<<x>>` forms of CLS-17 act.
-- Errors (the whole block is an error, no image): a target that does not exist (`hide Zed circle`: `No such element Zed`), the
-  quoted display name of a class that has an alias (`No such element Bee Cee`), and a per-element `hide` before the
+- Errors (the whole block is an error, no image): a target that does not exist (`hide Zed circle` gives `Unknown hide/show target: Zed`), the
+  quoted display name of a class that has an alias (`Unknown hide/show target: Bee Cee`), and a per-element `hide` before the
   element is declared (`Syntax Error?`, read as a sequence diagram).
 
 ### 15.4 Header colour rectangles (CLS-28-class-header-colour; extends section 11)

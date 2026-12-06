@@ -222,7 +222,7 @@ class CommonCommandParserTest {
     assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale"));
     assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale abc"));
     assertEquals("Syntax Error?", CommonCommandParser.scaleProblem("scale 2 x"));
-    assertEquals("Scale cannot be zero", CommonCommandParser.scaleProblem("scale 0"));
+    assertEquals("Use a nonzero scale factor", CommonCommandParser.scaleProblem("scale 0"));
     assertEquals(null, CommonCommandParser.scaleProblem("scale 0 width"));
     assertEquals(null, CommonCommandParser.scaleProblem("scale 1 width"));
     assertEquals(null, CommonCommandParser.scaleProblem("scale 2"));

@@ -382,8 +382,8 @@ Behaviour (shared text layer, so all families get it):
 6. Stereotype sprites (description family first, then class head): section 5 rules (natural size, row above the name,
    centred, `{scale}` only, last sprite wins, plain stereotypes suppressed, not drawn for object/state, undefined drops
    silently, `hide stereotype` keeps them).
-7. Definition errors: unknown `jar:archimate/<name>` is an error issue on the definition line with the oracle's wording
-   (`No such internal sprite: archimate/<name>`); name characters outside `[A-Za-z0-9_]` are a syntax error; an `<svg>` size
+7. Definition errors: unknown `jar:archimate/<name>` is an error issue on the definition line
+   (`Bundled sprite not found: archimate/<name>`); name characters outside `[A-Za-z0-9_]` are a syntax error; an `<svg>` size
    crash is an error issue.
 8. Emission details for T1/T2 fidelity: the nbsp text element rule (section 4.4); `<ellipse ... style="stroke:...;stroke-width:0.5;">`
    for circles; per-shape `fill`/`style` attributes in the order `d`, `style`, `fill` (stroke cases) or `d`, `fill`.
@@ -408,8 +408,8 @@ ArchiMate resources. Step (a) alone removes any risk for the 6 corpus files; the
 | `TXT-15-sprite-families` | a-class, b-object, c-state, d-activity, e-legacy-activity, f-mindmap, g-sequence, h-component |
 | `TXT-15-sprite-define` | a-use-before-definition, b-no-dollar, c-multi-line, d-redefinition, e-names, f-token-blanks |
 | `TXT-15-sprite-define-dot` | error: `$a.b` is a syntax error |
-| `TXT-15-sprite-jar-unknown` | error: `No such internal sprite: archimate/no-such-thing` |
-| `TXT-15-sprite-pixel` | a-pixel-block (ok), b-pixel-inline-invalid (error, `Cannot read`) |
+| `TXT-15-sprite-jar-unknown` | error (ours `Bundled sprite not found: archimate/no-such-thing`) |
+| `TXT-15-sprite-pixel` | a-pixel-block (ok), b-pixel-inline-invalid (ours `Invalid bitmap sprite data: [2x2/16] 0123`) |
 
 These cases live under `text/`. The text suite (`TextSuiteTest`, decision 1315) now scans the `TXT-14` and `TXT-15`
 folders: it keeps an `ours/` snapshot of each probe (approve with `-Dconformance.approve`) and enforces the feature score

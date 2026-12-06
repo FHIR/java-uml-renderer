@@ -347,7 +347,7 @@ public final class TreeParser {
           }
           if (idx == 0) {
             if (wbs) {
-              throw new Fail("WBS diagram only accepts one root first declared.", sl);
+              throw new Fail("A WBS diagram must have a single root", sl);
             }
           } else {
             parent = stack.get(idx - 1);

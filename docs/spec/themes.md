@@ -31,7 +31,7 @@ diagram element. It never produces output of its own.
 3. Elements are changed per kind; a theme need not touch every kind (toy and vibrant leave class boxes alone).
 4. Text rendered with `font-family` Verdana is measured by the oracle with the host's Verdana; the JVM fallback gives
    different `textLength` values, so only the T1 content class is promised (decision 0322).
-5. An unknown theme name is an error for that diagram only: no image, message `Cannot load theme <name>` at the line
+5. An unknown theme name is an error for that diagram only: no image, message `Theme '<name>' is unavailable` at the line
    of the `!theme` (THM-07/unknown). Other diagrams in the same file still render.
 
 ## 3. `plain`
@@ -143,8 +143,8 @@ radius of **3.5** (default 2.5 sequence, 12.5 activity/state/mindmap).
 Under the oracle's SANDBOX profile (what the publisher uses) a theme from a directory **cannot be loaded**: the
 diagram gets `Cannot load theme <name> in <dir>`, no image, and the file is recorded as an error at the `!theme` line
 (THM-07/filetheme, with a real `puml-theme-mine.puml` next to the case; all 5 IHE RO files and decision 0006). The
-implementation should therefore treat `!theme X from <path>` as a **diagram error with that message and never read the
-file** (library input is untrusted); this equals the oracle in the publisher's sandbox. The theme file in the corpus
+library reports `Theme 'X' cannot be loaded from <path>` and leaves the file unread because diagram input is
+untrusted. The theme file in the corpus
 (`IHE/RO.SMRT/.../themes`) carries `<style>` blocks (`root`, `agent`, `sequenceDiagram`) and `!$var` colour constants;
 rendering them is out of scope unless the sandbox is ever lifted (see style-blocks.md).
 

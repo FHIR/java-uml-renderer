@@ -297,7 +297,7 @@ at the time of the spec with the "not supported yet" error, like the existing ma
 | `PRE-11-error-material-hyphen-name` | `<material/key-variant>` |
 | `PRE-11-error-material-new-name` | `<material/cog>` (a later community name) |
 | `PRE-11-error-material-two-args` | `MA_KEY(Black,2)`: `Syntax Error?` at the call line |
-| `PRE-11-error-material-six-args` | six arguments: `Function not found MA_KEY` at the call line |
+| `PRE-11-error-material-six-args` | six arguments: `No matching function for MA_KEY` at the call line in our renderer |
 
 Existing cases that this spec relies on: `PRE-11-material-corpus-form`, `-scale-colour`, `-sprite-direct`, `-labels`, `-shapes`,
 `-stereotype-shown`, `-include-forms`, `PRE-11-archimate-with-material`, `PRE-11-error-material-unknown-icon` (Google spelling `vpn_key`),

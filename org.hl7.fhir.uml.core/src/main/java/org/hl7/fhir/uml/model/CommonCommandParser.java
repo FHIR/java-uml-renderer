@@ -280,7 +280,7 @@ public final class CommonCommandParser {
   /**
    * What the oracle says about a line that starts with the word {@code scale} and is not a link: null when the
    * statement is fine, {@code "Syntax Error?"} for a bare {@code scale}, a stray word, {@code scale 2 x} and the like,
-   * {@code "Scale cannot be zero"} for {@code scale 0} (a plain factor; {@code scale 0 width} is accepted). The error
+   * {@code "Use a nonzero scale factor"} for {@code scale 0} (a plain factor; {@code scale 0 width} is accepted). The error
    * is at the statement's own line in every family (spec scale.md 11, errors.md 10).
    */
   public static String scaleProblem(String line) {
@@ -300,7 +300,7 @@ public final class CommonCommandParser {
       return "Syntax Error?";
     }
     boolean plain = f.group(3) == null && f.group(4) == null && f.group(5) == null;
-    return plain && Double.parseDouble(f.group(2)) == 0 ? "Scale cannot be zero" : null;
+    return plain && Double.parseDouble(f.group(2)) == 0 ? "Use a nonzero scale factor" : null;
   }
 
   /**

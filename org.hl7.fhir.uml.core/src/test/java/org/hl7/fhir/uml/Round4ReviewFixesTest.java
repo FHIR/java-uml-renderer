@@ -82,7 +82,7 @@ class Round4ReviewFixesTest {
   @Test
   void aHideTargetMustBeDeclaredByItsName() {
     RenderResult bad = render("class A\nhide B circle");
-    assertEquals("No such element B", firstError(bad));
+    assertEquals("Unknown hide/show target: B", firstError(bad));
     assertTrue(bad.images().isEmpty());
     // the id, the last dotted segment of an id, a package and a package's display name all name an element
     assertFalse(render("class A\nhide A circle").images().isEmpty());
@@ -92,7 +92,7 @@ class Round4ReviewFixesTest {
     assertFalse(render("package \"My Pkg\" as P {\nclass A\n}\nhide \"My Pkg\" circle").images().isEmpty());
     // an alias names the class, the displayed name does not
     assertFalse(render("class \"Long name\" as L\nhide L circle").images().isEmpty());
-    assertEquals("No such element Long name", firstError(render("class \"Long name\" as L\nhide \"Long name\" circle")));
+    assertEquals("Unknown hide/show target: Long name", firstError(render("class \"Long name\" as L\nhide \"Long name\" circle")));
   }
 
   @Test
@@ -100,7 +100,7 @@ class Round4ReviewFixesTest {
     // the quoted name is one token: the two blanks inside it are part of it
     RenderResult r = render("package \"Ax  Bx\" {\nclass A\n}\nhide \"Ax  Bx\" circle");
     assertFalse(r.images().isEmpty(), firstError(r));
-    assertEquals("No such element Ax Bx", firstError(render("package \"Ax  Bx\" {\nclass A\n}\nhide \"Ax Bx\" circle")));
+    assertEquals("Unknown hide/show target: Ax Bx", firstError(render("package \"Ax  Bx\" {\nclass A\n}\nhide \"Ax Bx\" circle")));
   }
 
   // ------------------------------------------------------------------------------------------- I4: description

@@ -44,7 +44,7 @@ state and activity parsers: `SharedStatements` (title, skinparam, `<style>`, sca
   the row must be `key *-> target` with one or more dashes (`*->`, `*-->`); the target must already exist. It adds an
   anchored `MapRow` and an `ObjectRelation` (composition glyph at the map end, arrow at the target, `inBody`). Anything else
   in a map body (a separator `--`, a hint `*-right->`, a plain arrow `->`, an undeclared target) is an error:
-  "Map definition should contains key => value" or "No such entity X". **The oracle reports these at the line that closes
+  `A map row needs a key followed by '=>' and a value` or `Unknown map target: X`. **The oracle reports these at the line that closes
   the map**, not at the row (OBJ-02/p, OBJ-03/j, k, m); the parser records the first one and raises it at the closing `}`
   (at the row when the map is never closed).
 - **Object bodies** keep every row as text (no field and method split); `..`, `--`, `==`, `__` and the titled forms are

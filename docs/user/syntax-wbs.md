@@ -45,7 +45,7 @@ With `+` and `-` bullets a child is placed to the right or the left of the previ
 
 | Input | Result |
 |-|-|
-| A second root (`* One`, then `* Two`) | Error `WBS diagram only accepts one root first declared.` at the second root; no image. |
+| A second root (`* One`, then `* Two`) | Error `A WBS diagram must have a single root` at the second root; no image. |
 | A level skipped (`* R`, then `**** skip`) | Error `Bad tree structure` at that line. |
 | `left side` or `right side` | Error `Syntax Error?` at that line (mindmap only). |
 
@@ -57,7 +57,7 @@ With `+` and `-` bullets a child is placed to the right or the left of the previ
 @endwbs
 ```
 
-Result: `diagram.puml:3: error: WBS diagram only accepts one root first declared.` and no image.
+Result: `diagram.puml:3: error: A WBS diagram must have a single root` and no image.
 
 ## Evidence
 

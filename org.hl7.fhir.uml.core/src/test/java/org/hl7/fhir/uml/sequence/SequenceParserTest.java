@@ -289,11 +289,12 @@ class SequenceParserTest {
   void errorsAreReportedAtTheOffendingLine() {
     assertError("Syntax Error?", 11, "A -> B", "A");
     assertError("No such color", 10, "participant A #notacolor");
-    assertError("Nowhere to return to.", 10, "return x");
+    assertError("Send a message before using 'return'", 10, "return x");
     assertError("Syntax Error?", 10, "participant my-svc");
     assertError("Syntax Error?", 11, "participant A", "A - > B");
-    assertError("After create command, you have to send a message to \"C\"", 12, "participant B", "create C",
+    assertError("Put a message to \"C\" immediately after its create command", 12, "participant B", "create C",
         "B -> B");
+    assertError("Put a message to \"B\" immediately after its create command", 11, "create B", "title Setup", "A -> B");
   }
 
   private static void assertError(String message, int line, String... src) {
