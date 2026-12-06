@@ -896,4 +896,69 @@ class MainStagedWriteTest {
     assertEquals(List.of(TEMPORARY, "Flow.svg"), listing(out));
     assertFlowIntact();
   }
+
+  @Test
+  void aRuntimeFailureCheckingThePlaceholderInRecoveryLeavesIt() throws IOException {
+    // read 1 is B's key, read 2 the re-check before the move (an I/O error: step 4 fails), read 3 recovery's check
+    AtomicReference<Path> created = new AtomicReference<>();
+    int[] reads = {0};
+    after(c -> {
+      if (c.is("createNew", "T", null) && ops.count("createNew", "T", null) == 3) {
+        created.set(c.a());
+      }
+    });
+    ops.before = c -> {
+      if (c.is("readAttributes", "T", null) && c.a().equals(created.get())) {
+        int n = ++reads[0];
+        if (n == 2) {
+          throw injected();
+        }
+        if (n == 3) {
+          throw new SecurityException("no check");
+        }
+      }
+    };
+    Path three = source(dir, "three.puml", "flow");
+    Outcome r = render(one, two, three);
+    assertEquals(List.of("two.puml: error: cannot write flow.svg: cannot read the attributes of out/" + TEMPORARY
+        + ": injected", "two.puml: warning: cannot check the temporary file out/" + TEMPORARY
+        + ": java.lang.SecurityException: no check; it is left in place",
+        "three.puml: warning: flow.svg " + REPLACES_FLOW), r.lines());
+    assertEquals(1, r.status());
+    // the entry is still one's: three sets Flow.svg aside, and two's empty placeholder is left
+    assertEquals(1, ops.count("move", "Flow.svg", "T"));
+    assertEquals(List.of(TEMPORARY, "flow.svg"), listing(out));
+    assertEquals(0, Files.size(created.get()));
+    assertEquals("image of three 1", images(out.resolve("flow.svg")));
+  }
+
+  @Test
+  void aRuntimeFailureCheckingThePlaceholderAfterTheCommitLeavesIt() throws IOException {
+    AtomicBoolean committed = new AtomicBoolean();
+    after(c -> {
+      if (c.is("move", "T", "flow.svg")) {
+        committed.set(true);
+      }
+    });
+    ops.before = c -> {
+      if (c.is("readAttributes", "T", null) && c.a().equals(placeholder.get()) && committed.getAndSet(false)) {
+        throw new SecurityException("no check");
+      }
+    };
+    Path three = source(dir, "three.puml", "FLOW");
+    Outcome r = render(one, two, three);
+    Path b = ops.calls.stream().filter(c -> c.is("move", "Flow.svg", "T")).findFirst().orElseThrow().b();
+    String shortB = CliFiles.shorten(dir, b.toString());
+    assertEquals(List.of("two.puml: warning: cannot check the temporary file " + shortB
+        + ": java.lang.SecurityException: no check; it is left in place",
+        "two.puml: warning: flow.svg " + REPLACES_FLOW,
+        "three.puml: warning: FLOW.svg replaces flow.svg from two.puml;"
+            + " the names differ only in case or Unicode normalisation"), r.lines());
+    assertEquals(0, r.status());
+    // two's placeholder, holding one's image, is left; the entry is two's, so three sets flow.svg aside
+    assertArrayEquals(oneBytes.get(), Files.readAllBytes(b));
+    assertEquals(1, ops.count("move", "flow.svg", "T"));
+    assertEquals(List.of(TEMPORARY, "FLOW.svg"), listing(out));
+    assertEquals("image of three 1", images(out.resolve("FLOW.svg")));
+  }
 }

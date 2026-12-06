@@ -63,7 +63,8 @@ official output only. The oracle was not run.
 
 No behaviour was invented beyond these points. One spec rule was refined: the recovery after a step-4 failure and its
 row in the 8.4 transition table now name the "cannot check the temporary file" warnings above, beside the spec's "no
-longer the empty placeholder" warning. Spec 8.4 says so where it applies.
+longer the empty placeholder" warning. Spec 8.4 says so where it applies. Its transition table and step 6 also name
+the cleanup warning for a `T` that cannot be deleted after a failed commit, and a runtime exception as a failed check.
 
 ## Known limitation: file keys across a rename
 
@@ -84,13 +85,19 @@ warning. Both are warnings or errors with every image still on disk. Neither los
   C14, C15, C16 (only where the test folder ignores case), C17 (skipped where the host's file-name encoding cannot
   hold the characters) and the name-check unit test with per-host expectations. C9, C16, C18 and the failed-restore
   test branch on a probe of the test folder's case behaviour, not on the OS name. The new `MainStagedWriteTest`
-  drives each failure path of 8.6 through the seam (32 tests). After review it also covers a failed close of `T` and
-  of `B`, a temporary file whose mode forbids writing, a failed commit with nothing set aside over a file that was
-  there before, a step-3 failure whose `T` cannot be deleted, a failed read of the placeholder's key, an
-  unexpected runtime exception, runtime failures when deleting `T` after a failed commit, during the restore and when
-  reading the key after the commit, and failed attribute reads at the placeholder's re-check and in recovery. Each test checks the listing of `out` (temporary files
-  included), the diagnostics in order and the exit status. It checks the entry's state through a further write to the
-  same key. Shared helpers are in `CliFiles`.
+  drives each failure path of 8.6 through the seam (34 tests). After review it also covers:
+  - a failed close of `T` and of `B`;
+  - a temporary file whose mode forbids writing;
+  - a failed commit with nothing set aside, over a file that was there before;
+  - a step-3 failure whose `T` cannot be deleted;
+  - a failed read of the placeholder's key;
+  - an unexpected runtime exception;
+  - runtime failures when deleting `T` after a failed commit, during the restore, when reading the key after the
+    commit, and when checking the placeholder in recovery and in step 6;
+  - failed attribute reads at the placeholder's re-check and in recovery.
+
+  Each test checks the listing of `out` (temporary files included), the diagnostics in order and the exit status. It
+  checks the entry's state through a further write to the same key. Shared helpers are in `CliFiles`.
 - Feature cases: `SRC-02-named-blocks` now expects `sub_folder_picture.svg`, and the new source case
   `SRC-02-folder-names` covers the 22 names of 8.6. The three oracle-recorded error cases (`SRC-12-case-only-names`,
   `SRC-12-case-only-pages`, `SRC-12-dot-folder-same-name`) pass T0 to T2, and T3 is skipped as recorded. The
