@@ -91,4 +91,5 @@ item 16); they are still open.
 6. **Corpus.** Corpus files are never committed, and 130 of 232 source repositories state no licence; specs and
    decision records cite corpus file names and short fragments. Confirm this is acceptable for a public repository.
 7. **Archimate `.puml` files** are third-party PlantUML-language source shipped verbatim under MIT; the notice carries
-   the upstream copyright. No question beyond attribution, noted for completeness.
+   the upstream copyright. Awaiting the owners' licence analysis
+   ([1414](../decisions/1414-owner-answers-after-m7.md) item 16).

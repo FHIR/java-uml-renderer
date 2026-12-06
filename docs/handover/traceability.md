@@ -72,7 +72,7 @@ Spec: ✓ a spec section names the ID, a = area level only. Cases: number of own
 | SRC-09 | [§1](traceability/01-source-handling.md) | In progress (implemented: `UmlRenderer` … | a | 0 | — | yes | no test |
 | SRC-10 | [§1](traceability/01-source-handling.md) | Not started | a | 0 | — | — | no code no test |
 | SRC-11 | [§1](traceability/01-source-handling.md) | In progress (implemented on the class … | a | 0 | — | yes | no test |
-| SRC-12 | [§1](traceability/01-source-handling.md) | Done (spec/image-names.md section 4.4 … | ✓ | 6 | cases | yes |  |
+| SRC-12 | [§1](traceability/01-source-handling.md) | Done (as specified; owner confirmation open, 1426) … | ✓ | 6 | cases | yes |  |
 | PRE-01 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |
 | PRE-02 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |
 | PRE-03 | [§2](traceability/02-preprocessor.md) | Done | a | 1 | cases | yes |  |

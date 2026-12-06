@@ -64,7 +64,8 @@ Findings beyond the items the brief named (all in disclosures.md):
 2. **A committed crash report image** (`testdata/features/activity/ACT-04-switch/official/i.svg`) shows a Java stack
    trace with 28 frames naming the reference tool's internal classes; spec/stdlib.md records a stack trace seen on
    stderr and spec/sequence.md quotes a crash message. Our class and method names were compared mechanically with the
-   identifiers in those frames: the only shared word longer than three letters is `shape`.
+   identifiers in those frames: the only shared word longer than three letters is `shape`. Superseded in part by
+   [1418](1418-pom-licences-and-crash-report-svg.md): the file now holds only the error status, without frames.
 3. **Theme names and values** reproduce the reference tool's built-in themes, measured from output (spec/themes.md
    says the theme sources were never read).
 4. **`%version()`** returns the oracle's version string `1.2026.10` (decision 1313).

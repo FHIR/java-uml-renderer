@@ -130,12 +130,20 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
-`org.hl7.fhir.uml.conformance`). Without the corpus, `./mvnw verify` prints
-1196 tests in `core` (17 skipped), 48 in `cli` and 155 in `conformance`
-(12 skipped), all passing, and no `FONT-EVIDENCE ` line; the skipped ones are
-the corpus tests, which run when `UML_CORPUS_DIR` is set, or in `core` when the
-checkout holds `testdata/corpus/src/` (then 1 skipped in `core` and 1 in
-`conformance`). Counts as of decision 1426 (measured at `f0d703f3`); they grow
+`org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
+`FONT-EVIDENCE ` line, and shows 1196 tests in `core`, 48 in `cli` and 155 in
+`conformance`; the skipped ones are the corpus tests, and how many depends on
+the corpus setup:
+
+- **No corpus** (no `testdata/corpus/src/` and `official/`, `UML_CORPUS_DIR`
+  unset): `core` 17 skipped, `conformance` 12 skipped.
+- **Corpus in the checkout** (`testdata/corpus/src/` and `official/` present
+  as real folders, not symbolic links; `UML_CORPUS_DIR` unset): `core` finds
+  it and skips 1; `conformance` needs `UML_CORPUS_DIR` and still skips 12.
+- **`UML_CORPUS_DIR` set**: `core` 1 skipped, `conformance` 1 skipped.
+
+Counts as of decision 1426 (no corpus measured at `f0d703f3`, corpus in the
+checkout at `abc5aad3`, `UML_CORPUS_DIR` on the code of `216b53ed`); they grow
 with each work package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
@@ -154,7 +162,7 @@ JUnit 5 (Jupiter, via `junit-bom`) run by maven-surefire; tests live in
 ./mvnw verify                                                  # unit + feature + publisher suites
 UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify              # adds the corpus runs (per-suite scorecards)
 ./mvnw verify -Dconformance.approve                            # rewrite feature-case ours/ snapshots after an intended change
-python3 tools/corpus/merge_scorecards.py                       # after a corpus run: union, coverage, ratchet (read-only)
+python3 tools/corpus/merge_scorecards.py                       # after a corpus run: union, coverage, ratchet (baseline untouched; see below)
 python3 tools/corpus/merge_scorecards.py --approve             # rewrite testdata/corpus/baseline/scorecard.json
 python3 tools/corpus/merge_scorecards.py --approve-host        # on another host: write baseline/hosts/<host id>.json
 python3 tools/corpus/compare_hosts.py DIR_A DIR_B              # two hosts' corpus results of one font metrics mode: T0/T1, T2/T3, bytes, verdict
@@ -177,7 +185,11 @@ digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builti
 (`merge_scorecards.py --target` on that folder checks coverage only), and `compare_hosts.py` compares two runs of the same mode only (byte differences expected for `jdk`, none allowed for
 `builtin`).
 `merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
-file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. The corpus must be
+file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. Without an option
+it never changes the committed baseline, but on a host other than the baseline's it writes a candidate per-host baseline,
+`org.hl7.fhir.uml.conformance/target/conformance/host-baseline-<host id>.json` (under `--target` when given; not for a
+built-in metrics run), for the owners to review; `--approve-host` writes it to `testdata/corpus/baseline/hosts/<host id>.json`.
+The corpus must be
 present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (needs `plantuml`).
 
 When a font-dependent test fails, the shared `FontEvidence` extension prints the measurements it saw next to the

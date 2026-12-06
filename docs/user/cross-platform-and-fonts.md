@@ -131,9 +131,13 @@ on (decision 1421; re-approved with it on 2026-12-05, with no change to any resu
 version (macOS 27.2.1), the processor architecture (aarch64), the Java vendor and version (Microsoft 21.0.6), the
 version of PlantUML that made the reference output (1.2026.10) and a fingerprint of the fonts it saw, and a host id
 computed from the parts that decide text measurement. An older baseline without a host id is still read and matched by
-the older rule, and the comparison tool says so. Results from another machine are compared with a baseline
-recorded for that machine's host id, never with the main one (decision 1397). The platform information names no user,
-home directory or machine.
+the older rule, and the comparison tool says so. Results from another machine (decision 1397) are checked in two
+parts. T0 and T1 must be identical to the committed baseline, file by file. T2 and T3 are checked against a baseline
+recorded for that machine's host id, `testdata/corpus/baseline/hosts/<host id>.json`, when one exists; without one they
+are reported and not failed, and the tool says no baseline exists for that host. In both cases the check writes a
+candidate baseline for that host to `org.hl7.fhir.uml.conformance/target/conformance/host-baseline-<host id>.json` and
+leaves the committed files alone; only an approval by the maintainers (`--approve-host`) writes the per-host file. The
+platform information names no user, home directory or machine.
 
 The appearance score (T3) is compared only on the same raster host: the same operating system and version,
 architecture, Java version and vendor, Batik version and installed font families. Its tolerance is one stored decimal

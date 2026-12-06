@@ -44,7 +44,7 @@ These rules bind every person and agent that works on this repository. WP-0.1 co
 **Allowed inputs**
 
 1. PlantUML's published documentation: the Language Reference Guide and the pages on plantuml.com.
-2. The reference tool's observable behaviour: what SVG it produces for a given input. Running PlantUML is allowed; copying its source is not. It is run as a separate process ([§7.2](#72-oracle-runner)).
+2. The reference tool's observable behaviour: what SVG it produces for a given input. Running PlantUML is allowed; copying its source is not. It is run as a separate process ([§7.2](#72-oracle-runner-toolsoracle)).
 3. The diagram sources in the corpus.
 4. General references: the UML specification, the SVG specification, and published papers and textbooks on graph drawing ([§6.5](#65-graph-layout)).
 5. HL7's own Apache-licensed code in `fhir-ig-publisher` and `org.hl7.fhir.core`.
@@ -68,7 +68,7 @@ Each feature goes through two steps, done by different agent sessions:
 
 **Guard rails, enforced by the build**
 
-- The Maven enforcer bans `net.sourceforge.plantuml:*` from every module in the reactor. The oracle runner lives outside the reactor ([§7.2](#72-oracle-runner)).
+- The Maven enforcer bans `net.sourceforge.plantuml:*` from every module in the reactor. The oracle runner lives outside the reactor ([§7.2](#72-oracle-runner-toolsoracle)).
 - Our own design, our own names. Package, class and method names follow this plan, not the reference tool's structure.
 - Every source file carries the MIT licence header; a build check fails without it.
 
@@ -203,7 +203,7 @@ Because corpus official output is produced locally, two machines can disagree (P
 | Tier | Question | How it is checked | Gate |
 |---|---|---|---|
 | **T0 Outcome** | Do we succeed where the oracle succeeds and report an error where it reports one? Same number of images, same file names? | `result.json` vs `oracle.json` | Hard gate, all families |
-| **T1 Content** | Is everything there? Same text runs, same links (target, tooltip), same elements and connections, same colours and font styles. | Both SVGs are reduced to a normalised model ([§7.3](#73-comparator)) and compared as sets | Hard gate, all families |
+| **T1 Content** | Is everything there? Same text runs, same links (target, tooltip), same elements and connections, same colours and font styles. | Both SVGs are reduced to a normalised model ([§7.3](#73-comparator-orghl7fhirumlconformance)) and compared as sets | Hard gate, all families |
 | **T2 Geometry** | Is it laid out the same? | See below | Hard gate, bar depends on family |
 | **T3 Appearance** | Does it look the same to a person? | Compare ink placement, canvas dimensions and colour on the rasters. Show both renders side by side. | Measured and ratcheted. Release review is human. |
 

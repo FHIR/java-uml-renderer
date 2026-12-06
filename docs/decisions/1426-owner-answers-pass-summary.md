@@ -1,7 +1,8 @@
 # 1426 Summary of the owner answers pass, and what is still open
 
 Date 2026-12-05. Documentation session (final docs package of the pass), from dev `f0d703f3` ("Record the platform
-information in the committed corpus baseline"). No application code, test, baseline or test data changed and the
+information in the committed corpus baseline"); revised in a docs fix round from dev `abc5aad3` ("Check every
+committed oracle.json for stack frames and tool names"). No application code, test, baseline or test data changed and the
 oracle was not run; the corpus run quoted below is the orchestrator's integration run. This record indexes the pass
 that carried out the owners' answers of [decision 1414](1414-owner-answers-after-m7.md) to the questions of
 [decision 1409](1409-m7-hardening-round-status.md#owner-decisions-needed), gives the measured counts, and collects in one
@@ -43,9 +44,9 @@ this record), the guide stays in `docs/user/`, and plan §10 item 7 now requires
   `In progress`: `newpage` in a class diagram is `Syntax Error?` where PlantUML draws one image (1420).
 - [roadmap.md](../roadmap.md): status line, the M7 row (7.3 to 7.6) and the corpus paragraph.
 - [plan.md](../plan.md) §12: D10 answered.
-- [docs/handover/](../handover/README.md): refreshed from `5dc0b0dd` to `f0d703f3`. 258 of 671 line anchors re-mapped
-  by a line diff of each changed file; 662 re-mapped anchors hit the identical line, 5 the same declaration with a new
-  signature, 4 were fixed by hand. The SRC-02 to SRC-04, SRC-12, ERR-06, API-06 and SEC-02 rows rewritten by hand;
+- [docs/handover/](../handover/README.md): refreshed from `5dc0b0dd` to `f0d703f3`. line anchors re-mapped by a
+  line diff of each changed file (258 of the 671 anchors moved); of the 671 anchors after re-mapping, 662 hit the
+  identical line, 5 the same declaration with a new signature, and 4 were fixed by hand. The SRC-02 to SRC-04, SRC-12, ERR-06, API-06 and SEC-02 rows rewritten by hand;
   coverage over 269 IDs. Code map: sizes at the new commit, the `MeasurementObserver` seam, `LayoutClock` additions and
   the polled line list, `Limits.maxIdChars`, `NameBudget`, `ImageNames.Counter` and the start token, `PathSegments` and
   `SpriteMarkupReader`, the CLI options and `MainOptionsTest`, the scorecard's band and platform fields and the shared
@@ -57,12 +58,21 @@ this record), the guide stays in `docs/user/`, and plan §10 item 7 now requires
   band and the cross-platform page; one stale statement fixed (the committed baseline now records its platform).
 - [Decision 1409](1409-m7-hardening-round-status.md) gets a status pointer to 1414 and this record;
   [decision 1402](1402-font-metrics-review-fixes.md) a pointer to 1418, which replaces its POM paragraph.
+- Docs fix round, from `abc5aad3`: the owner commands below rewritten as two complete scripts (1397 gets a one-line
+  pointer to them); the band-widening alternative beside item 13; the measurements give the commit of each count;
+  [decision 1407](1407-handover-package.md) gets a pointer to 1418 at the crash-report finding; SRC-12 reads "Done
+  (as specified; owner confirmation open, 1426)" in features.md and the traceability pages; three plan.md heading
+  links fixed; the disclosures say exactly what `CommittedOracleOutputTest` reads (it was extended in `abc5aad3`);
+  AGENTS.md gives the counts for the three corpus setups and what the default `merge_scorecards.py` writes; the
+  cross-platform user page says which baseline each tier is checked against and what is written where; licences.md
+  open question 7 awaits the owners' licence analysis; the roadmap's graph T2 wording.
 
 ## Measurements
 
-**Corpus**, measured by the orchestrator at the integration of the pass; read-only
+**Corpus**, measured by the orchestrator at the integration of the pass, on the code of `216b53ed` (the last code
+merge; its scorecards are dated just after it, and `f0d703f3` changed only the baseline); read-only
 `python3 tools/corpus/merge_scorecards.py --target <main checkout>/org.hl7.fhir.uml.conformance/target/conformance`
-run in this session against that run (official output reached through a temporary symbolic link, removed afterwards):
+run in this session at `f0d703f3` against that run (official output reached through a temporary symbolic link, removed afterwards):
 exit 0, no `BASELINE-WITHOUT-PLATFORM`, `HOST:`, `NON-COMPARABLE`, `RETAINED-NEAR-MISS` or `FAIL` line.
 
 | Tier | Before the pass (1409, 1414) | After the pass |
@@ -96,11 +106,16 @@ image outcomes: 1,680 scored, 1 raster error.
 - Plain `./mvnw verify` at `f0d703f3` (no corpus in the worktree): `BUILD SUCCESS` for all four reactor entries;
   core 1,196 tests (17 skipped), CLI 48, conformance 155 (12 skipped); zero `FONT-EVIDENCE ` lines. Before the pass:
   1,154 (17), 7 and 138 (12).
-- With the corpus present (orchestrator's integration run): core 1,196 (1 skipped), CLI 48, conformance 155 (1
-  skipped).
-- `python3 tools/corpus/test_compare_hosts.py` 63 tests OK; `python3 tools/oracle/test_oracle_common.py` 3 OK;
-  `cd tools/review && python3 -m unittest` 39 OK.
-- `python3 tools/corpus/test_merge_scorecards.py`: 94 tests, 1 error at `f0d703f3`.
+- With `UML_CORPUS_DIR` set (the orchestrator's integration run above, code of `216b53ed`): core 1,196 (1 skipped), CLI 48,
+  conformance 155 (1 skipped).
+- Plain `./mvnw verify` at `abc5aad3` with a copy of the corpus in the worktree's `testdata/corpus/src/` and
+  `official/` and no `UML_CORPUS_DIR` (core finds the corpus there, conformance does not): `BUILD SUCCESS`; core
+  1,196 (1 skipped), CLI 48, conformance 155 (12 skipped); zero `FONT-EVIDENCE ` lines. The copy was removed
+  afterwards. (Symbolic links in place of the copy do not work: core's corpus tests then find no files and fail.)
+- At `abc5aad3`, Python 3.14.3: `python3 tools/corpus/test_compare_hosts.py` 64 tests OK (63 at `f0d703f3`;
+  `d22e8c67` added one); `python3 tools/corpus/test_merge_scorecards.py` 94 OK; `python3
+  tools/oracle/test_oracle_common.py` 3 OK; `cd tools/review && python3 -m unittest` 39 OK.
+- `python3 tools/corpus/test_merge_scorecards.py` at `f0d703f3`: 94 tests, 1 error.
   `test_platform_field_lists_agree_with_the_java_host_identity` (decision 1421's parity check) read `HostIdentity.java`
   under `org.hl7.fhir.uml.conformance/src/main/java/`, where decision 1419 moved it out to
   `tools/java-test-support/src/main/java/`. The Maven build does not run this Python suite, so the integration did not
@@ -113,10 +128,17 @@ traceability rows, which it reports as stale):
 
 | Scope | Files | Links | Line anchors | Method names checked | Heading anchors | Paths (git-ignored, counted only) | Broken |
 |-|-:|-:|-:|-:|-:|-:|-:|
-| `docs/handover/` | 22 | 3,756 | 699 | 613 | 37 | 145 (2) | 0 |
+| `docs/handover/` | 22 | 3,757 | 699 | 613 | 37 | 148 (3) | 0 |
 | `docs/user/` | 20 | 219 | 0 | 0 | 51 | 21 (1) | 0 |
-| `docs/features.md`, `docs/roadmap.md`, `AGENTS.md` | 3 | 495 | 0 | 0 | 9 | 61 (10) | 0 |
-| this record, decisions 1402 and 1409 | 3 | 77 | 0 | 0 | 16 | 33 (5) | 0 |
+| `docs/features.md`, `docs/roadmap.md`, `AGENTS.md` | 3 | 495 | 0 | 0 | 10 | 62 (11) | 0 |
+| this record, decisions 1397, 1402, 1407 and 1409 | 5 | 109 | 0 | 0 | 23 | 57 (16) | 0 |
+| `docs/plan.md` | 1 | 57 | 0 | 0 | 30 | 33 (5) | 0 links; 2 paths |
+
+Counts after the docs fix round, at `abc5aad3` plus its edits. `docs/plan.md` was checked in that round: its three
+links to §7.2 and §7.3 named anchors that GitHub does not generate (`#72-oracle-runner`, `#73-comparator`) and now
+name the generated ones. The 2 path findings in it are the back-quoted publisher documents 03-repository-tour.md and
+11-feature-map.md in work package 6.5 (plan §9), files of the publisher repository, not of this one. No handover line
+anchor points into a file changed between `f0d703f3` and `abc5aad3`.
 
 ## Owner confirmation / decisions still open
 
@@ -185,8 +207,14 @@ measured for one note of 90,000 lines), because the deadline is read between lin
     fingerprints.
 13. **A raster fingerprint in the T3 raster host** (1422 "Owner decision possible"): the worker would rasterise a fixed
     probe SVG and record a pixel hash, so a font rasteriser update makes T3 `NON-COMPARABLE` instead of failing the
-    ratchet. It changes every baseline's raster host and needs a re-approval on each host. Until then 1422 describes
-    the failure signature and the `--approve-host --force` escape after review.
+    ratchet. It changes every baseline's raster host and needs a re-approval on each host. The alternative is to widen
+    the near-miss band again: change `Scorecard.t3Band` (conformance) and `t3_band` in
+    `tools/corpus/merge_scorecards.py` together, with the shared fixture
+    `org.hl7.fhir.uml.conformance/src/test/resources/t3-near-miss-band.json` and the two tests it drives
+    (`ScorecardAndCliTest.theNearMissBandIsOneStoredDecimalAndAgreesWithTheMerge` and
+    `test_the_band_is_one_stored_decimal_and_agrees_with_the_java_scorecard`); a wider band tolerates small rasteriser
+    drift without a new host field, at the cost of retaining larger T3 score drops. Until the owners choose, 1422
+    describes the failure signature and the `--approve-host --force` escape after review.
 14. **Per-host baselines** are reviewed by the owners before they are committed (1414 item 6, 1397).
 
 **Hand-over and licences:**
@@ -213,76 +241,200 @@ the SEQ, CLS, MM and LAY rows, COM-11, COM-12, TXT-17, SRC-10).
 
 ## Owner commands for the Linux and Windows runs
 
-From [decision 1397](1397-cross-platform-readiness.md#owner-action-the-single-unblock-step), verbatim; the built-in
-commands are those of [decision 1415](1415-comparator-and-merge-gap-fixes.md#owner-cross-host-runs). Use one commit
-at or after `f0d703f3` on all three machines (macOS reference, Linux, Windows), with PlantUML 1.2026.10; the
-prerequisites and the macOS reference commands are in 1397.
+These scripts carry out the runs of [decision 1397](1397-cross-platform-readiness.md#owner-action-the-single-unblock-step),
+with the built-in run of [decision 1415](1415-comparator-and-merge-gap-fixes.md#owner-cross-host-runs) and the font
+evidence of [decision 1419](1419-font-dependent-test-evidence.md). They replace the archive commands of 1397, which
+predate 1419 and collect each module's test reports once, after the built-in run has overwritten part of them. The
+prerequisites (JDK 17 or later, Python 3.9 or later, Git, network access, PlantUML 1.2026.10 as a jar, no extra
+fonts) and the macOS reference commands are in 1397.
+
+**Which commit.** Use one commit on all three machines (macOS reference, Linux, Windows), at or after the commit that
+merges this record into dev (`git log --oneline --grep 1426 origin/dev` in a clone). This revision of the record was
+written from dev `abc5aad3`.
+
+**What each script does.** It clones the repository, records the tool versions, fetches the corpus and checks it,
+regenerates the oracle output with the local PlantUML, then makes the two corpus runs:
+
+1. the default run (`./mvnw verify -Dmaven.test.failure.ignore=true` with `UML_CORPUS_DIR` set; text measured with
+   the JDK; WP-7.3), followed by the merge check `merge_scorecards.py`, which on a host other than the baseline's
+   writes the candidate `org.hl7.fhir.uml.conformance/target/conformance/host-baseline-<host id>.json`;
+2. the built-in run (`-Dconformance.builtInFontMetrics=true`, the conformance suites only; WP-7.4), followed by
+   `merge_scorecards.py --target .../built-in-font-metrics`, which checks coverage only.
+
+After each run it copies `org.hl7.fhir.uml.conformance/target/conformance/` (with the candidate) to `jdk/conformance`
+or `builtin/conformance` in the results folder, and moves each module's `target/surefire-reports/` and
+`target/font-evidence/` there under the module's name, so the two runs' reports never mix. The console logs go to the
+same folder; at the end the folder is archived.
+
+It stops on a failed clone, checkout, fetch, corpus check or oracle run, and on a Maven build error (compilation,
+enforcer). Test failures do not stop it (`-Dmaven.test.failure.ignore=true`): on a machine whose fonts differ from the
+reference host the font-dependent tests fail, and their evidence is the point of the run. The merge check's exit status
+is written to its log and does not stop it either: 1 means T0 or T1 differ from the committed baseline, or a coverage
+error, which is itself the evidence. Do not run `--approve-host` on these machines; per-host baselines are reviewed
+by the owners first (item 14).
 
 ### Linux
 
-```sh
-git clone https://github.com/GinoCanessa/java-uml-renderer.git jur && cd jur && git checkout <commit>
-java -version; python3 --version
-python3 tools/corpus/fetch.py && python3 tools/corpus/fetch.py --check
-PLANTUML_JAR=/opt/plantuml/plantuml-1.2026.10.jar python3 tools/oracle/run corpus
-UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify -Dmaven.test.failure.ignore=true 2>&1 | tee verify-linux.log
-python3 tools/corpus/merge_scorecards.py 2>&1 | tee merge-linux.log
-UML_CORPUS_DIR=$PWD/testdata/corpus ./mvnw verify -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.conformance \
-  -Dconformance.builtInFontMetrics=true -Dtest='*SuiteTest' -Dsurefire.failIfNoSpecifiedTests=false \
-  -Dmaven.test.failure.ignore=true 2>&1 | tee verify-linux-builtin.log
-fc-list > fonts-linux.txt
+Save as `run-linux.sh` in an empty folder and run `bash run-linux.sh <commit>`; set `PLANTUML_JAR` first if the jar
+is not at `/opt/plantuml/plantuml-1.2026.10.jar`. Bring back `results-linux.tgz`.
+
+```bash
+#!/usr/bin/env bash
+# Linux corpus runs (decisions 1397, 1415, 1419, 1426). Save as run-linux.sh in an empty folder, then:
+#   bash run-linux.sh <commit>
+set -euo pipefail
+COMMIT=${1:?usage: bash run-linux.sh <commit>}
+export PLANTUML_JAR=${PLANTUML_JAR:-/opt/plantuml/plantuml-1.2026.10.jar}
+
+mkdir results-linux
+R=$PWD/results-linux
+git clone https://github.com/GinoCanessa/java-uml-renderer.git jur
+cd jur
+git checkout "$COMMIT"
+{ git rev-parse HEAD; java -version; python3 --version; ./mvnw -v; } 2>&1 | tee "$R/versions.txt"
+fc-list > "$R/fonts-linux.txt"
+
+python3 tools/corpus/fetch.py 2>&1 | tee "$R/fetch.log"
+python3 tools/corpus/fetch.py --check 2>&1 | tee "$R/fetch-check.log"
+python3 tools/oracle/run corpus 2>&1 | tee "$R/oracle.log"
+
+export UML_CORPUS_DIR=$PWD/testdata/corpus
 C=org.hl7.fhir.uml.conformance/target/conformance
-tar czf results-linux.tgz $C/scorecard-corpus*.json $C/digests-corpus*.json $C/host-baseline-*.json \
-  $C/built-in-font-metrics/scorecard-corpus*.json $C/built-in-font-metrics/digests-corpus*.json \
-  */target/surefire-reports verify-linux.log verify-linux-builtin.log merge-linux.log fonts-linux.txt
+
+save_run() {  # $1 = jdk or builtin: copy the result folder, move this run's evidence folders out of target/
+  mkdir "$R/$1"
+  cp -R "$C" "$R/$1/conformance"
+  for m in org.hl7.fhir.uml.core org.hl7.fhir.uml.cli org.hl7.fhir.uml.conformance; do
+    if [ -d "$m/target/surefire-reports" ]; then mv "$m/target/surefire-reports" "$R/$1/$m-surefire-reports"; fi
+    if [ -d "$m/target/font-evidence" ]; then mv "$m/target/font-evidence" "$R/$1/$m-font-evidence"; fi
+  done
+}
+
+# Run 1: default mode (JDK font metrics, WP-7.3). Test failures are recorded; a build error stops the script.
+./mvnw verify -Dmaven.test.failure.ignore=true 2>&1 | tee "$R/verify-jdk.log"
+status=0
+python3 tools/corpus/merge_scorecards.py 2>&1 | tee "$R/merge-jdk.log" || status=$?
+echo "merge_scorecards.py exit status $status" | tee -a "$R/merge-jdk.log"
+save_run jdk
+
+# Run 2: built-in font metrics (WP-7.4); writes only target/conformance/built-in-font-metrics/.
+./mvnw verify -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.conformance \
+  -Dconformance.builtInFontMetrics=true -Dtest='*SuiteTest' -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dmaven.test.failure.ignore=true 2>&1 | tee "$R/verify-builtin.log"
+status=0
+python3 tools/corpus/merge_scorecards.py --target "$C/built-in-font-metrics" 2>&1 \
+  | tee "$R/merge-builtin.log" || status=$?
+echo "merge_scorecards.py exit status $status" | tee -a "$R/merge-builtin.log"
+save_run builtin
+
+cd ..
+tar czf results-linux.tgz results-linux
+echo "Bring back results-linux.tgz"
 ```
 
 ### Windows (PowerShell)
 
+Save as `run-windows.ps1` and run `powershell -ExecutionPolicy Bypass -File run-windows.ps1 <commit>` (or `pwsh`
+instead of `powershell`). It clones to `C:\jur`, because the deepest `official/` paths are about 230 characters below
+the repository root ([tools/oracle/README.md](../../tools/oracle/README.md) "Windows"), and writes `C:\results-windows`
+and `C:\results-windows.zip`; set `PLANTUML_JAR` first if the jar is not at `C:\tools\plantuml-1.2026.10.jar`. Bring
+back `C:\results-windows.zip`. Windows PowerShell 5.1 writes the `Tee-Object` logs as UTF-16, which `Select-String`
+and `rg` read.
+
 ```powershell
-git clone -c core.autocrlf=false https://github.com/GinoCanessa/java-uml-renderer.git C:\jur
-cd C:\jur; git checkout <commit>
-java -version; py -3 --version
-py -3 tools\corpus\fetch.py; py -3 tools\corpus\fetch.py --check
-$env:PLANTUML_JAR = "C:\tools\plantuml-1.2026.10.jar"
-py -3 tools\oracle\run corpus
+# Windows corpus runs (decisions 1397, 1415, 1419, 1426). Save as run-windows.ps1, then:
+#   powershell -ExecutionPolicy Bypass -File run-windows.ps1 <commit>
+param([Parameter(Mandatory = $true)][string]$Commit)
+if (-not $env:PLANTUML_JAR) { $env:PLANTUML_JAR = "C:\tools\plantuml-1.2026.10.jar" }
+function Check([string]$What) {
+  if ($LASTEXITCODE -ne 0) { throw "$What failed with exit status $LASTEXITCODE" }
+}
+
+$R = "C:\results-windows"
+New-Item -ItemType Directory $R -ErrorAction Stop | Out-Null
+git clone -c core.autocrlf=false https://github.com/GinoCanessa/java-uml-renderer.git C:\jur; Check "git clone"
+Set-Location C:\jur
+git checkout $Commit; Check "git checkout"
+& { git rev-parse HEAD; java -version; py -3 --version; .\mvnw.cmd -v } *>&1 | Tee-Object "$R\versions.txt"
+Check "version probe"
+
+py -3 tools\corpus\fetch.py *>&1 | Tee-Object "$R\fetch.log"; Check "fetch.py"
+py -3 tools\corpus\fetch.py --check *>&1 | Tee-Object "$R\fetch-check.log"; Check "fetch.py --check"
+py -3 tools\oracle\run corpus *>&1 | Tee-Object "$R\oracle.log"; Check "oracle run"
+
 $env:UML_CORPUS_DIR = "C:\jur\testdata\corpus"
-.\mvnw.cmd verify "-Dmaven.test.failure.ignore=true" *>&1 | Tee-Object verify-windows.log
-py -3 tools\corpus\merge_scorecards.py *>&1 | Tee-Object merge-windows.log
+$C = "org.hl7.fhir.uml.conformance\target\conformance"
+
+function Save-Run([string]$Mode) {
+  # copy the result folder, move this run's evidence folders out of target\
+  $D = Join-Path $R $Mode
+  New-Item -ItemType Directory $D -ErrorAction Stop | Out-Null
+  Copy-Item -Recurse $C (Join-Path $D "conformance") -ErrorAction Stop
+  foreach ($m in "org.hl7.fhir.uml.core", "org.hl7.fhir.uml.cli", "org.hl7.fhir.uml.conformance") {
+    foreach ($f in "surefire-reports", "font-evidence") {
+      if (Test-Path "$m\target\$f") { Move-Item "$m\target\$f" (Join-Path $D "$m-$f") -ErrorAction Stop }
+    }
+  }
+}
+
+# Run 1: default mode (JDK font metrics, WP-7.3). Test failures are recorded; a build error stops the script.
+.\mvnw.cmd verify "-Dmaven.test.failure.ignore=true" *>&1 | Tee-Object "$R\verify-jdk.log"
+Check "mvnw verify (default mode)"
+py -3 tools\corpus\merge_scorecards.py *>&1 | Tee-Object "$R\merge-jdk.log"
+"merge_scorecards.py exit status $LASTEXITCODE" | Tee-Object "$R\merge-jdk-status.txt"
+Save-Run "jdk"
+
+# Run 2: built-in font metrics (WP-7.4); writes only target\conformance\built-in-font-metrics\.
 .\mvnw.cmd verify -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.conformance "-Dconformance.builtInFontMetrics=true" `
   "-Dtest=*SuiteTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dmaven.test.failure.ignore=true" `
-  *>&1 | Tee-Object verify-windows-builtin.log
-$C = "org.hl7.fhir.uml.conformance\target\conformance"
-Compress-Archive -DestinationPath results-windows.zip -Path "$C\scorecard-corpus*.json", "$C\digests-corpus*.json",
-  "$C\host-baseline-*.json", "$C\built-in-font-metrics", "org.hl7.fhir.uml.core\target\surefire-reports",
-  "org.hl7.fhir.uml.conformance\target\surefire-reports", verify-windows.log, verify-windows-builtin.log,
-  merge-windows.log
+  *>&1 | Tee-Object "$R\verify-builtin.log"
+Check "mvnw verify (built-in font metrics)"
+py -3 tools\corpus\merge_scorecards.py --target "$C\built-in-font-metrics" *>&1 | Tee-Object "$R\merge-builtin.log"
+"merge_scorecards.py exit status $LASTEXITCODE" | Tee-Object "$R\merge-builtin-status.txt"
+Save-Run "builtin"
+
+Set-Location C:\
+Compress-Archive -Path $R -DestinationPath C:\results-windows.zip -ErrorAction Stop
+"Bring back C:\results-windows.zip"
 ```
+
+The PowerShell `-D` arguments are quoted because PowerShell would otherwise split them at the dot (1397).
+
+**Verification of these scripts.** Every option was checked against decisions 1397, 1415 and 1419, the `--help` of
+`tools/corpus/fetch.py`, `merge_scorecards.py` and `compare_hosts.py`, and
+[tools/oracle/README.md](../../tools/oracle/README.md) (`run corpus`, `PLANTUML_JAR`, `py -3` on Windows). The Linux
+script passes `bash -n` on this macOS host (GNU bash 3.2), and its exit-status handling and `save_run` were exercised
+with stand-in commands and folders: a failing merge check is logged and the script goes on, any other failing pipeline
+stops it. The clone, fetch, oracle and corpus steps were not run here (no oracle or corpus runs in this session).
+PowerShell is not available on this host, so the Windows script was not run or syntax-checked.
 
 ### Reading the results
 
-`M`, `L` and `W` are the three collected `conformance` folders, as in 1397. Both built-in comparisons must report
-`WP-7.4 cross-host gate met`.
+Unpack `results-linux.tgz` and `results-windows.zip` beside the macOS reference folder of 1397 (`results-macos`, the
+copy of `target/conformance` after both macOS runs). Compare each mode with the same mode; both built-in comparisons
+must report `WP-7.4 cross-host gate met`.
 
 ```sh
-python3 tools/corpus/compare_hosts.py M L --json linux-jdk.json
-python3 tools/corpus/compare_hosts.py M W --json windows-jdk.json
-python3 tools/corpus/compare_hosts.py M/built-in-font-metrics L/built-in-font-metrics --json linux-builtin.json
-python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-metrics --json windows-builtin.json
+python3 tools/corpus/compare_hosts.py results-macos results-linux/jdk/conformance --json linux-jdk.json
+python3 tools/corpus/compare_hosts.py results-macos results-windows/jdk/conformance --json windows-jdk.json
+python3 tools/corpus/compare_hosts.py results-macos/built-in-font-metrics \
+  results-linux/builtin/conformance/built-in-font-metrics --json linux-builtin.json
+python3 tools/corpus/compare_hosts.py results-macos/built-in-font-metrics \
+  results-windows/builtin/conformance/built-in-font-metrics --json windows-builtin.json
 ```
+
+1397 "Reading the results" says what each verdict means. The candidate per-host baselines are
+`results-linux/jdk/conformance/host-baseline-<host id>.json` and the Windows equivalent; `compare_hosts.py` also
+accepts one as a side (with `--digests-a` or `--digests-b` naming the digests folder).
 
 ### Where the font evidence appears
 
-On a machine whose fonts differ from the reference host, the font-dependent tests fail in the default run (the
-`-Dmaven.test.failure.ignore=true` above keeps the run going), and each failure prints its evidence (decision 1419):
+On a machine whose fonts differ from the reference host, each failing font-dependent test prints its evidence
+(decision 1419):
 
-- in the console log (`verify-linux.log`, `verify-windows.log`, and the CI log): lines containing `FONT-EVIDENCE `
-  anywhere on the line, for example `rg 'FONT-EVIDENCE ' verify-linux.log` or
-  `Select-String 'FONT-EVIDENCE ' verify-windows.log`; GitHub Actions prefixes a timestamp;
-- per module, a run file under `org.hl7.fhir.uml.core/target/font-evidence/` and
-  `org.hl7.fhir.uml.conformance/target/font-evidence/`, named on the first evidence record.
-
-The archive commands of 1397 predate decision 1419 and do not collect `target/font-evidence/`. The logs carry the
-bounded console evidence; to bring back the full run files too, add `*/target/font-evidence` to the Linux `tar`
-command and `"org.hl7.fhir.uml.core\target\font-evidence", "org.hl7.fhir.uml.conformance\target\font-evidence"` to
-the Windows `-Path` list.
+- in the console logs (`verify-jdk.log`, `verify-builtin.log` and the CI log): lines containing `FONT-EVIDENCE `
+  anywhere on the line, for example `rg 'FONT-EVIDENCE ' results-linux/verify-jdk.log` or
+  `Select-String 'FONT-EVIDENCE ' C:\results-windows\verify-jdk.log`; GitHub Actions prefixes a timestamp;
+- as run files (`run-*.log`) in `jdk/org.hl7.fhir.uml.core-font-evidence/`,
+  `jdk/org.hl7.fhir.uml.conformance-font-evidence/` and the same folders under `builtin/`, moved there from each
+  module's `target/font-evidence/`. A folder is absent when the run had no evidence.
