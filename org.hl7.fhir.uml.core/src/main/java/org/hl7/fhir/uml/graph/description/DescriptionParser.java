@@ -38,7 +38,9 @@ import java.util.regex.Pattern;
 
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.NoteHeader;
 import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
@@ -58,23 +60,21 @@ import org.hl7.fhir.uml.text.OpenIconic;
 public final class DescriptionParser {
 
   private static final String NAME_CHAR = "[\\p{L}\\p{M}\\p{N}_$.]";
-  private static final Pattern NAME_AT = Pattern.compile(NAME_CHAR + "+(?:::" + NAME_CHAR + "+)*");
-  private static final Pattern BARE_ELEMENT = Pattern.compile(
-      "^(\"[^\"]+\"|[\\p{L}\\p{M}\\p{N}_]+)((?:\\s+<<[^<>]*>>)*(?:\\s+\\$[\\p{L}\\p{N}_]+)*(?:\\s+#\\S+)?)$");
-  private static final Pattern NAME_CHAR_RE = Pattern.compile("[\\p{L}\\p{N}_]");
-  private static final Pattern WORD = Pattern.compile("^(\\S+)");
-  private static final Pattern END_NOTE = Pattern.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
-  private static final String NOTE_EXTRA = "((?:\\s+#\\S+)?)";
-  private static final String NOTE_REF = "(\"[^\"]*\"|\\([^)]*\\)|\\[[^\\]]*\\]|(?:[^\\s:#\"]++|::)+)";
-  private static final Pattern NOTE_OF = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+"
-      + NOTE_REF + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_ON_LINK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link"
-      + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_LAST = Pattern.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)" + NOTE_EXTRA + "\\s*(?::\\s*(.*))?$",
+  private static final Pattern NAME_AT = Regex.compile(NAME_CHAR + "++(?:::" + NAME_CHAR + "++)*+");
+  private static final Pattern BARE_ELEMENT = Regex.compile(
+      "^(\"[^\"]+\"|[\\p{L}\\p{M}\\p{N}_]+)((?:\\s++<<[^<>]*+>>)*+(?:\\s++\\$[\\p{L}\\p{N}_]++)*+(?:\\s+#\\S+)?)$");
+  private static final Pattern NAME_CHAR_RE = Regex.compile("[\\p{L}\\p{N}_]");
+  private static final Pattern WORD = Regex.compile("^(\\S+)");
+  private static final Pattern END_NOTE = Regex.compile("^end\\s*note$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_OF = Regex.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)\\s+(left|right|top|bottom)\\s+of\\s+", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_ON_LINK = Regex.compile(
+      "^(?:floating\\s+)?(?:note|hnote|rnote)(?:\\s+(left|right|top|bottom))?\\s+on\\s+link", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_LAST = Regex.compile("^(?:note|hnote|rnote)\\s+(left|right|top|bottom)",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_FLOAT_TEXT = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+\"([^\"]*)\"\\s+as\\s+(" + NAME_CHAR + "+)"
+  private static final Pattern NOTE_FLOAT_TEXT = Regex.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+\"([^\"]*)\"\\s+as\\s+(" + NAME_CHAR + "+)"
       + "((?:\\s+#\\S+)?)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern NOTE_FLOAT_BLOCK = Pattern.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+as\\s+(" + NAME_CHAR + "+)"
+  private static final Pattern NOTE_FLOAT_BLOCK = Regex.compile("^(?:floating\\s+)?(?:note|hnote|rnote)\\s+as\\s+(" + NAME_CHAR + "+)"
       + "((?:\\s+#\\S+)?)$", Pattern.CASE_INSENSITIVE);
 
   private static final Map<String, ElementKind> KEYWORDS = new LinkedHashMap<>();
@@ -332,7 +332,7 @@ public final class DescriptionParser {
         if (c == '"') {
           in = !in;
         } else if (c == ':' && !in) {
-          return t.indexOf('"', k) >= 0 && LINK_ARROW.matcher(before).find();
+          return t.indexOf('"', k) >= 0 && Regex.on(LINK_ARROW, before).find();
         } else if (!in) {
           before.append(c);
         }
@@ -341,7 +341,7 @@ public final class DescriptionParser {
     }
 
     /** The shapes of a link's arrow: a run of dashes, two dots or two equal signs. */
-    private static final Pattern LINK_ARROW = Pattern.compile("-|\\.\\.|==");
+    private static final Pattern LINK_ARROW = Regex.compile("-|\\.\\.|==");
 
     /** A quoted name that spans lines: the line breaks become the two characters backslash and n, as the oracle shows them. */
     private String joinQuoted(String first) {
@@ -392,15 +392,15 @@ public final class DescriptionParser {
         throw new Fail("Syntax Error?", sl, false);
       }
       String lw = t.toLowerCase(Locale.ROOT);
-      Matcher wm = WORD.matcher(lw);
+      Matcher wm = Regex.on(WORD, lw);
       String word = wm.find() ? wm.group(1) : "";
-      if (lw.matches("^allow_?mixing$")) {
+      if (Regex.matches(lw, "^allow_?mixing$")) {
         throw foreign(); // the oracle draws mixed diagrams with the class engine (spec 12.1)
       }
       if (directive(t, lw, word, sl)) {
         return;
       }
-      if (lw.matches("^together\\s*\\{$")) {
+      if (Regex.matches(lw, "^together\\s*\\{$")) {
         count();
         frames.push(new Frame(null, new ArrayList<>()));
         return;
@@ -445,7 +445,7 @@ public final class DescriptionParser {
     private void classDiagramStatement(String t, String lw, SourceLine sl) {
       try {
         if (!tryKeywordDeclaration(t, lw, sl)) {
-          String bare = WORD.matcher(lw).find() ? lw.split("\\s+")[0] : "";
+          String bare = Regex.on(WORD, lw).find() ? Regex.split(lw, "\\s+")[0] : "";
           if (CLASS_WORDS.contains(bare) && t.endsWith("{")) {
             classBody = 1;
           }
@@ -488,26 +488,26 @@ public final class DescriptionParser {
           return true;
         }
         case "left", "right", "center" -> {
-          Matcher m = Pattern.compile("^(left|right|center)\\s+(header|footer)\\b.*$").matcher(lw);
+          Matcher m = Regex.on(Regex.compile("^(left|right|center)\\s+(header|footer)\\b.*$"), lw);
           if (m.matches()) {
             directives.add(new Directive(m.group(2), List.of(t), sl));
             return true;
           }
-          if (lw.matches("^left\\s+to\\s+right\\s+direction$")) {
+          if (Regex.matches(lw, "^left\\s+to\\s+right\\s+direction$")) {
             leftToRight = true;
             return true;
           }
           return false;
         }
         case "top" -> {
-          if (lw.matches("^top\\s+to\\s+bottom\\s+direction$")) {
+          if (Regex.matches(lw, "^top\\s+to\\s+bottom\\s+direction$")) {
             leftToRight = false;
             return true;
           }
           return false;
         }
         case "legend" -> {
-          if (!lw.matches("^legend(\\s+(top|bottom))?(\\s+(left|right|center))?$")) {
+          if (!Regex.matches(lw, "^legend(\\s+(top|bottom))?(\\s+(left|right|center))?$")) {
             return false;
           }
           block("legend", t, sl, "^end\\s*legend$");
@@ -554,7 +554,7 @@ public final class DescriptionParser {
           return true;
         }
         case "url" -> {
-          if (lw.matches("^url\\s+(of|for)\\s+\\S+\\s+(is\\s+)?\\[\\[.*\\]\\]\\s*$")) {
+          if (Regex.matches(lw, "^url\\s+(of|for)\\s+\\S+\\s+(is\\s+)?\\[\\[.*\\]\\]\\s*$")) {
             directives.add(new Directive("url", List.of(t), sl));
             return true;
           }
@@ -588,8 +588,7 @@ public final class DescriptionParser {
      * form is checked by decoding it as base64 and inflating it, which is an unverified heuristic (decision 0800).
      */
     private void checkSprite(String t, SourceLine sl) {
-      Matcher m = Pattern.compile("^sprite\\s+\\S+\\s+(\\[\\d+x\\d+/\\w+?(z?)\\])\\s*(\\S.*)$", Pattern.CASE_INSENSITIVE)
-          .matcher(t);
+      Matcher m = Regex.on(Regex.compile("^sprite\\s+\\S+\\s+(\\[\\d+x\\d+/\\w+?(z?)\\])\\s*(\\S.*)$", Pattern.CASE_INSENSITIVE), t);
       if (!m.matches() || m.group(3).equals("{")) {
         return;
       }
@@ -617,10 +616,10 @@ public final class DescriptionParser {
 
     /** Reads lines up to the one that matches {@code endRegex} and keeps them all as one directive. */
     private void block(String keyword, String first, SourceLine sl, String endRegex) {
-      Pattern end = Pattern.compile(endRegex, Pattern.CASE_INSENSITIVE);
+      Pattern end = Regex.compile(endRegex, Pattern.CASE_INSENSITIVE);
       List<String> out = new ArrayList<>();
       out.add(first);
-      if (!endRegex.startsWith("^") && end.matcher(first).matches()) {
+      if (!endRegex.startsWith("^") && Regex.on(end, first).matches()) {
         directives.add(new Directive(keyword, out, sl));
         return;
       }
@@ -628,7 +627,7 @@ public final class DescriptionParser {
         SourceLine l = lines.get(i++);
         current = l;
         out.add(l.text());
-        if (end.matcher(l.text().strip()).matches()) {
+        if (Regex.on(end, l.text().strip()).matches()) {
           directives.add(new Directive(keyword, out, sl));
           return;
         }
@@ -720,7 +719,7 @@ public final class DescriptionParser {
         int q = t.indexOf(':', p + 1);
         return q <= p + 1 ? null : new Tok(t.substring(p + 1, q), Form.COLON, q + 1);
       }
-      Matcher m = NAME_AT.matcher(t);
+      Matcher m = Regex.on(NAME_AT, t);
       m.region(p, t.length());
       return m.lookingAt() ? new Tok(m.group(), Form.NAME, m.end()) : null;
     }
@@ -825,7 +824,7 @@ public final class DescriptionParser {
       boolean dashed = a.style().dashed();
       boolean dotted = a.style().dotted();
       boolean bold = a.style().bold();
-      for (String part : spec.split(";")) {
+      for (String part : Regex.split(spec, ";")) {
         String lp = part.toLowerCase(Locale.ROOT);
         if (lp.equals("line.dashed")) {
           dashed = true;
@@ -917,7 +916,7 @@ public final class DescriptionParser {
     // ------------------------------------------------------------------------------------------------ declarations
 
     private boolean tryKeywordDeclaration(String t, String lw, SourceLine sl) {
-      Matcher wm = Pattern.compile("^([a-z]+)(/)?(?=\\s|$)").matcher(lw);
+      Matcher wm = Regex.on(Regex.compile("^([a-z]+)(/)?(?=\\s|$)"), lw);
       if (!wm.find()) {
         return false;
       }
@@ -959,7 +958,7 @@ public final class DescriptionParser {
       }
       if (first.form() == Form.QUOTED) {
         // "Label" as (alias)
-        Matcher am = Pattern.compile("^\\s+as\\s+", Pattern.CASE_INSENSITIVE).matcher(t.substring(first.end()));
+        Matcher am = Regex.on(Regex.compile("^\\s+as\\s+", Pattern.CASE_INSENSITIVE), t.substring(first.end()));
         if (!am.find()) {
           return false;
         }
@@ -1002,7 +1001,7 @@ public final class DescriptionParser {
      * {@code Foo $tag #fff}, {@code Foo <<s>>}. The order is stereotype, tags, colour; a bare name alone is no element.
      */
     private boolean tryBareElement(String t, SourceLine sl) {
-      Matcher m = BARE_ELEMENT.matcher(t);
+      Matcher m = Regex.on(BARE_ELEMENT, t);
       if (!m.matches() || m.group(2).isEmpty()) {
         return false;
       }
@@ -1032,7 +1031,7 @@ public final class DescriptionParser {
       if (first.form() == Form.QUOTED && first.text().isEmpty()) {
         throw syntax();
       }
-      Matcher am = Pattern.compile("^\\s+as\\s+", Pattern.CASE_INSENSITIVE).matcher(tail);
+      Matcher am = Regex.on(Regex.compile("^\\s+as\\s+", Pattern.CASE_INSENSITIVE), tail);
       if (!am.find()) {
         return new NameAlias(first.text(), null, tail.strip());
       }
@@ -1097,7 +1096,7 @@ public final class DescriptionParser {
       String tail = rest.substring(first.end());
       String pre = "";
       // stereotypes may come before the alias: "Name" <<s>> as id (for archimate they must)
-      Matcher sm = Pattern.compile("^(?:\\s*<<[^>]*>>)+(?=\\s+as\\s)", Pattern.CASE_INSENSITIVE).matcher(tail);
+      Matcher sm = Regex.on(Regex.compile("^(?:\\s*+<<[^>]*+>>)++(?=\\s+as\\s)", Pattern.CASE_INSENSITIVE), tail);
       if (sm.find()) {
         pre = sm.group();
         tail = tail.substring(sm.end());
@@ -1169,7 +1168,7 @@ public final class DescriptionParser {
           }
           e.stereotypes.add(s.substring(p + 2, q).strip());
           p = q + 2;
-        } else if (c == '$' && p + 1 < s.length() && NAME_CHAR_RE.matcher(s.substring(p + 1, p + 2)).matches()) {
+        } else if (c == '$' && p + 1 < s.length() && Regex.on(NAME_CHAR_RE, s.substring(p + 1, p + 2)).matches()) {
           // a tag ($name): it adds nothing visible
           int q = p + 1;
           while (q < s.length() && !Character.isWhitespace(s.charAt(q))) {
@@ -1227,7 +1226,7 @@ public final class DescriptionParser {
       if (spec.isEmpty()) {
         throw syntax();
       }
-      for (String part : spec.split(";")) {
+      for (String part : Regex.split(spec, ";")) {
         String v = part;
         String lp = part.toLowerCase(Locale.ROOT);
         if (lp.startsWith("line.") || lp.equals("line")) {
@@ -1237,7 +1236,7 @@ public final class DescriptionParser {
         if (colon > 0) {
           v = part.substring(colon + 1);
         }
-        for (String c : v.split("/")) {
+        for (String c : Regex.split(v, "/")) {
           if (c.isEmpty() || Color.parse(c).isEmpty() && !HIDDEN_ARCHIMATE.contains(c.toLowerCase(Locale.ROOT))) {
             throw new Fail("No such color", null, false);
           }
@@ -1316,33 +1315,37 @@ public final class DescriptionParser {
     // ------------------------------------------------------------------------------------------------ notes
 
     private boolean note(String t, SourceLine sl) {
-      Matcher m = NOTE_OF.matcher(t);
-      if (m.matches()) {
-        addNote(m.group(1).toLowerCase(Locale.ROOT), target(m.group(2)), false, "", m.group(3), m.group(4), sl, -1);
+      Matcher m = Regex.on(NOTE_OF, t);
+      NoteHeader.Target note = m.lookingAt() ? NoteHeader.target(t, m.end(), true) : null;
+      if (note != null) {
+        addNote(m.group(1).toLowerCase(Locale.ROOT), target(note.name()), false, "", note.tail().extras(),
+            note.tail().text(), sl, -1);
         return true;
       }
-      m = NOTE_ON_LINK.matcher(t);
-      if (m.matches()) {
-        addNote(m.group(1) == null ? "" : m.group(1).toLowerCase(Locale.ROOT), "", true, "", m.group(2), m.group(3), sl,
-            links.size() - 1);
+      m = Regex.on(NOTE_ON_LINK, t);
+      NoteHeader.Tail tail = m.lookingAt() ? NoteHeader.singleColour(t, m.end()) : null;
+      if (tail != null) {
+        addNote(m.group(1) == null ? "" : m.group(1).toLowerCase(Locale.ROOT), "", true, "", tail.extras(), tail.text(),
+            sl, links.size() - 1);
         return true;
       }
-      m = NOTE_FLOAT_TEXT.matcher(t);
+      m = Regex.on(NOTE_FLOAT_TEXT, t);
       if (m.matches()) {
         noteAliases.add(m.group(2));
         addNote("", "", false, m.group(2), m.group(3), m.group(1), sl, -1);
         return true;
       }
-      m = NOTE_FLOAT_BLOCK.matcher(t);
+      m = Regex.on(NOTE_FLOAT_BLOCK, t);
       if (m.matches()) {
         noteAliases.add(m.group(1));
         addNote("", "", false, m.group(1), m.group(2), null, sl, -1);
         return true;
       }
-      m = NOTE_LAST.matcher(t);
-      if (m.matches()) {
+      m = Regex.on(NOTE_LAST, t);
+      tail = m.lookingAt() ? NoteHeader.singleColour(t, m.end()) : null;
+      if (tail != null) {
         String last = lastElementId;
-        addNote(m.group(1).toLowerCase(Locale.ROOT), last, false, "", m.group(2), m.group(3), sl, -1);
+        addNote(m.group(1).toLowerCase(Locale.ROOT), last, false, "", tail.extras(), tail.text(), sl, -1);
         return true;
       }
       return false;
@@ -1374,7 +1377,7 @@ public final class DescriptionParser {
         while (i < lines.size()) {
           SourceLine l = lines.get(i++);
           current = l;
-          if (END_NOTE.matcher(l.text().strip()).matches()) {
+          if (Regex.on(END_NOTE, l.text().strip()).matches()) {
             closed = true;
             break;
           }

@@ -23,6 +23,7 @@
  */
 package org.hl7.fhir.uml.sequence;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +35,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -61,11 +63,15 @@ public final class SequenceRenderer {
   public record Page(int index, String svg) {
   }
 
-  /** The outcome: pages (empty on error or for another kind) and the issues found. */
-  public record Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues) {
+  /** The outcome: pages (empty on error or for another kind) and the issues found. A nesting error ends dispatch. */
+  public record Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues, boolean nestingLimitExceeded) {
     public Result {
       pages = List.copyOf(pages);
       issues = List.copyOf(issues);
+    }
+
+    public Result(ParseResult.Outcome outcome, List<Page> pages, List<Issue> issues) {
+      this(outcome, pages, issues, false);
     }
   }
 
@@ -87,16 +93,16 @@ public final class SequenceRenderer {
   }
 
   /**
-   * {@link #render(PreprocessResult, Limits, TextMeasurer)} whose parse polls the block's absolute {@code deadline}
-   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416): a parse that passes it ends with
-   * the budget error, and the caller reports the block's. The layout keeps its own budget from {@code limits}.
+   * {@link #render(PreprocessResult, Limits, TextMeasurer)} with the block's absolute {@code deadline}
+   * ({@link System#nanoTime()} scale, read through {@link LayoutClock}). The parse polls it and the renderer checks
+   * it before drawing (decisions 1416, 1430). The layout keeps its own budget from {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
     if (SpriteSet.inScope()) {
       return renderParsed(pre, limits, measurer, deadline);
     }
     SpriteSet.Collected sprites = SpriteSet.collect(pre.lines(), pre.block().file(), limits,
-        SpriteSet.deadline(System.nanoTime(), limits));
+        SpriteSet.deadline(LayoutClock.nanoTime(), limits));
     if (sprites.set().isEmpty() && sprites.issues().isEmpty()) {
       return renderParsed(pre, limits, measurer, deadline);
     }
@@ -112,44 +118,71 @@ public final class SequenceRenderer {
           + sprites.set().useLimit() + " shapes and path segments in all"));
       return new Result(ParseResult.Outcome.ERROR, List.of(), all);
     }
-    return new Result(r.outcome(), r.pages(), all);
+    return new Result(r.outcome(), r.pages(), all, r.nestingLimitExceeded());
   }
 
-  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long parseDeadline) {
-    ParseResult pr = SequenceParser.parse(pre, limits, parseDeadline);
+  private static Result renderParsed(PreprocessResult pre, Limits limits, TextMeasurer measurer, long blockDeadline) {
+    ParseResult pr = SequenceParser.parse(pre, limits, blockDeadline);
     if (pr.outcome() != ParseResult.Outcome.SEQUENCE || pr.diagram().isEmpty()) {
-      return new Result(pr.outcome(), List.of(), pr.issues());
+      return new Result(pr.outcome(), List.of(), pr.issues(), pr.nestingLimitExceeded());
     }
     List<Issue> issues = new ArrayList<>(pr.issues());
     SequenceDiagram d = pr.diagram().get();
-    List<SvgDocument> docs = new ArrayList<>();
     try {
-      SkinparamStore sp = new SkinparamStore();
-      SkinparamReader reader = new SkinparamReader(sp);
-      CommonCommandParser common = new CommonCommandParser();
-      Theme theme = replay(d.directives(), reader, common, sp);
-      reader.finish();
-      common.finish();
-      StyleResolver style = StyleResolver.withDefaults(null, sp);
-      StyleBlockReader styleBlocks = new StyleBlockReader();
-      for (Directive directive : d.directives()) {
-        if (directive.keyword().equals("style")) {
-          styleBlocks.accept(0, "<style>");
-          for (String line : directive.body()) {
-            styleBlocks.accept(0, line);
-          }
-          styleBlocks.accept(0, "</style>");
-        }
+      LayoutClock.check(blockDeadline);
+      return Regex.within(LayoutClock.after(limits.layoutBudget()), () -> draw(pre, limits, measurer, d, issues));
+    } catch (LayoutClock.Expired e) {
+      return budgetExceeded(pre);
+    } catch (Regex.Expired | SequenceLayout.LayoutTimeout e) {
+      if (blockDeadline != LayoutClock.NO_DEADLINE) {
+        return budgetExceeded(pre);
       }
-      styleBlocks.finish();
-      SeqStyle seq = new SeqStyle(style, styleBlocks.sheet());
-      SeqText text = new SeqText(measurer);
-      CommonCommands commands = common.build().withThemeScale(theme);
-      CommonSettings settings = CommonSettings.from(style);
-      List<String> banner = banner(sp, d);
-      int blockStart = pre.block() == null ? 0 : pre.block().startLine();
+      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0, "layout budget exceeded"));
+      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
+    } catch (RuntimeException e) {
+      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0,
+          "internal error while drawing the sequence diagram: " + e));
+      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
+    }
+  }
+
+  private static Result budgetExceeded(PreprocessResult pre) {
+    String file = pre.block() == null ? "" : pre.block().file();
+    int line = pre.block() == null ? 0 : pre.block().startLine();
+    return new Result(ParseResult.Outcome.ERROR, List.of(),
+        List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+  }
+
+  private static Result draw(PreprocessResult pre, Limits limits, TextMeasurer measurer, SequenceDiagram d,
+      List<Issue> issues) {
+    SkinparamStore sp = new SkinparamStore();
+    SkinparamReader reader = new SkinparamReader(sp);
+    CommonCommandParser common = new CommonCommandParser();
+    Theme theme = replay(d.directives(), reader, common, sp);
+    reader.finish();
+    common.finish();
+    StyleResolver style = StyleResolver.withDefaults(null, sp);
+    StyleBlockReader styleBlocks = new StyleBlockReader();
+    for (Directive directive : d.directives()) {
+      if (directive.keyword().equals("style")) {
+        styleBlocks.accept(0, "<style>");
+        for (String line : directive.body()) {
+          styleBlocks.accept(0, line);
+        }
+        styleBlocks.accept(0, "</style>");
+      }
+    }
+    styleBlocks.finish();
+    SeqStyle seq = new SeqStyle(style, styleBlocks.sheet());
+    SeqText text = new SeqText(measurer);
+    CommonCommands commands = common.build().withThemeScale(theme);
+    CommonSettings settings = CommonSettings.from(style);
+    List<String> banner = banner(sp, d);
+    int blockStart = pre.block() == null ? 0 : pre.block().startLine();
+    long deadline = SequenceLayout.deadlineFor(limits);
+    return Regex.within(deadline, () -> {
+      List<SvgDocument> docs = new ArrayList<>();
       int pages = Math.max(1, d.pageCount());
-      long deadline = SequenceLayout.deadlineFor(limits);
       SequenceLayout.PagePlan plan = null;
       for (int page = 0; page < pages; page++) {
         double offset = 0;
@@ -205,19 +238,12 @@ public final class SequenceRenderer {
         }
         docs.add(doc);
       }
-    } catch (SequenceLayout.LayoutTimeout e) {
-      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0, "layout budget exceeded"));
-      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
-    } catch (RuntimeException e) {
-      issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0,
-          "internal error while drawing the sequence diagram: " + e));
-      return new Result(ParseResult.Outcome.ERROR, List.of(), issues);
-    }
-    List<Page> out = new ArrayList<>();
-    for (int i = 0; i < docs.size(); i++) {
-      out.add(new Page(i, docs.get(i).text()));
-    }
-    return new Result(ParseResult.Outcome.SEQUENCE, out, issues);
+      List<Page> out = new ArrayList<>();
+      for (int i = 0; i < docs.size(); i++) {
+        out.add(new Page(i, docs.get(i).text()));
+      }
+      return new Result(ParseResult.Outcome.SEQUENCE, out, issues);
+    });
   }
 
   /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */
@@ -267,14 +293,16 @@ public final class SequenceRenderer {
   }
 
   private static boolean hasLegacySlashNote(List<Item> items) {
-    for (Item it : items) {
-      if (it instanceof Item.Note n && n.legacySlash()) {
-        return true;
-      }
-      if (it instanceof Item.Group g) {
-        for (Item.Branch b : g.branches()) {
-          if (hasLegacySlashNote(b.items())) {
-            return true;
+    ArrayDeque<List<Item>> pending = new ArrayDeque<>();
+    pending.push(items);
+    while (!pending.isEmpty()) {
+      for (Item it : pending.pop()) {
+        if (it instanceof Item.Note n && n.legacySlash()) {
+          return true;
+        }
+        if (it instanceof Item.Group g) {
+          for (Item.Branch b : g.branches()) {
+            pending.push(b.items());
           }
         }
       }
@@ -326,7 +354,7 @@ public final class SequenceRenderer {
         String opt = dv.option().strip();
         String vertical = "";
         String horizontal = "";
-        for (String w : opt.split("\\s+")) {
+        for (String w : Regex.split(opt, "\\s+")) {
           String x = w.toLowerCase(Locale.ROOT);
           if (x.equals("top") || x.equals("bottom")) {
             vertical = x;

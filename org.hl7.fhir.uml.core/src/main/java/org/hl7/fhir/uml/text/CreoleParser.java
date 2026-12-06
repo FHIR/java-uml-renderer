@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 
 /**
@@ -61,9 +62,9 @@ public final class CreoleParser {
 
   private static final String[] MARKS = {"**", "//", "\"\"", "__", "--", "~~"};
 
-  private static final Pattern TAG = Pattern.compile("<(/)?([a-zA-Z]+)(?:[: ]([^<>]*))?>");
-  private static final Pattern ATTR = Pattern.compile("([a-zA-Z]+)\\s*=\\s*\"?([^\"\\s>]+)\"?");
-  private static final Pattern CHARREF = Pattern.compile("&#([xX][0-9a-fA-F]{1,6}|[0-9]{1,7});");
+  private static final Pattern TAG = Regex.compile("<(/)?([a-zA-Z]+)(?:[: ]([^<>]*))?>");
+  private static final Pattern ATTR = Regex.compile("(?<![a-zA-Z])([a-zA-Z]++)\\s*+=\\s*+\"?([^\"\\s>]++)\"?");
+  private static final Pattern CHARREF = Regex.compile("&#([xX][0-9a-fA-F]{1,6}|[0-9]{1,7});");
   /** {@code <&name>} or {@code <&name*N>}: the multiplier is digits with an optional point (spec/openiconic.md 2). */
   private static final Pattern ICON = OpenIconic.TOKEN;
   /** The largest icon multiplier kept; a larger one is clamped (decision 1314, untrusted input). */
@@ -73,21 +74,21 @@ public final class CreoleParser {
    * (spec/sprites.md 4.2); the options are checked by {@link #sprite}.
    */
   private static final Pattern SPRITE =
-      Pattern.compile("<\\$([A-Za-z0-9_-]+)(?:\\{([^{}<>]*)\\}|,([^{}<>]*))?>");
-  private static final Pattern SPRITE_SCALE = Pattern.compile("\\d++\\.?+\\d*+|\\.\\d++");
-  private static final Pattern UNICODE = Pattern.compile("<U\\+([0-9a-fA-F]{4,6})>");
+      Regex.compile("<\\$([A-Za-z0-9_-]+)(?:\\{([^{}<>]*)\\}|,([^{}<>]*))?>");
+  private static final Pattern SPRITE_SCALE = Regex.compile("\\d++\\.?+\\d*+|\\.\\d++");
+  private static final Pattern UNICODE = Regex.compile("<U\\+([0-9a-fA-F]{4,6})>");
   /** Exactly four of one rule character (TXT-08-legend-table-mixed/g): longer or shorter runs are text. */
-  private static final Pattern RULE = Pattern.compile("^\\s*([-=._])\\1{3}\\s*$");
-  private static final Pattern TITLED_RULE = Pattern.compile("^\\s*(==|\\.\\.|--|__)\\s*(.+?)\\s*\\1\\s*$");
-  private static final Pattern LIST = Pattern.compile("^\\s*([*#]+)\\s+(.*)$");
+  private static final Pattern RULE = Regex.compile("^\\s*([-=._])\\1{3}\\s*$");
+  private static final Pattern TITLED_RULE = Regex.compile("^\\s*+(==|\\.\\.|--|__)(\\s*+)(?:(.+?)(?<!\\s)\\s*+)?\\1\\s*+$");
+  private static final Pattern LIST = Regex.compile("^\\s*+([*#]++)\\s++(.*)$");
   /** A single star with no space after it is a bullet too (corpus gh-dicom-2); doubled stars stay bold. */
-  private static final Pattern LIST_TIGHT = Pattern.compile("^\\s*\\*([^\\s*].*)$");
+  private static final Pattern LIST_TIGHT = Regex.compile("^\\s*\\*([^\\s*].*)$");
   /** A row colour tag sits at the very start of the line (spec/creole-tables.md 3). */
-  private static final Pattern ROW_COLOUR = Pattern.compile("^<#([^>]+)>\\s*(\\|.*)$", Pattern.DOTALL);
+  private static final Pattern ROW_COLOUR = Regex.compile("^<#([^>]+)>\\s*(\\|.*)$", Pattern.DOTALL);
   /** A cell colour tag follows the blanks at the start of the cell; the cell may hold several lines. */
-  private static final Pattern CELL_COLOUR = Pattern.compile("^ *<#([^>]+)>(.*)$", Pattern.DOTALL);
+  private static final Pattern CELL_COLOUR = Regex.compile("^ *<#([^>]+)>(.*)$", Pattern.DOTALL);
 
-  private static final Pattern HEX6 = Pattern.compile("#[0-9a-fA-F]{6}");
+  private static final Pattern HEX6 = Regex.compile("#[0-9a-fA-F]{6}");
 
   private static final int MAX_LINK_DEPTH = 4;
 
@@ -98,15 +99,28 @@ public final class CreoleParser {
     return parse(source, true);
   }
 
-  private static final Pattern STYLE_TAG = Pattern.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>");
+  /** Bounded fallback for data furniture: keep line breaks and alignments and draw markup literally. */
+  public static RichText literal(String source) {
+    List<RichText.Block> lines = new ArrayList<>();
+    for (Segment segment : split(source)) {
+      lines.add(new RichText.Line(List.of(new Run(segment.text(), TextStyle.PLAIN)), segment.align()));
+    }
+    return new RichText(lines);
+  }
+
+  private static final Pattern STYLE_TAG = Regex.compile("<(/?)(b|i|u|s|w|color|size|font)\\b[^>]*>");
 
   /**
    * Closes the styles one line leaves open, so that they end with the line: the oracle does not carry an unclosed
    * {@code <b>} into the next line of a body or of a {@code \n} broken member.
    */
   public static String closeTags(String line) {
+    int lastClose = line.lastIndexOf('>');
+    if (lastClose < 0) {
+      return line;
+    }
     java.util.Deque<String> open = new ArrayDeque<>();
-    Matcher mt = STYLE_TAG.matcher(line);
+    Matcher mt = Regex.on(STYLE_TAG, line).region(0, lastClose + 1);
     while (mt.find()) {
       if (mt.group(1).isEmpty()) {
         open.push(mt.group(2));
@@ -153,8 +167,14 @@ public final class CreoleParser {
   private static RichText parse(String source, boolean blocks, Inline inline) {
     List<Segment> segs = split(source == null ? "" : source);
     boolean[] closeAhead = new boolean[segs.size() + 1];
+    int[] rowEnds = blocks ? new int[segs.size() + 1] : null;
     for (int k = segs.size() - 1; k >= 0; k--) {
-      closeAhead[k] = closeAhead[k + 1] || segs.get(k).text().contains("]]");
+      Segment segment = segs.get(k);
+      closeAhead[k] = closeAhead[k + 1] || segment.text().contains("]]");
+      if (rowEnds != null) {
+        rowEnds[k] = segment.text().stripTrailing().endsWith("|") ? k + 1
+            : segment.brk() ? rowEnds[k + 1] : 0;
+      }
     }
     List<RichText.Block> out = new ArrayList<>();
     int i = 0;
@@ -168,7 +188,7 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        int rowEnd = tableRowEnd(segs, i);
+        int rowEnd = tableRowEnd(segs, rowEnds, i);
         if (rowEnd > i) {
           List<RichText.Row> rows = new ArrayList<>();
           while (rowEnd > i) {
@@ -179,12 +199,12 @@ public final class CreoleParser {
             }
             rows.add(tableRow(sb.toString(), inline));
             i = rowEnd;
-            rowEnd = tableRowEnd(segs, i);
+            rowEnd = tableRowEnd(segs, rowEnds, i);
           }
           out.add(new RichText.Table(rows));
           continue;
         }
-        Matcher lm = LIST.matcher(text);
+        Matcher lm = Regex.on(LIST, text);
         // a blank before doubled stars makes them bold markers, not a nested bullet (corpus usecase-dispense)
         if (lm.matches() && !(Character.isWhitespace(text.charAt(0)) && lm.group(1).length() > 1
             && lm.group(1).charAt(0) == '*')) {
@@ -195,7 +215,7 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        Matcher tight = LIST_TIGHT.matcher(text);
+        Matcher tight = Regex.on(LIST_TIGHT, text);
         if (tight.matches()) {
           out.add(new RichText.ListItem(1, false, inline.line(tight.group(1), 0)));
           i++;
@@ -209,16 +229,17 @@ public final class CreoleParser {
           i++;
           continue;
         }
-        Matcher rm = RULE.matcher(text);
+        Matcher rm = Regex.on(RULE, text);
         if (rm.matches()) {
           out.add(new RichText.Rule(rm.group(1).charAt(0), List.of()));
           i++;
           continue;
         }
-        Matcher tm = TITLED_RULE.matcher(text);
+        Matcher tm = Regex.on(TITLED_RULE, text);
         // a "title" made of the rule's own character is a run of it: "-----" is a struck "-"
-        if (tm.matches() && !tm.group(2).chars().allMatch(ch -> ch == tm.group(1).charAt(0))) {
-          out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(tm.group(2), 0)));
+        String title = tm.matches() ? ruleTitle(tm) : null;
+        if (title != null && !title.chars().allMatch(ch -> ch == tm.group(1).charAt(0))) {
+          out.add(new RichText.Rule(tm.group(1).charAt(0), inline.line(title, 0)));
           i++;
           continue;
         }
@@ -238,29 +259,32 @@ public final class CreoleParser {
     return new RichText(out);
   }
 
+  private static String ruleTitle(Matcher rule) {
+    if (rule.group(3) != null) {
+      return rule.group(3);
+    }
+    // An all-blank title originally borrowed the last blank that could match dot.
+    String blanks = rule.group(2);
+    for (int i = blanks.length() - 1; i >= 0; i--) {
+      char c = blanks.charAt(i);
+      if (c != '\r' && c != '\n') {
+        return Character.toString(c);
+      }
+    }
+    return null;
+  }
+
   /**
    * The index after the last source line of the table row that starts at {@code from}, or {@code from} when the
    * line is not a table row. A row starts with a bar (or a colour tag and a bar) and ends with a bar; a real line
    * break ends it, only the {@code \n} escape lets a cell run on (spec/creole-tables.md 1).
    */
-  private static int tableRowEnd(List<Segment> segs, int from) {
-    if (from >= segs.size() || !isTableStart(segs.get(from).text())) {
-      return from;
-    }
-    int k = from;
-    while (true) {
-      if (segs.get(k).text().stripTrailing().endsWith("|")) {
-        return k + 1;
-      }
-      if (!segs.get(k).brk() || k + 1 >= segs.size()) {
-        return from;
-      }
-      k++;
-    }
+  private static int tableRowEnd(List<Segment> segs, int[] rowEnds, int from) {
+    return rowEnds[from] > from && isTableStart(segs.get(from).text()) ? rowEnds[from] : from;
   }
 
   private static boolean isTableStart(String text) {
-    return text.stripLeading().startsWith("|") || ROW_COLOUR.matcher(text).matches();
+    return text.stripLeading().startsWith("|") || Regex.on(ROW_COLOUR, text).matches();
   }
 
   /** The colour named by a tag body; only the first of a comma list counts (spec/creole-tables.md 3). */
@@ -271,7 +295,7 @@ public final class CreoleParser {
 
   private static RichText.Row tableRow(String text, Inline inline) {
     Color rowColor = null;
-    Matcher rc = ROW_COLOUR.matcher(text);
+    Matcher rc = Regex.on(ROW_COLOUR, text);
     String body = text.stripLeading();
     if (rc.matches()) {
       rowColor = tagColour(rc.group(1)).orElse(null);
@@ -309,7 +333,7 @@ public final class CreoleParser {
         t = t.substring(1);
       }
       Color bg = null;
-      Matcher cc = CELL_COLOUR.matcher(t);
+      Matcher cc = Regex.on(CELL_COLOUR, t);
       if (cc.matches()) {
         Optional<Color> c = tagColour(cc.group(1));
         if (c.isPresent()) {
@@ -320,7 +344,7 @@ public final class CreoleParser {
           }
         }
       }
-      String[] lines = t.split("\n", -1);
+      String[] lines = Regex.split(t, "\n", -1);
       List<Run> runs = inline.line(lines[0], 0);
       List<List<Run>> more = new ArrayList<>();
       for (int k = 1; k < lines.length; k++) {
@@ -433,13 +457,15 @@ public final class CreoleParser {
       StringBuilder buf = new StringBuilder();
       boolean[] active = new boolean[MARKS.length];
       int[] openAt = new int[MARKS.length];
+      int nextLinkClose = 0;
+      int nextLinkOpen = 0;
       int n = s.length();
       int i = 0;
       while (i < n) {
         char c = s.charAt(i);
         // a tilde does not escape an icon: it is dropped and the icon is drawn
         if (c == '~' && i + 2 < n && s.charAt(i + 1) == '<' && s.charAt(i + 2) == '&'
-            && ICON.matcher(s).region(i + 1, n).lookingAt()) {
+            && Regex.on(ICON, s).region(i + 1, n).lookingAt()) {
           i++;
           continue;
         }
@@ -451,7 +477,7 @@ public final class CreoleParser {
         }
         // character references
         if (c == '&' && i + 1 < n && s.charAt(i + 1) == '#') {
-          Matcher m = CHARREF.matcher(s).region(i, n);
+          Matcher m = Regex.on(CHARREF, s).region(i, n);
           if (m.lookingAt()) {
             int cp = codePoint(m.group(1));
             if (cp > 0) {
@@ -495,18 +521,18 @@ public final class CreoleParser {
             i += 2;
             continue;
           }
-          Matcher im = ICON.matcher(s).region(i, n);
+          Matcher im = Regex.on(ICON, s).region(i, n);
           if (im.lookingAt()) {
             icon(im, out, buf);
             i = im.end();
             continue;
           }
-          Matcher sm = SPRITE.matcher(s).region(i, n);
+          Matcher sm = Regex.on(SPRITE, s).region(i, n);
           if (sm.lookingAt() && sprite(sm, out, buf)) {
             i = sm.end();
             continue;
           }
-          Matcher um = UNICODE.matcher(s).region(i, n);
+          Matcher um = Regex.on(UNICODE, s).region(i, n);
           if (um.lookingAt()) {
             int cp = codePoint("x" + um.group(1));
             if (cp > 0) {
@@ -515,19 +541,26 @@ public final class CreoleParser {
               continue;
             }
           }
-          Matcher tm = TAG.matcher(s).region(i, n);
+          Matcher tm = Regex.on(TAG, s).region(i, n);
           if (tm.lookingAt() && applyTag(tm, out, buf)) {
             i = tm.end();
             continue;
           }
         }
         if (c == '[' && i + 1 < n && s.charAt(i + 1) == '[' && depth < MAX_LINK_DEPTH) {
-          int end = linkClose(s, i + 2);
-          if (end > 0 && link(s.substring(i + 2, end), out, buf, depth)) {
-            i = end + 2;
+          int from = i + 2;
+          if (nextLinkClose >= 0 && nextLinkClose < from) {
+            nextLinkClose = linkClose(s, from);
+          }
+          if (nextLinkOpen >= 0 && nextLinkOpen < from) {
+            nextLinkOpen = s.indexOf("[[", from);
+          }
+          if (nextLinkClose >= 0 && (nextLinkOpen < 0 || nextLinkOpen > nextLinkClose)
+              && link(s.substring(from, nextLinkClose), out, buf, depth)) {
+            i = nextLinkClose + 2;
             continue;
           }
-          if (end < 0 && depth == 0 && laterClose && openLink(s.substring(i + 2), out, buf)) {
+          if (nextLinkClose < 0 && nextLinkOpen < 0 && depth == 0 && laterClose && openLink(s.substring(from), out, buf)) {
             i = n;
             continue;
           }
@@ -566,14 +599,14 @@ public final class CreoleParser {
       String color = null;
       String opts = m.group(2) != null ? m.group(2) : m.group(3);
       if (opts != null) {
-        for (String opt : opts.split(",", -1)) {
+        for (String opt : Regex.split(opts, ",", -1)) {
           int eq = opt.indexOf('=');
           if (eq <= 0) {
             return false;
           }
           String key = opt.substring(0, eq).strip();
           String val = opt.substring(eq + 1).strip();
-          if (key.equals("scale") && SPRITE_SCALE.matcher(val).matches()) {
+          if (key.equals("scale") && Regex.on(SPRITE_SCALE, val).matches()) {
             scale = Math.min(Double.parseDouble(val), MAX_ICON_SCALE);
           } else if (key.equals("color") && !val.isEmpty()) {
             color = Sprite.colourOption(val);
@@ -600,7 +633,7 @@ public final class CreoleParser {
     }
 
     private boolean link(String body, List<Run> out, StringBuilder buf, int depth) {
-      String[] h = body.contains("[[") ? null : linkHead(body); // a link cannot hold another opener (corpus)
+      String[] h = linkHead(body);
       if (h == null) {
         return false;
       }
@@ -614,7 +647,7 @@ public final class CreoleParser {
 
     /** Starts a link whose closing brackets are on a later line; the rest of this line is its label. */
     private boolean openLink(String body, List<Run> out, StringBuilder buf) {
-      String[] h = body.contains("[[") ? null : linkHead(body);
+      String[] h = linkHead(body);
       if (h == null) {
         return false;
       }
@@ -720,7 +753,7 @@ public final class CreoleParser {
           next = arg == null ? null : colorOf(arg).map(cur::withColor).orElse(null);
           break;
         case "back":
-          if (hexBackgroundsOnly && (arg == null || !HEX6.matcher(arg.strip()).matches())) {
+          if (hexBackgroundsOnly && (arg == null || !Regex.on(HEX6, arg.strip()).matches())) {
             if (tags.size() < 256) {
               tags.push(new Object[] {LITERAL_BACK, cur});
             }
@@ -756,7 +789,7 @@ public final class CreoleParser {
       }
       TextStyle s = cur;
       boolean any = false;
-      Matcher am = ATTR.matcher(arg);
+      Matcher am = Regex.on(ATTR, arg);
       while (am.find()) {
         String key = am.group(1).toLowerCase(Locale.ROOT);
         String val = am.group(2);
@@ -790,7 +823,7 @@ public final class CreoleParser {
      */
     private static Optional<Color> backColourOf(String arg) {
       String a = arg.strip();
-      if (a.startsWith("#") && !HEX6.matcher(a).matches()) {
+      if (a.startsWith("#") && !Regex.on(HEX6, a).matches()) {
         return Optional.empty();
       }
       return Color.parse(a);

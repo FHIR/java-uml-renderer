@@ -362,8 +362,10 @@ the activity's error followed by the budget error (decision [1374](../decisions/
 The activity and sequence families keep their own layout budgets, each started when the family's drawing starts, so
 always after the block's deadline was set and never ending before it:
 
-- An activity or sequence diagram whose drawing finishes after the block's deadline but within its own layout budget is
-  returned with its image.
+- After a successful parse, both renderers check the block deadline before replaying directives or measuring text.
+  If the deadline has passed, the result is "The layout time budget was exceeded" at the `@start` line with no image
+  (decision [1430](../decisions/1430-deadline-and-limits-coverage.md)). A drawing that starts in time and finishes
+  within its own layout budget is returned with its image.
 - An activity layout (including the legacy-syntax diagrams the activity parser takes, those without `(*)`) that runs out
   of its own budget is the error "layout budget exceeded" at line 0, with no image.
 - A sequence layout that runs out of its own budget is always past the block's deadline too, so through `UmlRenderer` it
@@ -376,14 +378,6 @@ draws as an unlimited one instead of failing.
 Known bounds of the block deadline (decision [1416](../decisions/1416-layout-budget-and-limits.md), second review
 round):
 
-- **Between the parse and the drawing, activity and sequence diagrams keep their own budgets.** A block whose activity
-  or sequence parse finishes inside the budget, with the clock passing the deadline before the drawing starts, is drawn
-  under the family's own layout budget and returned with its image: nothing reads the block's deadline between that
-  parse and the result. Two reproductions, with a test clock past the deadline from the end of the parse on: the
-  activity diagram `start`, `:a;`, `stop` and the sequence diagram `Alice -> Bob : hi`
-  (`GraphBudget1416Test.anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline`). Owner decision 1414 item 1 covers description, state and legacy
-  activity diagrams only. Whether activity and sequence should also stop at the block deadline here is open to owner
-  confirmation.
 - **One huge element overshoots.** The deadline is read between lines and between the steps of a scene, not inside one
   element's measuring or layout. A single huge element runs past it by the time that element takes: tens of
   milliseconds were measured (45 to 67 ms for one note of 90,000 lines) before the budget error.

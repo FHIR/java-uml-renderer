@@ -57,7 +57,9 @@ import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.LabelArrow;
 import org.hl7.fhir.uml.graph.clazz.Stereotype;
 import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.LineSyntax;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.text.OpenIconic;
@@ -78,17 +80,17 @@ public final class ObjectParser {
 
   private static final String NAME = "(?:[\\p{L}\\p{M}\\p{N}_$]++|\\.(?=[\\p{L}\\p{M}\\p{N}_$])|::(?=[\\p{L}\\p{M}\\p{N}_$])"
       + "|-(?=[\\p{L}\\p{M}\\p{N}_$]))++";
-  private static final Pattern NAME_AT = Pattern.compile(NAME);
-  private static final Pattern WORD = Pattern.compile("^(\\S+)");
-  private static final Pattern OBJECT_START = Pattern.compile("^\\s*(?:object|map)\\s+\\S", Pattern.CASE_INSENSITIVE);
-  private static final Pattern SEPARATOR_ROW = Pattern.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
-  private static final Pattern SEPARATOR_TITLED = Pattern.compile("^([-.=_])\\1\\s*(.*?)\\s*\\1\\1$");
-  private static final Pattern ANCHOR = Pattern.compile("^(.*?)\\s*\\*(-+)>\\s*(\\S.*?)\\s*$");
-  private static final Pattern DECL_KEYWORD = Pattern.compile("^(object|map|diamond|circle)(?=\\s|$)",
+  private static final Pattern NAME_AT = Regex.compile(NAME);
+  private static final Pattern WORD = Regex.compile("^(\\S+)");
+  private static final Pattern OBJECT_START = Regex.compile("^\\s*(?:object|map)\\s+\\S", Pattern.CASE_INSENSITIVE);
+  private static final Pattern SEPARATOR_ROW = Regex.compile("^(?:-{2,}|\\.{2}|\\.{4,}|={2,}|_{2,})$");
+  private static final Pattern SEPARATOR_TITLED = Regex.compile("^([-.=_])\\1\\s*+((?:.*?(?<!\\s))??)\\s*+\\1\\1$");
+  private static final Pattern ANCHOR = Regex.compile("\\*(-++)>");
+  private static final Pattern DECL_KEYWORD = Regex.compile("^(object|map|diamond|circle)(?=\\s|$)",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern URL_OF = Pattern.compile("^url\\s+of\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]$",
+  private static final Pattern URL_OF = Regex.compile("^url\\s+of\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern CLASS_KEYWORD = Pattern.compile("^(abstract|class|interface|enum|annotation|entity"
+  private static final Pattern CLASS_KEYWORD = Regex.compile("^(abstract|class|interface|enum|annotation|entity"
       + "|exception|metaclass|stereotype|struct|protocol)(?=\\s|$)", Pattern.CASE_INSENSITIVE);
   private static final Set<String> GROUP_WORDS = Set.of("package", "namespace", "rectangle", "frame", "folder", "node",
       "cloud", "database");
@@ -146,7 +148,7 @@ public final class ObjectParser {
     List<SourceLine> in = LayoutClock.polled(lines == null ? List.of() : lines, deadline);
     boolean mayBeObject = false;
     for (SourceLine l : in) {
-      if (OBJECT_START.matcher(l.text()).find()) {
+      if (Regex.on(OBJECT_START, l.text()).find()) {
         mayBeObject = true;
         break;
       }
@@ -356,7 +358,7 @@ public final class ObjectParser {
         return;
       }
       String lw = t.toLowerCase(Locale.ROOT);
-      Matcher wm = WORD.matcher(lw);
+      Matcher wm = Regex.on(WORD, lw);
       String word = wm.find() ? wm.group(1) : "";
       int colon = word.indexOf(':');
       String bare = colon > 0 ? word.substring(0, colon) : word;
@@ -418,8 +420,7 @@ public final class ObjectParser {
     }
 
     private boolean setStatement(String t) {
-      Matcher m = Pattern.compile("^set\\s+(separator|namespaceseparator)\\s+(\\S+)\\s*$", Pattern.CASE_INSENSITIVE)
-          .matcher(t);
+      Matcher m = Regex.on(Regex.compile("^set\\s+(separator|namespaceseparator)\\s+(\\S+)\\s*$", Pattern.CASE_INSENSITIVE), t);
       if (!m.matches()) {
         return false;
       }
@@ -433,7 +434,7 @@ public final class ObjectParser {
       if (rest.isEmpty()) {
         throw GraphFail.syntax(sl);
       }
-      List<String> toks = new ArrayList<>(List.of(rest.split("\\s+")));
+      List<String> toks = new ArrayList<>(List.of(Regex.split(rest, "\\s+")));
       boolean empty = false;
       for (int k = 0; k < toks.size(); k++) {
         if (toks.get(k).equalsIgnoreCase("empty")) {
@@ -476,7 +477,7 @@ public final class ObjectParser {
         int q = t.indexOf('"', p + 1);
         return q < 0 ? -1 : q + 1;
       }
-      Matcher m = NAME_AT.matcher(t);
+      Matcher m = Regex.on(NAME_AT, t);
       m.region(p, t.length());
       return m.lookingAt() ? m.end() : -1;
     }
@@ -608,7 +609,7 @@ public final class ObjectParser {
       String g = currentGroup();
       String name = local;
       if (splitDots && !separator.isEmpty() && name.contains(separator) && !name.startsWith(separator)) {
-        String[] parts = name.split(Pattern.quote(separator), -1);
+        String[] parts = Regex.split(name, Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
@@ -643,7 +644,7 @@ public final class ObjectParser {
     private NB lookup(String local, boolean quoted) {
       String g = currentGroup();
       if (!quoted && !separator.isEmpty() && local.contains(separator)) {
-        String[] parts = local.split(Pattern.quote(separator), -1);
+        String[] parts = Regex.split(local, Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
@@ -794,17 +795,17 @@ public final class ObjectParser {
     // ------------------------------------------------------------------------------------------------ declarations
 
     private boolean declaration(String t, String lw, SourceLine sl) {
-      Matcher m = DECL_KEYWORD.matcher(t);
+      Matcher m = Regex.on(DECL_KEYWORD, t);
       if (m.find()) {
         return node(t, m.end(), m.group(1).toLowerCase(Locale.ROOT), sl);
       }
       if (lw.equals("<>") || lw.startsWith("<> ")) {
         return node(t, 2, "diamond", sl);
       }
-      if (CLASS_KEYWORD.matcher(t).find() || lw.startsWith("() ")) {
+      if (Regex.on(CLASS_KEYWORD, t).find() || lw.startsWith("() ")) {
         throw new NotObject(); // a class diagram: the class parser's
       }
-      Matcher um = URL_OF.matcher(t);
+      Matcher um = Regex.on(URL_OF, t);
       if (um.matches()) {
         NB target = find(um.group(1));
         if (target != null) {
@@ -812,7 +813,7 @@ public final class ObjectParser {
         }
         return true;
       }
-      Matcher gm = WORD.matcher(lw);
+      Matcher gm = Regex.on(WORD, lw);
       String w = gm.find() ? gm.group(1) : "";
       boolean wordOnly = t.length() == w.length() || Character.isWhitespace(t.charAt(w.length()));
       if (w.equals("together") && wordOnly) {
@@ -931,7 +932,7 @@ public final class ObjectParser {
           if (e < 0) {
             throw GraphFail.syntax(sl);
           }
-          d.stereotypes.add(stereotype(t.substring(p + 2, e)));
+          d.stereotypes.add(Stereotype.parse(t.substring(p + 2, e)));
           p = e + 2;
         } else if (c == '#') {
           int e = p;
@@ -956,7 +957,7 @@ public final class ObjectParser {
           d.inline = t.substring(p + 1).strip();
           p = t.length();
         } else {
-          Matcher wm = Pattern.compile("^as(?=\\s)", Pattern.CASE_INSENSITIVE).matcher(t.substring(p));
+          Matcher wm = Regex.on(Regex.compile("^as(?=\\s)", Pattern.CASE_INSENSITIVE), t.substring(p));
           if (!wm.find() || d.name == null) {
             throw GraphFail.syntax(sl);
           }
@@ -971,15 +972,6 @@ public final class ObjectParser {
         }
       }
       return d;
-    }
-
-    private static Stereotype stereotype(String inner) {
-      String s = inner.strip();
-      Matcher m = Pattern.compile("^\\(\\s*([^,)]+?)\\s*,\\s*([^)]*?)\\s*\\)\\s*(.*)$").matcher(s);
-      if (m.matches()) {
-        return new Stereotype(m.group(3).strip(), m.group(1), m.group(2));
-      }
-      return new Stereotype(s, "", "");
     }
 
     /** A colour on an object or map: no inline {@code ;line:} style (the oracle's "No such color"), a known name. */
@@ -1029,7 +1021,7 @@ public final class ObjectParser {
       }
       String id = qualified(parent, local);
       if (word.equals("namespace") && !d.nameQuoted && !separator.isEmpty() && local.contains(separator)) {
-        String[] parts = local.split(Pattern.quote(separator), -1);
+        String[] parts = Regex.split(local, Pattern.quote(separator), -1);
         if (parts.length + frames.size() > limits.maxNestingDepth()) {
           throw new GraphFail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", current);
         }
@@ -1134,21 +1126,21 @@ public final class ObjectParser {
         n.rows.add(new MapRow(t.substring(0, k).strip(), t.substring(k + 2).strip(), "", 0, sl));
         return;
       }
-      Matcher m = ANCHOR.matcher(t);
-      if (!m.matches()) {
+      MapAnchor anchor = mapAnchor(t);
+      if (anchor == null) {
         n.pendingMessage = "A map row needs a key followed by '=>' and a value";
         n.pendingAt = sl;
         return;
       }
-      String targetText = unquote(m.group(3));
+      String targetText = unquote(anchor.target());
       NB target = find(targetText);
       if (target == null) {
         n.pendingMessage = "Unknown map target: " + targetText;
         n.pendingAt = sl;
         return;
       }
-      String key = m.group(1).strip();
-      int length = m.group(2).length();
+      String key = anchor.key();
+      int length = anchor.length();
       n.rows.add(new MapRow(key, "", target.id, length, sl));
       count();
       relations.add(new ObjectRelation(new Relation(n.id, target.id, End.COMPOSITION, End.ARROW, false, length, null,
@@ -1156,14 +1148,40 @@ public final class ObjectParser {
           true));
     }
 
+    private record MapAnchor(String key, int length, String target) {
+    }
+
+    private static MapAnchor mapAnchor(String text) {
+      int end = text.length();
+      while (end > 0 && LineSyntax.blank(text.charAt(end - 1))) {
+        end--;
+      }
+      int lastBreak = end - 1;
+      while (lastBreak >= 0 && !LineSyntax.lineEnd(text.charAt(lastBreak))) {
+        lastBreak--;
+      }
+      int firstBreak = LineSyntax.firstLineEnd(text, 0);
+      int keyLimit = LineSyntax.skipBlanks(text, firstBreak);
+      Matcher arrow = Regex.on(ANCHOR, text);
+      while (arrow.find() && arrow.start() <= keyLimit) {
+        int target = LineSyntax.skipBlanks(text, arrow.end());
+        // The target's first \S may itself be a Unicode line separator; its remaining dots cannot cross one.
+        if (target < end && target >= lastBreak) {
+          return new MapAnchor(text.substring(0, arrow.start()).strip(), arrow.end(1) - arrow.start(1),
+              text.substring(target, end));
+        }
+      }
+      return null;
+    }
+
     private void addField(NB n, String t, SourceLine sl) {
       count();
-      if (SEPARATOR_ROW.matcher(t).matches()) {
+      if (Regex.on(SEPARATOR_ROW, t).matches()) {
         n.fields.add(new ObjectField(ObjectField.Kind.SEPARATOR, "", t, Visibility.NONE, t.charAt(0), "", "", false,
             sl));
         return;
       }
-      Matcher st = SEPARATOR_TITLED.matcher(t);
+      Matcher st = Regex.on(SEPARATOR_TITLED, t);
       if (st.matches() && !st.group(2).isEmpty()) {
         n.fields.add(new ObjectField(ObjectField.Kind.SEPARATOR, st.group(2), t, Visibility.NONE, t.charAt(0), "", "",
             false, sl));

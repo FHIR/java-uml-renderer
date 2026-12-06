@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.graph.clazz.Relation.Direction;
 import org.hl7.fhir.uml.graph.clazz.Relation.End;
 import org.hl7.fhir.uml.graph.clazz.Relation.Style;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 
 /**
@@ -46,9 +47,9 @@ public final class ArrowSyntax {
   // a direction word is followed by more arrow or a head: "-[hidden]-replyPT" ends at the dash (corpus medcomdk)
   private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])(?=[-.\\[]|" + RIGHT
       + ")|\\(0\\)|0\\)|\\(0)";
-  private static final Pattern ARROW = Pattern
-      .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + MOD + SEG + "?)*)(?<r>" + RIGHT + ")?");
-  private static final Pattern MOD_SPLIT = Pattern.compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+");
+  private static final Pattern ARROW = Regex
+      .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + MOD + SEG + "?)*+)(?<r>" + RIGHT + ")?");
+  private static final Pattern MOD_SPLIT = Regex.compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+");
 
   private ArrowSyntax() {
   }
@@ -75,7 +76,7 @@ public final class ArrowSyntax {
 
   /** Scans an arrow starting exactly at {@code from}; empty if the text there is not one. */
   public static Optional<Scan> scan(String t, int from) {
-    Matcher m = ARROW.matcher(t);
+    Matcher m = Regex.on(ARROW, t);
     m.region(from, t.length());
     // The regex is greedy; the end must be at a boundary (blank, quote, bracket, name start or end of text).
     if (!m.lookingAt()) {
@@ -106,7 +107,7 @@ public final class ArrowSyntax {
     boolean bold = false;
     double thickness = 0;
     String error = null;
-    Matcher p = MOD_SPLIT.matcher(body);
+    Matcher p = Regex.on(MOD_SPLIT, body);
     int pos = 0;
     while (pos < body.length() && p.find(pos) && p.start() == pos) {
       String part = p.group();
@@ -115,7 +116,7 @@ public final class ArrowSyntax {
       if (c == '-' || c == '.') {
         length += part.length();
       } else if (c == '[') {
-        for (String tok : part.substring(1, part.length() - 1).split(",")) {
+        for (String tok : Regex.split(part.substring(1, part.length() - 1), ",")) {
           String s = tok.strip();
           String ls = s.toLowerCase(Locale.ROOT);
           if (s.isEmpty()) {

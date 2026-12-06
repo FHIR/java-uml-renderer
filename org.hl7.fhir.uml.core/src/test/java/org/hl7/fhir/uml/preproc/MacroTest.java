@@ -320,11 +320,11 @@ class MacroTest {
     PreprocessResult r = new Preprocessor(FILE, IncludeResolver.none(), limits).preprocess(s.blocks().get(0));
     assertTrue(error(r).startsWith("The macros ran for longer than the time budget"), error(r));
     assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 5);
-    // a budget that began long ago is spent already: the first block that runs enough steps fails
+    // a budget that began long ago is spent already: the first definition fails at the block's start
     Limits tiny = Limits.defaults().withLayoutBudget(Duration.ofMillis(1));
     PreprocessResult late = new Preprocessor(FILE, IncludeResolver.none(), tiny, System.nanoTime() - 1_000_000_000L)
         .preprocess(BlockSplitter.split(FILE, "@startuml\n" + callTree(12) + "\n@enduml", tiny).blocks().get(0));
-    assertTrue(error(late).startsWith("The macros ran for longer than the time budget"), error(late));
+    assertEquals(List.of(Issue.error(FILE, 1, "The layout time budget was exceeded")), late.issues());
   }
 
   @Test

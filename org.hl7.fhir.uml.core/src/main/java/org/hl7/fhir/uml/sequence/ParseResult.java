@@ -35,8 +35,10 @@ import org.hl7.fhir.uml.Issue;
  * @param outcome whether it is a sequence diagram, another kind, or an error
  * @param diagram present only for {@link Outcome#SEQUENCE}
  * @param issues  errors (then no diagram) and warnings
+ * @param nestingLimitExceeded whether the sequence nesting limit ended the parse
  */
-public record ParseResult(Outcome outcome, Optional<SequenceDiagram> diagram, List<Issue> issues) {
+public record ParseResult(Outcome outcome, Optional<SequenceDiagram> diagram, List<Issue> issues,
+    boolean nestingLimitExceeded) {
 
   /** What the parser decided. */
   public enum Outcome {
@@ -51,6 +53,10 @@ public record ParseResult(Outcome outcome, Optional<SequenceDiagram> diagram, Li
   public ParseResult {
     Objects.requireNonNull(outcome, "outcome");
     issues = List.copyOf(issues);
+  }
+
+  public ParseResult(Outcome outcome, Optional<SequenceDiagram> diagram, List<Issue> issues) {
+    this(outcome, diagram, issues, false);
   }
 
   /** True for {@link Outcome#ERROR}. */

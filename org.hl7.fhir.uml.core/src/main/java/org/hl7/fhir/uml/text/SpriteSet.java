@@ -23,7 +23,6 @@
  */
 package org.hl7.fhir.uml.text;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,6 +34,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 
 /**
@@ -84,11 +85,11 @@ public final class SpriteSet {
 
     /** The bounds for the bundled library sprites, which are our own data: generous, and no clock. */
     static Budget trusted() {
-      return new Budget(System.nanoTime() + Long.MAX_VALUE / 4, 1000, Integer.MAX_VALUE);
+      return new Budget(LayoutClock.NO_DEADLINE, 1000, Integer.MAX_VALUE);
     }
 
     boolean timeUp() {
-      return System.nanoTime() - deadline > 0;
+      return deadline != LayoutClock.NO_DEADLINE && LayoutClock.passed(deadline);
     }
 
     int maxDepth() {
@@ -120,8 +121,8 @@ public final class SpriteSet {
   /** Output characters one shape or segment may cost: the work limit is the output limit over this. */
   static final long CHARS_PER_WORK = 128;
 
-  private static final Pattern NAME = Pattern.compile("\\$?+([A-Za-z0-9_-]++)");
-  private static final Pattern JAR = Pattern.compile("jar:([^/\\s]++)/(\\S++)");
+  private static final Pattern NAME = Regex.compile("\\$?+([A-Za-z0-9_-]++)");
+  private static final Pattern JAR = Regex.compile("jar:([^/\\s]++)/(\\S++)");
 
   private final Map<String, Sprite> byName;
   private final long useLimit;
@@ -226,20 +227,13 @@ public final class SpriteSet {
 
   /** The clock reading at which {@code limits}' layout budget, started at {@code startNanos}, is used up. */
   public static long deadline(long startNanos, Limits limits) {
-    Duration d = limits.layoutBudget();
-    long nanos;
-    try {
-      nanos = d.toNanos();
-    } catch (ArithmeticException e) {
-      nanos = Long.MAX_VALUE / 4;
-    }
-    return startNanos + Math.min(nanos, Long.MAX_VALUE / 4);
+    return startNanos + LayoutClock.nanos(limits.layoutBudget());
   }
 
   /** {@link #collect(List, String, Limits, long)} with the default limits and a fresh clock. */
   public static Collected collect(List<SourceLine> lines, String file) {
     Limits lim = Limits.defaults();
-    return collect(lines, file, lim, deadline(System.nanoTime(), lim));
+    return collect(lines, file, lim, deadline(LayoutClock.nanoTime(), lim));
   }
 
   /**
@@ -303,7 +297,7 @@ public final class SpriteSet {
       }
       String token = t.substring(a, b);
       String rest0 = t.substring(b).strip();
-      Matcher nm = NAME.matcher(token);
+      Matcher nm = Regex.on(NAME, token);
       if (!nm.matches()) {
         if (token.startsWith("$") || rest0.startsWith("<svg") || rest0.startsWith("jar:") || rest0.startsWith("[")) {
           issues.add(sl.report(Issue.Severity.ERROR, file, "Syntax Error?"));
@@ -339,7 +333,7 @@ public final class SpriteSet {
           sprites.put(name, r.sprite());
         }
       } else if (rest0.startsWith("jar:")) {
-        Matcher jm = JAR.matcher(rest0);
+        Matcher jm = Regex.on(JAR, rest0);
         Sprite lib = !jm.matches() ? null : jm.group(1).equals("archimate") ? SpriteLibrary.archimate(jm.group(2))
             : jm.group(1).equals("material") ? MaterialIcons.sprite(name, jm.group(2)) : null;
         if (lib == null) {
@@ -492,7 +486,7 @@ public final class SpriteSet {
       if (c != 'n' && c != 'r' && c != 'h' && c != 'f' && c != 'l' && c != 't' && c != 'c') {
         return null;
       }
-      String[] w = s.split("\\s+", 3);
+      String[] w = Regex.split(s, "\\s+", 3);
       String first = w[0];
       if (first.equals("floating") && w.length > 1 && w[1].equals("note")) {
         return noteOpens(s.substring(s.indexOf("note") + 4)) ? "note" : null;
@@ -521,7 +515,7 @@ public final class SpriteSet {
       if (rest.isEmpty()) {
         return true;
       }
-      for (String x : rest.split("\\s+")) {
+      for (String x : Regex.split(rest, "\\s+")) {
         if (!x.equals("left") && !x.equals("right") && !x.equals("center") && !x.equals("top")
             && !x.equals("bottom")) {
           return false;

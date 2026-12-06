@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 
 /**
@@ -40,9 +41,9 @@ final class Arrows {
   private static final String RIGHT = "(?:\\|>|>>|>|@|\\\\\\\\|\\*|o|\\+|#|x|\\^|0|\\(\\)|\\()";
   private static final String SEG = "(?:-++|\\.++|~++|=++)";
   private static final String MOD = "(?:\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0)";
-  private static final Pattern ARROW = Pattern
+  private static final Pattern ARROW = Regex
       .compile("(?<l>" + LEFT + ")?(?<body>" + SEG + "(?:" + SEG + "|" + MOD + ")*+)(?<r>" + RIGHT + ")?");
-  private static final Pattern PARTS = Pattern
+  private static final Pattern PARTS = Regex
       .compile("\\[[^\\]]*\\]|(?i:up|down|left|right|norank|hidden|[udlr])|\\(0\\)|0\\)|\\(0|-+|\\.+|~+|=+");
 
   private Arrows() {
@@ -55,7 +56,7 @@ final class Arrows {
 
   /** Scans an arrow that starts exactly at {@code from}. */
   static Optional<Scan> scan(String t, int from) {
-    Matcher m = ARROW.matcher(t);
+    Matcher m = Regex.on(ARROW, t);
     m.region(from, t.length());
     if (!m.lookingAt()) {
       return Optional.empty();
@@ -87,7 +88,7 @@ final class Arrows {
     boolean bold = false;
     double thickness = 0;
     String error = null;
-    Matcher p = PARTS.matcher(body);
+    Matcher p = Regex.on(PARTS, body);
     int pos = 0;
     while (pos < body.length() && p.find(pos) && p.start() == pos) {
       String part = p.group();
@@ -99,7 +100,7 @@ final class Arrows {
         dotted |= c == '.';
         tilde |= c == '~';
       } else if (c == '[') {
-        for (String tok : part.substring(1, part.length() - 1).split(",")) {
+        for (String tok : Regex.split(part.substring(1, part.length() - 1), ",")) {
           String s = tok.strip();
           String ls = s.toLowerCase(Locale.ROOT);
           if (s.isEmpty()) {

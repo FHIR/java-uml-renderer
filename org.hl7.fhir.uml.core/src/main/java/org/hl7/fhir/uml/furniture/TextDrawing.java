@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.draw.PathShape;
 import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.TextRun;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.OpenIconic;
@@ -128,7 +129,7 @@ public final class TextDrawing {
           && !t.text().isBlank()) {
         FontSpec f = new FontSpec(t.fontFamily(), t.fontSize(), t.bold(), t.italic());
         double x = t.x();
-        java.util.regex.Matcher mt = java.util.regex.Pattern.compile(" |[^ ]+").matcher(t.text());
+        java.util.regex.Matcher mt = Regex.on(Regex.compile(" |[^ ]+"), t.text());
         while (mt.find()) {
           String w = mt.group();
           double wd = measurer.width(w, f);

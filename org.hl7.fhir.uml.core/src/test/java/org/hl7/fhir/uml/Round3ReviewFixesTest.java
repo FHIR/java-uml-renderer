@@ -85,11 +85,11 @@ class Round3ReviewFixesTest {
   }
 
   @Test
-  void aSpentTimeBudgetStopsTheFirstMacro() {
+  void aSpentTimeBudgetReportsAtTheOpeningLineBeforeTheFirstMacro() {
     Limits tiny = Limits.defaults().withLayoutBudget(Duration.ofNanos(1));
     PreprocessResult r = pre("!procedure P()\nrectangle X\n!endprocedure\nP()", IncludeResolver.none(), tiny);
-    assertTrue(firstError(r).startsWith("The macros ran for longer than the time budget"), firstError(r));
-    // a diagram without macros does not read the clock
+    assertEquals(List.of(Issue.error("r3.puml", 1, "The layout time budget was exceeded")), r.issues());
+    // This short text line finishes without reaching a preprocessing poll.
     assertFalse(pre("rectangle X", IncludeResolver.none(), tiny).hasErrors());
   }
 

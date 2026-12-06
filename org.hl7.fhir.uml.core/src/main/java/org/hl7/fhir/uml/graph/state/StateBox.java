@@ -41,6 +41,7 @@ import org.hl7.fhir.uml.furniture.TextDrawing;
 import org.hl7.fhir.uml.graph.GraphDraw;
 import org.hl7.fhir.uml.graph.GraphLook;
 import org.hl7.fhir.uml.layout.NodeShape;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
@@ -440,7 +441,7 @@ final class StateBox {
       Paint text = null;
       boolean dashed = false;
       boolean bold = false;
-      for (String part : spec.split(";")) {
+      for (String part : Regex.split(spec, ";")) {
         String p = part.strip();
         String low = p.toLowerCase(Locale.ROOT);
         if (low.startsWith("#")) {

@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 
 /**
  * The expression language of the macro subset (docs/spec/stdlib.md section 3.3): string literals, numbers, bare
@@ -46,10 +48,10 @@ final class Expr {
   static final String ORACLE_VERSION = "1.2026.10";
 
   /** The integers a sum is made of: up to {@value #MAX_DIGITS} digits, with an optional sign. */
-  private static final Pattern INTEGER = Pattern.compile("[-+]?\\d{1,18}");
+  private static final Pattern INTEGER = Regex.compile("[-+]?\\d{1,18}");
   private static final int MAX_DIGITS = 18;
   private static final long MAX_INTEGER = 999_999_999_999_999_999L;
-  private static final Pattern NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?");
+  private static final Pattern NUMBER = Regex.compile("-?\\d+(\\.\\d+)?");
 
   /** A value, and whether it stands for a variable that is not set (then {@code text} is its {@code $name}). */
   record Val(String text, boolean unset) {
@@ -104,6 +106,9 @@ final class Expr {
 
     /** An exception that ends the run with this message. */
     RuntimeException error(String message);
+
+    /** Reports expiry while reading a recognized user function call. */
+    RuntimeException macroTimeout();
   }
 
   /** The text is not an expression. */
@@ -255,7 +260,7 @@ final class Expr {
 
   static BigDecimal number(String text) {
     String t = text.strip();
-    return NUMBER.matcher(t).matches() ? new BigDecimal(t) : null;
+    return Regex.on(NUMBER, t).matches() ? new BigDecimal(t) : null;
   }
 
   private static long leadingInt(String text) {
@@ -360,7 +365,7 @@ final class Expr {
       env.tick();
       String a = l.text();
       String b = r.text();
-      if (!l.unset() && !r.unset() && INTEGER.matcher(a.strip()).matches() && INTEGER.matcher(b.strip()).matches()) {
+      if (!l.unset() && !r.unset() && Regex.on(INTEGER, a.strip()).matches() && Regex.on(INTEGER, b.strip()).matches()) {
         long total = Long.parseLong(a.strip()) + Long.parseLong(b.strip());
         if (Math.abs(total) > MAX_INTEGER) {
           throw env.error("A number is longer than " + MAX_DIGITS + " digits");
@@ -481,8 +486,12 @@ final class Expr {
       }
       String word = s.substring(from, p);
       if (p < s.length() && s.charAt(p) == '(' && env.isFunction(word)) {
-        List<String> args = argumentValues();
-        return Val.of(skipping > 0 ? "" : env.call(word, args));
+        try {
+          List<String> args = argumentValues();
+          return Val.of(skipping > 0 ? "" : env.call(word, args));
+        } catch (Regex.Expired | LayoutClock.Expired e) {
+          throw env.macroTimeout();
+        }
       }
       String w = env.word(word);
       return Val.of(w != null ? w : word);

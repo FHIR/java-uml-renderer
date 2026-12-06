@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.SkinparamReader;
 
@@ -76,25 +77,25 @@ public final class SharedStatements {
         return text(t, word, sl, cur, false);
       }
       case "left", "right", "center" -> {
-        java.util.regex.Matcher m = ALIGNED.matcher(lw);
+        java.util.regex.Matcher m = Regex.on(ALIGNED, lw);
         if (m.matches()) {
           return text(t, m.group(1), sl, cur, true);
         }
-        if (lw.matches("^left\\s+to\\s+right\\s+direction$")) {
+        if (Regex.matches(lw, "^left\\s+to\\s+right\\s+direction$")) {
           leftToRight = true;
           return true;
         }
         return false;
       }
       case "top" -> {
-        if (lw.matches("^top\\s+to\\s+bottom\\s+direction$")) {
+        if (Regex.matches(lw, "^top\\s+to\\s+bottom\\s+direction$")) {
           leftToRight = false;
           return true;
         }
         return false;
       }
       case "legend" -> {
-        if (!lw.matches("^legend(\\s+(top|bottom))?(\\s+(left|right|center))?$")) {
+        if (!Regex.matches(lw, "^legend(\\s+(top|bottom))?(\\s+(left|right|center))?$")) {
           return false;
         }
         block("legend", t, sl, cur, "^end\\s*legend$");
@@ -161,10 +162,10 @@ public final class SharedStatements {
     }
   }
 
-  private static final Pattern ALIGNED = Pattern.compile("^(?:left|right|center)\\s+(header|footer)\\b.*$");
+  private static final Pattern ALIGNED = Regex.compile("^(?:left|right|center)\\s+(header|footer)\\b.*$");
 
   private boolean text(String t, String word, SourceLine sl, LineCursor cur, boolean aligned) {
-    String after = aligned ? t.replaceFirst("(?i)^(left|right|center)\\s+(header|footer)", "")
+    String after = aligned ? Regex.replaceFirst(t, "(?i)^(left|right|center)\\s+(header|footer)", "")
         : t.substring(word.length());
     if (after.startsWith(":")) {
       directives.add(new Directive(word, List.of(word + " " + after.substring(1).strip()), sl));
@@ -183,17 +184,17 @@ public final class SharedStatements {
 
   /** Reads lines up to the one that matches {@code endRegex} and keeps them all as one directive. */
   private void block(String keyword, String first, SourceLine sl, LineCursor cur, String endRegex) {
-    Pattern end = Pattern.compile(endRegex, Pattern.CASE_INSENSITIVE);
+    Pattern end = Regex.compile(endRegex, Pattern.CASE_INSENSITIVE);
     List<String> out = new ArrayList<>();
     out.add(first);
-    if (!endRegex.startsWith("^") && end.matcher(first).matches()) {
+    if (!endRegex.startsWith("^") && Regex.on(end, first).matches()) {
       directives.add(new Directive(keyword, out, sl));
       return;
     }
     while (cur.hasNext()) {
       SourceLine l = cur.take();
       out.add(l.text());
-      if (end.matcher(l.text().strip()).matches()) {
+      if (Regex.on(end, l.text().strip()).matches()) {
         directives.add(new Directive(keyword, out, sl));
         return;
       }

@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.style;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.hl7.fhir.uml.layout.Regex;
 
 /** The SVG/CSS colour keywords (public W3C list), lower case name to RGB. */
 final class NamedColors {
@@ -77,7 +78,7 @@ final class NamedColors {
             + "business FFFFCC,"
             // the remaining layer names (STY-01-colours-archimate-names; corpus IHE pharm-mm)
             + "physical 97FF97,strategy F8E7C0,implementation FFE0E0";
-    for (String entry : data.split(",")) {
+    for (String entry : Regex.split(data, ",")) {
       int sp = entry.indexOf(' ');
       TABLE.put(entry.substring(0, sp), Integer.parseInt(entry.substring(sp + 1), 16));
     }

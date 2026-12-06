@@ -38,6 +38,7 @@ import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.model.CommonSettings;
@@ -96,18 +97,16 @@ public final class ActivityRenderer {
   /**
    * Renders a preprocessed block whose probe and parse poll the block's absolute {@code deadline}
    * ({@link System#nanoTime()} scale, read through {@link LayoutClock}; decision 1416). A probe or parse stopped by it is
-   * the budget error at the block's first line, marked {@link Result#timedOut()} so that no other diagram type is
+   * the budget error at the block's first line, as is an accepted parse with no time left before drawing
+   * (decision 1430). Both are marked {@link Result#timedOut()} so that no other diagram type is
    * tried; a rejection the parse completed is returned as it is, whenever the deadline passes, and the caller decides
    * (decision 1374 F3). The layout keeps its own budget from {@code limits}.
    */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer, long deadline) {
-    long start = System.nanoTime();
+    long start = LayoutClock.nanoTime();
     ActivityParser.Result pr = ActivityParser.parse(pre, limits, deadline);
     if (pr.timedOut()) {
-      String file = pre.block() == null ? "" : pre.block().file();
-      int line = pre.block() == null ? 0 : pre.block().startLine();
-      return new Result(ActivityParser.Outcome.ERROR, List.of(),
-          List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
+      return budgetExceeded(pre);
     }
     if (pr.outcome() != ActivityParser.Outcome.ACTIVITY || pr.diagram().isEmpty()) {
       return new Result(pr.outcome(), List.of(), pr.issues());
@@ -116,90 +115,15 @@ public final class ActivityRenderer {
     List<Issue> issues = new ArrayList<>(pr.issues());
     String file = pre.block() == null ? "" : pre.block().file();
     try {
-      SkinparamStore sp = new SkinparamStore();
-      SkinparamReader reader = new SkinparamReader(sp);
-      CommonCommandParser common = new CommonCommandParser();
-      Theme theme = null;
-      for (SourceLine sl : d.directives()) {
-        if (Themes.isThemeLine(sl.text())) {
-          theme = Themes.apply(sl.text(), sp, Theme.Family.ACTIVITY).orElse(theme);
-        } else if (!reader.accept(sl.line(), sl.text())) {
-          common.accept(sl.line(), sl.text());
-        }
-      }
-      reader.finish();
-      common.finish();
-      ActStyle.applyStyleBlocks(d.styleLines(), sp);
-      StyleResolver style = StyleResolver.withDefaults(null, sp);
-      ActStyle as = new ActStyle(style, d.plainTheme());
-      CommonCommands commands = common.build().withThemeScale(theme);
-      CommonSettings settings = CommonSettings.from(style);
-      double bannerH = 0;
-      double bannerW = 0;
-      List<Element> banner = new ArrayList<>();
-      double offset = 0;
-      List<String> skin = new ArrayList<>();
-      var pad = sp.get("participantpadding");
-      if (pad.isPresent()) {
-        skin.add("'skinparam ParticipantPadding' is ignored: use a style instead");
-        skin.add("<style>");
-        skin.add("participant {");
-        skin.add("  Padding " + pad.get());
-        skin.add("}");
-        skin.add("</style>");
-      }
-      List<String> lines = new ArrayList<>(skin);
-      lines.addAll(d.banner());
-      if (!lines.isEmpty()) {
-        FontSpec mono = new FontSpec("monospace", 10, false, false);
-        List<Double> ys = new ArrayList<>();
-        double y = 23.641;
-        for (int k = 0; k < lines.size(); k++) {
-          ys.add(y);
-          y += k < skin.size() ? 11.64 : 21.64;
-        }
-        for (int k = 0; k < lines.size(); k++) {
-          String l = lines.get(k).replace(' ', '\u00A0');
-          lines.set(k, l);
-          bannerW = Math.max(bannerW, measurer.width(l, mono));
-        }
-        bannerH = ys.get(ys.size() - 1) - 23.641 + 16.641;
-        offset = bannerH + 5;
-        banner.add(Rect.rounded(13, 13, bannerW + 10, bannerH, 2.5, 2.5, Paint.of("#FFC"),
-            Stroke.of(Paint.of("#FD8"), 3)));
-        for (int k = 0; k < lines.size(); k++) {
-          // a line's leading blanks are an x offset, not text (spec 23.7: banner, "Padding 50" at 32.041)
-          String l = lines.get(k);
-          String core = l.replaceFirst("^\u00A0+", "");
-          double dx = core.length() == l.length() ? 0 : measurer.width(l.substring(0, l.length() - core.length()), mono);
-          banner.add(new TextRun(20 + dx, ys.get(k), core, "monospace", 10, Paint.BLACK, false, false,
-              org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(core, mono)));
-        }
-      }
-      // the layout gets what is left of the block's budget after parsing (decision 1369 S7)
-      java.time.Duration left = limits == null ? null : remaining(limits.layoutBudget(), start);
-      ActivityLayout layout = new ActivityLayout(as, measurer, left);
-      ActivityLayout.Result lr = d.legacy().isEmpty() ? layout.layout(d, offset)
-          : LegacyActivity.layout(d.legacy(), as, measurer, left);
-      List<Element> els = new ArrayList<>(banner);
-      els.addAll(lr.elements());
-      // the plain theme's margin is 5 smaller on the right and below as well (spec activity 16d)
-      double cut = as.plain() && d.legacy().isEmpty() ? ActivityLayout.PLAIN_SHIFT : 0;
-      double natW = lr.maxX() + 19 - cut;
-      double natH = lr.maxY() + 19 - cut;
-      if (bannerW > 0) {
-        natW = Math.max(natW, 13 + bannerW + 10 + 16.97);
-      }
-      natW = Math.max(natW, 1);
-      natH = Math.max(natH, 1);
-      Body body = new Body(els, Math.floor(natW) + 1, Math.floor(natH) + 1, natW, natH);
-      // the plain theme draws the title 5 higher and leaves the body where it is (corpus MII-PRO, THM-03-activity/plain)
-      FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
-          cut > 0 ? FurnitureMetrics.ACTIVITY.withTitleRaise(cut) : FurnitureMetrics.ACTIVITY);
-      DisplayList list = withBackgroundRect(fr.list(), settings);
-      SvgDocument doc = SvgWriter.write(list, fr.options(""));
-      return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
-    } catch (ActivityLayout.Timeout e) {
+      LayoutClock.check(deadline);
+    } catch (LayoutClock.Expired e) {
+      return budgetExceeded(pre);
+    }
+    // Activity layout has always spent the allowance left after its parse (decision 1369 S7).
+    long layoutDeadline = start + LayoutClock.nanos(limits == null ? null : limits.layoutBudget());
+    try {
+      return Regex.within(layoutDeadline, () -> draw(d, limits, measurer, layoutDeadline, file, issues));
+    } catch (Regex.Expired | ActivityLayout.Timeout e) {
       issues.add(Issue.error(file, 0, "layout budget exceeded"));
       return new Result(ActivityParser.Outcome.ERROR, List.of(), issues, true);
     } catch (RuntimeException | StackOverflowError e) {
@@ -209,17 +133,102 @@ public final class ActivityRenderer {
     }
   }
 
-  /** What is left of {@code budget} since {@code start} (never negative); null stays null (no limit). */
-  private static java.time.Duration remaining(java.time.Duration budget, long start) {
-    if (budget == null) {
-      return null;
+  private static Result draw(ActivityDiagram d, Limits limits, TextMeasurer measurer, long layoutDeadline,
+      String file, List<Issue> issues) {
+    SkinparamStore sp = new SkinparamStore();
+    SkinparamReader reader = new SkinparamReader(sp);
+    CommonCommandParser common = new CommonCommandParser();
+    Theme theme = null;
+    for (SourceLine sl : d.directives()) {
+      if (Themes.isThemeLine(sl.text())) {
+        theme = Themes.apply(sl.text(), sp, Theme.Family.ACTIVITY).orElse(theme);
+      } else if (!reader.accept(sl.line(), sl.text())) {
+        common.accept(sl.line(), sl.text());
+      }
     }
-    long used = System.nanoTime() - start;
-    try {
-      return budget.minusNanos(used).isNegative() ? java.time.Duration.ZERO : budget.minusNanos(used);
-    } catch (ArithmeticException e) {
-      return budget;
+    reader.finish();
+    common.finish();
+    ActStyle.applyStyleBlocks(d.styleLines(), sp);
+    StyleResolver style = StyleResolver.withDefaults(null, sp);
+    ActStyle as = new ActStyle(style, d.plainTheme());
+    CommonCommands commands = common.build().withThemeScale(theme);
+    CommonSettings settings = CommonSettings.from(style);
+    double bannerH = 0;
+    double bannerW = 0;
+    List<Element> banner = new ArrayList<>();
+    double offset = 0;
+    List<String> skin = new ArrayList<>();
+    var pad = sp.get("participantpadding");
+    if (pad.isPresent()) {
+      skin.add("'skinparam ParticipantPadding' is ignored: use a style instead");
+      skin.add("<style>");
+      skin.add("participant {");
+      skin.add("  Padding " + pad.get());
+      skin.add("}");
+      skin.add("</style>");
     }
+    List<String> lines = new ArrayList<>(skin);
+    lines.addAll(d.banner());
+    if (!lines.isEmpty()) {
+      FontSpec mono = new FontSpec("monospace", 10, false, false);
+      List<Double> ys = new ArrayList<>();
+      double y = 23.641;
+      for (int k = 0; k < lines.size(); k++) {
+        ys.add(y);
+        y += k < skin.size() ? 11.64 : 21.64;
+      }
+      for (int k = 0; k < lines.size(); k++) {
+        String l = lines.get(k).replace(' ', '\u00A0');
+        lines.set(k, l);
+        bannerW = Math.max(bannerW, measurer.width(l, mono));
+      }
+      bannerH = ys.get(ys.size() - 1) - 23.641 + 16.641;
+      offset = bannerH + 5;
+      banner.add(Rect.rounded(13, 13, bannerW + 10, bannerH, 2.5, 2.5, Paint.of("#FFC"),
+          Stroke.of(Paint.of("#FD8"), 3)));
+      for (int k = 0; k < lines.size(); k++) {
+        // a line's leading blanks are an x offset, not text (spec 23.7: banner, "Padding 50" at 32.041)
+        String l = lines.get(k);
+        String core = Regex.replaceFirst(l, "^\u00A0+", "");
+        double dx = core.length() == l.length() ? 0 : measurer.width(l.substring(0, l.length() - core.length()), mono);
+        banner.add(new TextRun(20 + dx, ys.get(k), core, "monospace", 10, Paint.BLACK, false, false,
+            org.hl7.fhir.uml.draw.Decoration.NONE, measurer.width(core, mono)));
+      }
+    }
+    ActivityLayout layout = new ActivityLayout(as, measurer, layoutDeadline);
+    ActivityLayout.Result lr = d.legacy().isEmpty() ? layout.layout(d, offset)
+        : LegacyActivity.layout(d.legacy(), as, measurer, layoutDeadline);
+    List<Element> els = new ArrayList<>(banner);
+    els.addAll(lr.elements());
+    // the plain theme's margin is 5 smaller on the right and below as well (spec activity 16d)
+    double cut = as.plain() && d.legacy().isEmpty() ? ActivityLayout.PLAIN_SHIFT : 0;
+    double natW = lr.maxX() + 19 - cut;
+    double natH = lr.maxY() + 19 - cut;
+    if (bannerW > 0) {
+      natW = Math.max(natW, 13 + bannerW + 10 + 16.97);
+    }
+    natW = Math.max(natW, 1);
+    natH = Math.max(natH, 1);
+    Body body = new Body(els, Math.floor(natW) + 1, Math.floor(natH) + 1, natW, natH);
+    // the plain theme draws the title 5 higher and leaves the body where it is (corpus MII-PRO, THM-03-activity/plain)
+    FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
+        cut > 0 ? FurnitureMetrics.ACTIVITY.withTitleRaise(cut) : FurnitureMetrics.ACTIVITY);
+    DisplayList list = withBackgroundRect(fr.list(), settings);
+    SvgDocument doc = SvgWriter.write(list, fr.options(""));
+    if (limits != null && doc.text().length() > limits.maxOutputChars()) {
+      issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+          + " characters)"));
+      // A parsed activity that exceeds the SVG limit needs no class fallback.
+      return new Result(ActivityParser.Outcome.ACTIVITY, List.of(), issues);
+    }
+    return new Result(ActivityParser.Outcome.ACTIVITY, List.of(new Page(0, doc.text())), issues);
+  }
+
+  private static Result budgetExceeded(PreprocessResult pre) {
+    String file = pre.block() == null ? "" : pre.block().file();
+    int line = pre.block() == null ? 0 : pre.block().startLine();
+    return new Result(ActivityParser.Outcome.ERROR, List.of(),
+        List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
   }
 
   /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */

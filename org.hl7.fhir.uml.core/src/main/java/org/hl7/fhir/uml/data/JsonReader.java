@@ -29,73 +29,82 @@ import java.util.Optional;
 
 /**
  * A strict, bounded JSON reader. One value must make up the whole text. Strings are decoded (all JSON escapes,
- * including surrogate pairs); numbers keep their written spelling. Nesting deeper than {@link #MAX_DEPTH} or more than
- * the value budget is refused like any other invalid text. Never throws.
+ * including surrogate pairs); numbers keep their written spelling. Counts every value and bounds collection nesting.
  */
 public final class JsonReader {
 
-  /** Deepest nesting accepted. */
-  public static final int MAX_DEPTH = 200;
+  /** Stack-safety ceiling on the number of open collections. */
+  public static final int MAX_DEPTH = 201;
 
   private final String s;
+  private final DataReadBudget budget;
   private int pos;
-  private int budget;
 
-  private JsonReader(String text, int maxValues) {
+  private JsonReader(String text, int maxValues, int maxDepth) {
     this.s = text;
-    this.budget = maxValues;
+    this.budget = new DataReadBudget(maxValues, Math.min(maxDepth, MAX_DEPTH));
   }
 
-  /** Reads {@code text}; empty when it is not exactly one JSON value. */
+  /** Reads {@code text}; empty when it is invalid or exceeds the reader's limits. */
   public static Optional<DataValue> read(String text, int maxValues) {
     try {
-      JsonReader r = new JsonReader(text, maxValues);
-      r.skipWs();
-      DataValue v = r.value(0);
-      r.skipWs();
-      if (v == null || r.pos != r.s.length()) {
-        return Optional.empty();
-      }
-      return Optional.of(v);
-    } catch (StackOverflowError e) {
+      return read(text, maxValues, MAX_DEPTH);
+    } catch (DataReadBudget.Exceeded e) {
       return Optional.empty();
     }
   }
 
+  /** Reads one JSON value, distinguishing invalid syntax from an exceeded limit. */
+  static Optional<DataValue> read(String text, int maxValues, int maxDepth) {
+    JsonReader r = new JsonReader(text, maxValues, maxDepth);
+    r.skipWs();
+    DataValue v = r.value(1);
+    r.skipWs();
+    return r.pos == r.s.length() ? Optional.ofNullable(v) : Optional.empty();
+  }
+
   private void skipWs() {
-    while (pos < s.length()) {
-      char c = s.charAt(pos);
-      if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-        pos++;
-      } else {
-        break;
-      }
+    while (pos < s.length() && whitespace(s.charAt(pos))) {
+      pos++;
     }
   }
 
+  private static boolean whitespace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+  }
+
+  private boolean scalarBoundary() {
+    if (pos == s.length()) {
+      return true;
+    }
+    char c = s.charAt(pos);
+    return whitespace(c) || c == ',' || c == ']' || c == '}';
+  }
+
   private DataValue value(int depth) {
-    if (pos >= s.length() || depth > MAX_DEPTH || --budget < 0) {
+    if (pos >= s.length()) {
       return null;
     }
     char c = s.charAt(pos);
-    switch (c) {
-      case '{':
-        return object(depth);
-      case '[':
-        return array(depth);
-      case '"': {
-        String t = string();
-        return t == null ? null : new DataValue.Scalar(DataValue.Kind.STRING, t);
-      }
-      case 't':
-        return literal("true", DataValue.Kind.TRUE);
-      case 'f':
-        return literal("false", DataValue.Kind.FALSE);
-      case 'n':
-        return literal("null", DataValue.Kind.NULL);
-      default:
-        return c == '-' || (c >= '0' && c <= '9') ? number() : null;
+    if (c == '{' || c == '[') {
+      budget.collection(depth);
+      return c == '{' ? object(depth) : array(depth);
     }
+    DataValue scalar = switch (c) {
+      case '"' -> {
+        String t = string();
+        yield t == null ? null : new DataValue.Scalar(DataValue.Kind.STRING, t);
+      }
+      case 't' -> literal("true", DataValue.Kind.TRUE);
+      case 'f' -> literal("false", DataValue.Kind.FALSE);
+      case 'n' -> literal("null", DataValue.Kind.NULL);
+      default -> c == '-' || (c >= '0' && c <= '9') ? number() : null;
+    };
+    if (scalar == null || !scalarBoundary()) {
+      return null;
+    }
+    budget.element();
+    return scalar;
   }
 
   private DataValue literal(String word, DataValue.Kind kind) {

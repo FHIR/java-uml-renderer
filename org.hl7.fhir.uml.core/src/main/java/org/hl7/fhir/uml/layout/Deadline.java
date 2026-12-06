@@ -36,14 +36,7 @@ final class Deadline {
   private boolean expired;
 
   Deadline(Duration budget) {
-    long nanos;
-    try {
-      nanos = budget.toNanos();
-    } catch (ArithmeticException e) {
-      nanos = Long.MAX_VALUE / 4;
-    }
-    long now = System.nanoTime();
-    this.end = now + Math.min(nanos, Long.MAX_VALUE / 4);
+    this.end = LayoutClock.after(budget);
   }
 
   private Deadline(long end, boolean expired) {
@@ -53,13 +46,7 @@ final class Deadline {
 
   /** A deadline that expires after {@code slice} from now, or when this one does, whichever is first. */
   Deadline within(Duration slice) {
-    long nanos;
-    try {
-      nanos = slice.toNanos();
-    } catch (ArithmeticException e) {
-      nanos = Long.MAX_VALUE / 4;
-    }
-    long own = System.nanoTime() + Math.min(nanos, Long.MAX_VALUE / 4);
+    long own = LayoutClock.after(slice);
     return new Deadline(Math.min(end, own), expired);
   }
 
@@ -67,15 +54,15 @@ final class Deadline {
     if (expired) {
       return true;
     }
-    if ((++polls & 63) == 0 && System.nanoTime() - end > 0) {
-      expired = true;
+    if ((++polls & 63) == 0) {
+      return expiredNow();
     }
     return expired;
   }
 
   /** Reads the clock now (for coarse checks between steps). */
   boolean expiredNow() {
-    if (!expired && System.nanoTime() - end > 0) {
+    if (!expired && LayoutClock.passed(end)) {
       expired = true;
     }
     return expired;

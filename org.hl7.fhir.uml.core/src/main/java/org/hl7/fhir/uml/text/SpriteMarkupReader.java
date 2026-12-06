@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Color;
 
 /**
@@ -57,11 +58,11 @@ final class SpriteMarkupReader {
   static final int MAX_SIZE = 10_000;
   private static final double LIMIT = 1e9;
 
-  private static final Pattern ROOT = Pattern.compile("<svg\\b([^<>]*+)>", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ROOT = Regex.compile("<svg\\b([^<>]*+)>", Pattern.CASE_INSENSITIVE);
   /** A whole number, possessive: a failing match never retries shorter digit runs. */
-  private static final Pattern NUM = Pattern.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
-  private static final Pattern SIZE = Pattern.compile("([-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++))\\s*+(?:px|%)?+");
-  private static final Pattern TRANSFORM = Pattern.compile("(translate|scale|rotate|matrix|skewX|skewY)\\s*+\\(([^()]*+)\\)");
+  private static final Pattern NUM = Regex.compile("[-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++)(?:[eE][-+]?+\\d++)?+");
+  private static final Pattern SIZE = Regex.compile("([-+]?+(?:\\d++(?:\\.\\d*+)?+|\\.\\d++))\\s*+(?:px|%)?+");
+  private static final Pattern TRANSFORM = Regex.compile("(translate|scale|rotate|matrix|skewX|skewY)\\s*+\\(([^()]*+)\\)");
   private static final List<String> SKIPPED = List.of("defs", "symbol", "style", "clippath", "mask", "pattern",
       "marker", "title", "desc", "metadata", "text", "switch", "foreignobject", "lineargradient", "radialgradient",
       "filter");
@@ -162,7 +163,7 @@ final class SpriteMarkupReader {
         style = new HashMap<>();
         String st = attr.get("style");
         if (st != null) {
-          for (String decl : st.split(";")) {
+          for (String decl : Regex.split(st, ";")) {
             int c = decl.indexOf(':');
             if (c > 0) {
               style.put(decl.substring(0, c).strip().toLowerCase(Locale.ROOT), decl.substring(c + 1).strip());
@@ -184,7 +185,7 @@ final class SpriteMarkupReader {
    * bounds and the clock of {@code budget}.
    */
   static Result parse(String name, String svg, SpriteSet.Budget budget) {
-    Matcher root = ROOT.matcher(svg);
+    Matcher root = Regex.on(ROOT, svg);
     if (!root.find()) {
       return new Result(null, "The sprite is not an <svg> element");
     }
@@ -332,7 +333,7 @@ final class SpriteMarkupReader {
     if (v == null) {
       return null;
     }
-    Matcher m = SIZE.matcher(v.strip());
+    Matcher m = Regex.on(SIZE, v.strip());
     if (!m.matches()) {
       return null;
     }
@@ -345,13 +346,13 @@ final class SpriteMarkupReader {
     if (v == null) {
       return null;
     }
-    String[] parts = v.strip().split("[\\s,]++", -1);
+    String[] parts = Regex.split(v.strip(), "[\\s,]++", -1);
     if (parts.length != 4) {
       return null;
     }
     double[] out = new double[4];
     for (int i = 0; i < 4; i++) {
-      if (!NUM.matcher(parts[i]).matches()) {
+      if (!Regex.on(NUM, parts[i]).matches()) {
         return null;
       }
       out[i] = Double.parseDouble(parts[i]);
@@ -379,7 +380,7 @@ final class SpriteMarkupReader {
     }
     String w = attrs.prop("stroke-width");
     if (w != null) {
-      Matcher n = NUM.matcher(w);
+      Matcher n = Regex.on(NUM, w);
       if (n.lookingAt()) {
         double v = Double.parseDouble(n.group());
         if (Double.isFinite(v)) {
@@ -418,10 +419,10 @@ final class SpriteMarkupReader {
 
   private static Mat transform(String list) {
     Mat out = Mat.ID;
-    Matcher m = TRANSFORM.matcher(list);
+    Matcher m = Regex.on(TRANSFORM, list);
     while (m.find()) {
       List<Double> a = new ArrayList<>();
-      Matcher n = NUM.matcher(m.group(2));
+      Matcher n = Regex.on(NUM, m.group(2));
       while (n.find()) {
         a.add(Double.parseDouble(n.group()));
       }
@@ -527,7 +528,7 @@ final class SpriteMarkupReader {
     if (v == null) {
       return 0;
     }
-    Matcher n = NUM.matcher(v);
+    Matcher n = Regex.on(NUM, v);
     return n.lookingAt() ? Double.parseDouble(n.group()) : 0;
   }
 

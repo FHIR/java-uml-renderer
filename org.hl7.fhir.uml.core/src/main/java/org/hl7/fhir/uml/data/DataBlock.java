@@ -29,6 +29,8 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.model.CommonCommands;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
@@ -51,12 +53,11 @@ import org.hl7.fhir.uml.style.SkinparamStore;
 public record DataBlock(boolean yaml, DataValue value, List<List<String>> highlights, DataStyle style,
     SkinparamStore skinparams, CommonCommands commands) {
 
-  private static final Pattern HIGHLIGHT = Pattern.compile("^\\s*#\\s*highlight\\s+(.*)$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern QUOTED_TITLE = Pattern.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern QUOTED = Pattern.compile("\"((?:[^\"\\\\]++|\\\\.)*)\"");
+  private static final Pattern HIGHLIGHT = Regex.compile("^\\s*+#\\s*+highlight\\s++(.*)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern QUOTED_TITLE = Regex.compile("^\\s*title\\s+\"[^\"]*\"\\s*$", Pattern.CASE_INSENSITIVE);
 
-  /** Reads a block. {@code yaml} says which language the body is. Never throws. */
-  public static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
+  /** Reads a block or throws a data limit error. {@code yaml} says which language the body is. */
+  static DataBlock read(PreprocessResult pre, boolean yaml, Limits limits) {
     SkinparamStore sp = new SkinparamStore();
     SkinparamReader reader = new SkinparamReader(sp);
     CommonCommandParser common = new CommonCommandParser();
@@ -80,25 +81,19 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
         inStyle = true;
         continue;
       }
-      Matcher h = HIGHLIGHT.matcher(t);
-      if (h.matches()) {
-        highlights.add(path(h.group(1)));
-        continue;
+      // Data reading has no cumulative layout deadline. Still bound an individual directive scan.
+      switch (Regex.within(LayoutClock.after(limits.layoutBudget()), () -> directive(sl, highlights, reader, common))) {
+        case DATA -> data.add(t);
+        case QUOTED_TITLE -> quotedTitle = true;
+        case OTHER -> { }
       }
-      if (stripped.startsWith("!")) {
-        continue;
-      }
-      if (reader.accept(sl.line(), t) || common.accept(sl.line(), t)) {
-        quotedTitle |= QUOTED_TITLE.matcher(t).matches();
-        continue;
-      }
-      data.add(t);
     }
     reader.finish();
     common.finish();
-    int maxValues = Math.max(1, limits.maxElements());
-    Optional<DataValue> v = yaml ? YamlReader.read(data, maxValues)
-        : JsonReader.read(String.join("\n", data), maxValues);
+    int maxValues = limits.maxElements();
+    int maxDepth = limits.maxNestingDepth();
+    Optional<DataValue> v = yaml ? YamlReader.read(data, maxValues, maxDepth)
+        : JsonReader.read(String.join("\n", data), maxValues, maxDepth);
     CommonCommands cc = common.build();
     if (quotedTitle && cc.title() != null) {
       // unlike the other diagram types, a data diagram keeps the quotes of a quoted title
@@ -109,11 +104,38 @@ public record DataBlock(boolean yaml, DataValue value, List<List<String>> highli
     return new DataBlock(yaml, v.orElse(null), highlights, DataStyle.read(styleLines, yaml), sp, cc);
   }
 
+  private enum LineKind { DATA, OTHER, QUOTED_TITLE }
+
+  private static LineKind directive(SourceLine line, List<List<String>> highlights, SkinparamReader reader,
+      CommonCommandParser common) {
+    String text = line.text();
+    Matcher h = Regex.on(HIGHLIGHT, text);
+    if (h.matches()) {
+      highlights.add(path(h.group(1)));
+      return LineKind.OTHER;
+    }
+    if (text.stripLeading().startsWith("!")) {
+      return LineKind.OTHER;
+    }
+    if (reader.accept(line.line(), text) || common.accept(line.line(), text)) {
+      return Regex.on(QUOTED_TITLE, text).matches() ? LineKind.QUOTED_TITLE : LineKind.OTHER;
+    }
+    return LineKind.DATA;
+  }
+
   private static List<String> path(String text) {
     List<String> out = new ArrayList<>();
-    Matcher m = QUOTED.matcher(text);
-    while (m.find()) {
-      out.add(m.group(1).replace("\\\"", "\"").replace("\\\\", "\\"));
+    int start = text.indexOf('"');
+    while (start >= 0) {
+      int end = start + 1;
+      while (end < text.length() && text.charAt(end) != '"') {
+        end += text.charAt(end) == '\\' ? 2 : 1;
+      }
+      if (end >= text.length()) {
+        break;
+      }
+      out.add(text.substring(start + 1, end).replace("\\\"", "\"").replace("\\\\", "\\"));
+      start = text.indexOf('"', end + 1);
     }
     return out;
   }

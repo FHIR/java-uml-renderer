@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.hl7.fhir.uml.IncludeResolver;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.MaterialIcons;
 
 /**
@@ -123,7 +124,7 @@ final class StandardLibrary {
     int last = dir.lastIndexOf('/');
     dir = last < 0 ? "" : dir.substring(0, last + 1);
     List<String> parts = new ArrayList<>();
-    for (String p : (dir + target).split("/", -1)) {
+    for (String p : Regex.split((dir + target), "/", -1)) {
       if (p.equals("..")) {
         if (parts.isEmpty()) {
           return IncludeResolver.Result.refused("the file is outside the standard library");
@@ -185,7 +186,7 @@ final class StandardLibrary {
       String text = read(l, "index.txt");
       List<String> out = new ArrayList<>();
       if (text != null) {
-        for (String line : text.split("\n")) {
+        for (String line : Regex.split(text, "\n")) {
           if (!line.isBlank() && !line.startsWith("#")) {
             out.add(line.strip());
           }

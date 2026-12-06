@@ -64,6 +64,7 @@ import org.hl7.fhir.uml.layout.LayoutResult;
 import org.hl7.fhir.uml.layout.NodeShape;
 import org.hl7.fhir.uml.layout.NodeSpec;
 import org.hl7.fhir.uml.layout.NoteSpec;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.layout.Side;
 import org.hl7.fhir.uml.layout.Size;
 import org.hl7.fhir.uml.style.Selector;
@@ -141,8 +142,8 @@ final class DescriptionScene {
     for (Directive dv : d.directives()) {
       if (dv.keyword().equals("url")) {
         for (String l : dv.lines()) {
-          java.util.regex.Matcher um = java.util.regex.Pattern
-              .compile("(?i)^url\\s+(?:of|for)\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]\\s*$").matcher(l.strip());
+          java.util.regex.Matcher um = Regex.on(Regex
+              .compile("(?i)^url\\s+(?:of|for)\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]\\s*$"), l.strip());
           if (um.matches()) {
             urls.put(um.group(1), um.group(2));
           }
@@ -150,7 +151,7 @@ final class DescriptionScene {
       }
       if (dv.keyword().equals("hide") || dv.keyword().equals("show")) {
         for (String l : dv.lines()) {
-          if (l.strip().toLowerCase(Locale.ROOT).matches("(hide|show)\\s+(<<.*>>\\s+)?stereotypes?")) {
+          if (Regex.matches(l.strip().toLowerCase(Locale.ROOT), "(hide|show)\\s+(<<.*>>\\s+)?stereotypes?")) {
             hideStereotype = l.strip().toLowerCase(Locale.ROOT).startsWith("hide");
           }
         }
@@ -180,7 +181,7 @@ final class DescriptionScene {
   }
 
   /** The oracle numbers elements, containers, links and notes with one counter in creation order (class scene). */
-  private static final java.util.regex.Pattern ANONYMOUS_ID = java.util.regex.Pattern.compile("\\.\\.\\d+$");
+  private static final java.util.regex.Pattern ANONYMOUS_ID = Regex.compile("\\.\\.\\d+$");
 
   private void number() {
     List<Event> ev = new ArrayList<>();
@@ -212,7 +213,7 @@ final class DescriptionScene {
         if (e.key().startsWith("r:") && inverted(d.links().get(Integer.parseInt(e.key().substring(2))))) {
           n++;
         }
-        if (e.key().startsWith("e:") && ANONYMOUS_ID.matcher(e.key()).find()) {
+        if (e.key().startsWith("e:") && Regex.on(ANONYMOUS_ID, e.key()).find()) {
           // a container without a name is first made under its generated name: one number is left unused (corpus
           // RIVO-Noord Functionaliteiten, using-rules; PRE-11)
           n++;
@@ -244,7 +245,7 @@ final class DescriptionScene {
     if (s == null) {
       return "";
     }
-    String[] lines = s.split("\\\\[nlr]|\n", -1);
+    String[] lines = Regex.split(s, "\\\\[nlr]|\n", -1);
     StringBuilder sb = new StringBuilder();
     for (int i = 0; i < lines.length; i++) {
       String l = lines[i];
@@ -307,9 +308,9 @@ final class DescriptionScene {
   /** {@code $name} or {@code $name{scale=N}} as a stereotype: a sprite (spec/sprites.md 5). */
   /** The scale option inside the braces of a sprite stereotype (possessive: a long digit run is read once). */
   private static final java.util.regex.Pattern SPRITE_SCALE_OPTION =
-      java.util.regex.Pattern.compile("(?:^|,)\\s*+scale=(\\d++\\.?+\\d*+|\\.\\d++)\\s*+(?:,|$)");
+      Regex.compile("(?:^|,)\\s*+scale=(\\d++\\.?+\\d*+|\\.\\d++)\\s*+(?:,|$)");
   private static final java.util.regex.Pattern SPRITE_STEREOTYPE =
-      java.util.regex.Pattern.compile("\\$([A-Za-z0-9_-]+)(?:\\{([^{}]*)\\}|,[^{}]*)?");
+      Regex.compile("\\$([A-Za-z0-9_-]+)(?:\\{([^{}]*)\\}|,[^{}]*)?");
 
   /**
    * The stereotype block of an element, or null when there is none to show: the lines {@code «name»}, or, when a
@@ -325,14 +326,14 @@ final class DescriptionScene {
     double scale = 1;
     boolean sprite = false;
     for (String st : e.stereotypes()) {
-      java.util.regex.Matcher sm = SPRITE_STEREOTYPE.matcher(st);
+      java.util.regex.Matcher sm = Regex.on(SPRITE_STEREOTYPE, st);
       if (!sm.matches()) {
         continue;
       }
       double n = 1;
       if (sm.group(2) != null) {
         // only the scale option is read; a brace group of colour alone is not a sprite stereotype
-        java.util.regex.Matcher scm = SPRITE_SCALE_OPTION.matcher(sm.group(2));
+        java.util.regex.Matcher scm = Regex.on(SPRITE_SCALE_OPTION, sm.group(2));
         if (!scm.find()) {
           continue;
         }
@@ -426,7 +427,7 @@ final class DescriptionScene {
       // fhir-registry-protocols-ig journeymap)
       String shown = text(norm0(e.display()));
       // a line of just == is a double rule, as the long form is (journeymap)
-      shown = shown.replaceAll("(?m)^==$", "====");
+      shown = Regex.replaceAll(shown, "(?m)^==$", "====");
       name = TextBlockLayout.layout(shown.indexOf('\n') >= 0 ? CreoleParser.parse(shown) : CreoleParser.parseLabel(shown),
           m, opts);
     }

@@ -42,9 +42,11 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **Main classes:** [UmlRenderer](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/UmlRenderer.java) (about 700
   lines: `render`, `renderAll` with the image counter and `keepImage`, the clash step of decisions 1420 and 1432 (one
   image per name key, the later wins under its own spelling), `renderBlock`,
-  the `*Block` dispatch methods with the block deadline passed to every family since decision 1416, `KNOWN_KINDS`),
+  the `*Block` dispatch methods that pass the absolute block deadline to the `@startuml` family probes and
+  renderers, `KNOWN_KINDS`),
   [Limits](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/Limits.java) (eleven settings; `maxIdChars`
-  since decision [1416](../decisions/1416-layout-budget-and-limits.md)),
+  since decision [1416](../decisions/1416-layout-budget-and-limits.md), and `maxNestingDepth` and `maxOutputChars`
+  in every supported family since decision [1430](../decisions/1430-deadline-and-limits-coverage.md)),
   [RenderRequest](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/RenderRequest.java) (including
   `builtInFontMetrics`).
 - **Drove it:** plan §6.6, decisions [0017](../decisions/0017-public-api-and-cli.md), [1332](../decisions/1332-error-parity-implementation.md),
@@ -141,7 +143,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 - **For:** parser, model, layout and drawing of sequence diagrams, including teoz mode. **Main classes:**
   [SequenceLayout](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/sequence/SequenceLayout.java) (about 3,900
   lines), `SequenceParser` (one method per statement kind; reads its lines through `LayoutClock.polled` when given the
-  block deadline, decision 1416), `SequenceDrawing`, `SequenceRenderer`, `Placed`, `MessageSyntax`, `Item`, `SeqStyle`.
+  block deadline, decision 1416), `SequenceDrawing`, `SequenceRenderer` (checks the block deadline between parse and
+  drawing, decision 1430), `Placed`, `MessageSyntax`, `Item`, `SeqStyle`.
 - **Drove it:** spec [sequence.md](../spec/sequence.md); decisions [0014](../decisions/0014-sequence-parser-and-model.md)
   to [0140](../decisions/0140-sequence-round-6.md), [1322](../decisions/1322-teoz-spec.md), [1323](../decisions/1323-sequence-round-7.md),
   [1330](../decisions/1330-sequence-lane-spec.md), [1335](../decisions/1335-sequence-lanes-implementation.md),
@@ -155,7 +158,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   [ActivityLayout](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/activity/ActivityLayout.java) (about 3,540
   lines), [ActivityPlacement](../../org.hl7.fhir.uml.core/src/main/java/org/hl7/fhir/uml/activity/ActivityPlacement.java)
   (about 2,060), `ActivityParser` (its probe and parse poll the block deadline, decision 1416), `LegacyActivity` (the placeholder for quoted-arrow legacy diagrams of decision 0320),
-  `ActStyle`, `ActivityRenderer`.
+  `ActStyle`, `ActivityRenderer` (checks the block deadline between parse and drawing and enforces `maxOutputChars`,
+  decision 1430).
 - **Drove it:** spec [activity.md](../spec/activity.md); decisions [0300](../decisions/0300-activity-parser-and-model.md)
   to [0362](../decisions/0362-activity-partition-edges-and-lane-forks.md), [1351](../decisions/1351-activity-sequence-spec.md),
   [1357](../decisions/1357-sequence-activity-implementation.md), [1372](../decisions/1372-activity-placement-spec.md),
@@ -166,23 +170,28 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
 ### `.tree` — mindmap and WBS (9 files, 1,695 lines)
 
 - **For:** the tree parser (bullets, `+`/`-`, indentation, boxless, colours, multi-line nodes), the mindmap tidy-tree
-  layout, the WBS layout, drawing. **Main classes:** `TreeParser`, `TreeLayout`, `TreeStyle`, `WbsLayout`,
-  `TreeRenderer`, `TreeDrawing`.
+  layout, the WBS layout, drawing. **Main classes:** `TreeParser` (checks `maxNestingDepth` against the root-to-node
+  path), `TreeLayout`, `TreeStyle`, `WbsLayout`, `TreeRenderer` (checks `maxOutputChars`), `TreeDrawing`.
 - **Drove it:** spec [mindmap.md](../spec/mindmap.md); decision [0200](../decisions/0200-style-blocks-trees-and-wbs.md);
-  tidy trees after Buchheim, Jünger, Leipert (2002) per plan §6.5.
+  tidy trees after Buchheim, Jünger, Leipert (2002) per plan §6.5; limits in decision
+  [1430](../decisions/1430-deadline-and-limits-coverage.md).
 
-### `.data` — JSON and YAML (10 files, 1,837 lines)
+### `.data` — JSON and YAML (10 files, 1,837 lines at the base commit)
 
 - **For:** `@startjson` / `@startyaml`: readers, the table-tree layout, `#highlight`, drawing. **Main classes:**
-  `DataLayout`, `YamlReader`, `JsonReader`, `LinkLengthSolver`, `DataDrawing`, `DataBlock`.
-- **Drove it:** spec [data.md](../spec/data.md); decision [0400](../decisions/0400-data-diagrams.md).
+  `DataLayout`, `YamlReader`, `JsonReader`, `DataReadBudget` (checks `maxElements` and `maxNestingDepth` while
+  reading), `LinkLengthSolver`, `DataDrawing`, `DataBlock`, `DataRenderer` (reports limit errors and checks
+  `maxOutputChars`).
+- **Drove it:** spec [data.md](../spec/data.md); decisions [0400](../decisions/0400-data-diagrams.md) and
+  [1430](../decisions/1430-deadline-and-limits-coverage.md).
 
 ### `.graph` — shared graph-family code (16 files, 1,935 lines)
 
 - **For:** what the class, object, description, state and legacy-activity families share: arrow specs, notes, shared
   statements (`skinparam`, `hide`/`show`, `left to right direction`, …), drawing helpers, look. **Main classes:**
   `DottedTails`, `QualifiedIds` (the class and object parsers' id indexes, decisions 1400 and 1406), `NameBudget` (the
-  id limit `Limits.maxIdChars` and its parts bound, decisions 1411 and 1416), `GraphLook`, `SharedStatements`, `GraphFrame`, `NoteReader`, `ArrowSpec`, `GraphDraw`, `NoteShape`,
+  id limit `Limits.maxIdChars` and its parts bound, decisions 1411 and 1416), `GraphLook`, `SharedStatements`, `GraphFrame`,
+  `NoteReader`, `NoteHeader` (stack-safe note target and suffix parsing, decision 1430), `ArrowSpec`, `GraphDraw`, `NoteShape`,
   `DirectiveReplay`, `HideShow`, `GraphFail`.
 - **Drove it:** decisions [0811](../decisions/0811-description-dispatch-and-shared-drawing.md), [0912](../decisions/0912-shared-graph-drawing.md),
   [1011](../decisions/1011-graph-theme-hook.md).
@@ -241,7 +250,8 @@ bundled data. All paths are under `org.hl7.fhir.uml.core/src/main/`.
   1,430), `Positioning`, `Ordering`, `NetworkSimplex`, `Geometry`, `LayoutGraph`, `Ranking`, `LayoutOptions`, `Layers`,
   `Obstacles`, `Deadline`, `FlatDetour`, `LayoutClock` (a thread-scoped clock for the block deadlines, so tests can drive expiry, decision 1406; since
   decision 1416 also `check`, `left`, `after`, `nanos` (a clamped budget), `NO_DEADLINE`, the `Expired` signal and
-  `polled`, the read-only line list whose every `get` checks the deadline, through which the family parsers read).
+  `polled`, the read-only line list whose every `get` checks the deadline, through which the `@startuml` family
+  parsers read).
 - **Drove it:** the literature in [plan §6.5](../plan.md#65-graph-layout) (cited in the Javadoc of each step); spec
   [graph-layout.md](../spec/graph-layout.md), [width-fit.md](../spec/width-fit.md); decisions [0500](../decisions/0500-layered-layout-engine.md),
   [1320](../decisions/1320-same-rank-spec.md), [1325](../decisions/1325-same-rank-engine.md), [1331](../decisions/1331-note-placement-spec.md),

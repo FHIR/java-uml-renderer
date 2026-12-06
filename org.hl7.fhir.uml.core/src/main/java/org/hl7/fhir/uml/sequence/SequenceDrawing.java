@@ -42,6 +42,7 @@ import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.draw.TextRun;
 import org.hl7.fhir.uml.furniture.Body;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Fill;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -318,7 +319,7 @@ final class SequenceDrawing {
       if (e instanceof TextRun t && t.text().contains(" ") && !t.text().isBlank()) {
         FontSpec f = new FontSpec(t.fontFamily(), t.fontSize(), t.bold(), t.italic());
         double x = t.x();
-        java.util.regex.Matcher mt = java.util.regex.Pattern.compile(" |[^ ]+").matcher(t.text());
+        java.util.regex.Matcher mt = Regex.on(Regex.compile(" |[^ ]+"), t.text());
         while (mt.find()) {
           String w = mt.group();
           double wd = m.width(w, f);

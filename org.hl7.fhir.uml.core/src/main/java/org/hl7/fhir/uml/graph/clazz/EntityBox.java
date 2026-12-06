@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.draw.Rect;
 import org.hl7.fhir.uml.draw.Stroke;
 import org.hl7.fhir.uml.furniture.TextDrawing;
 import org.hl7.fhir.uml.layout.NodeShape;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -80,7 +81,7 @@ final class EntityBox {
   private final List<TextLayout> stereoLines = new ArrayList<>();
   /** {@code $name} as a stereotype (a sprite). */
   private static final java.util.regex.Pattern SPRITE_STEREOTYPE =
-      java.util.regex.Pattern.compile("\\$([A-Za-z0-9_-]+)");
+      Regex.compile("\\$([A-Za-z0-9_-]+)");
   /** The defined sprite of a class's sprite stereotype, drawn in place of the spot; else null. */
   private org.hl7.fhir.uml.text.Sprite spriteStereo;
   private TextLayout name;
@@ -213,7 +214,7 @@ final class EntityBox {
     FontSpec sf = look.stereoFont(e);
     boolean spriteToken = false;
     for (Stereotype s : e.stereotypes()) {
-      java.util.regex.Matcher sm = SPRITE_STEREOTYPE.matcher(s.text());
+      java.util.regex.Matcher sm = Regex.on(SPRITE_STEREOTYPE, s.text());
       if (sm.matches()) {
         // a sprite stereotype replaces the spot in a class head and is not shown on an object (spec/sprites.md 5)
         spriteToken = true;
@@ -533,7 +534,7 @@ final class EntityBox {
     if (plain && raw.contains("\\n")) {
       // a blank line of an object row or map cell keeps its height and draws a no-break space (corpus ndh usecase
       // actors: a row ending in "\n" shows one more line)
-      String[] parts = raw.split("\\\\n", -1);
+      String[] parts = Regex.split(raw, "\\\\n", -1);
       for (int i = 0; i < parts.length; i++) {
         if (parts[i].isBlank()) {
           parts[i] = NBSP;
@@ -543,7 +544,7 @@ final class EntityBox {
     }
     if (raw.contains("\\n")) {
       // a style left open by one line ends with it (corpus fhir-us-ndh OrganizationAffiliationIHE4)
-      String[] parts = raw.split("\\\\n", -1);
+      String[] parts = Regex.split(raw, "\\\\n", -1);
       for (int i = 0; i < parts.length - 1; i++) {
         parts[i] = CreoleParser.closeTags(parts[i]);
       }

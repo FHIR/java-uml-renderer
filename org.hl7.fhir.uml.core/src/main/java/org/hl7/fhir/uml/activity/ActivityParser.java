@@ -35,7 +35,9 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
 import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.source.ColouredText;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.SkinparamReader;
@@ -68,37 +70,28 @@ public final class ActivityParser {
     }
   }
 
-  private static final Pattern IF = Pattern.compile(
-      "^if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+  private static final Pattern ELSE = Regex.compile("^else\\s*+(?:\\((.*)\\))?\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDIF = Regex.compile("^end\\s*+if$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ENDWHILE = Regex.compile("^end\\s*+while\\s*+(?:\\((.*)\\))?\\s*+$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern ELSEIF = Pattern.compile(
-      "^else\\s*if\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\)\\s*)?(?:then\\s*(?:\\((.*)\\))?)?\\s*$",
+  private static final Pattern SWITCH = Regex.compile("^switch\\s*+\\((.*)\\)\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern CASE = Regex.compile("^case\\s*+\\((.*)\\)\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern END_FORK = Regex.compile("^end\\s*+(fork|merge|split)\\s*+(?:\\{(\\w+)\\})?\\s*+$",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern ELSE = Pattern.compile("^else\\s*(?:\\((.*)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ENDIF = Pattern.compile("^end\\s*if$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern WHILE = Pattern.compile(
-      "^while\\s*\\((.*?)\\)\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ENDWHILE = Pattern.compile("^end\\s*while\\s*(?:\\((.*)\\))?\\s*$",
-      Pattern.CASE_INSENSITIVE);
-  private static final Pattern REPEAT_WHILE = Pattern.compile(
-      "^repeat\\s*while\\s*(?:\\((.*?)\\))?\\s*(?:(?:is|equals)\\s*\\((.*?)\\))?\\s*(?:not\\s*\\((.*?)\\))?\\s*$",
-      Pattern.CASE_INSENSITIVE);
-  private static final Pattern SWITCH = Pattern.compile("^switch\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern CASE = Pattern.compile("^case\\s*\\((.*)\\)\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern END_FORK = Pattern.compile("^end\\s*(fork|merge|split)\\s*(?:\\{(\\w+)\\})?\\s*$",
-      Pattern.CASE_INSENSITIVE);
-  private static final Pattern PARTITION = Pattern.compile(
-      "^(partition|group|package|rectangle|card)\\b\\s*(.*?)\\s*(\\{)?\\s*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern LANE = Pattern.compile("^\\|(?:(#[^|]*)\\|)?\\s*([^|]*?)\\s*\\|$");
-  private static final Pattern NOTE = Pattern.compile(
-      "^(floating\\s+)?note\\s*(left|right)?\\s*(#\\S+)?\\s*(?::(.*))?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern ARROW = Pattern.compile("^-+(?:\\[([^\\]]*)\\])?-*>(.*)$");
-  private static final Pattern DEPRECATED_COLOR = Pattern.compile("^#([^:;\\s]+)(:.*)$");
-  private static final Pattern ACTOR_SHORTHAND = Pattern
+  private static final Pattern PARTITION = Regex.compile(
+      "^(partition|group|package|rectangle|card)\\b\\s*+((?:.*?(?<!\\s))??)\\s*+(\\{)?\\s*+$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern LANE = Regex.compile("^\\|(?:(#[^|]*+)\\|)?\\s*+((?:[^|]*?(?<!\\s))??)\\s*+\\|$");
+  private static final Pattern NOTE = Regex.compile("^(floating\\s++)?note\\s*+(left|right)?", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ARROW = Regex.compile("^-++(?:\\[([^\\]]*+)\\])?-*+>(.*)$");
+  private static final Pattern DEPRECATED_COLOR = Regex.compile("^#([^:;\\s]+)(:.*)$");
+  private static final Pattern ACTOR_SHORTHAND = Regex
       .compile("^:[^:;]+:/?(?:\\s+(?:as\\s|<<|#|[-.<*+^]).*)?$");
-  private static final Pattern CONNECTOR = Pattern.compile("^\\(([^*()\\s][^()]*)\\)$");
-  private static final Pattern STEREO = Pattern.compile("<<(.*?)>>");
-  private static final Pattern LANE_NUMERIC = Pattern.compile("^\\|+\\s*\\d*\\s*\\|+$");
+  private static final Pattern CONNECTOR = Regex.compile("^\\(([^*()\\s][^()]*)\\)$");
+  private static final Pattern STEREO = Regex.compile("<<(.*?)>>");
+  private static final Pattern LANE_NUMERIC = Regex.compile("^(?:\\|{2,}+|\\|++(?:\\s++\\d*+|\\d++)\\s*+\\|++)$");
+
+  /** Bounds the recursive layout even if the caller raises the configured nesting limit. */
+  public static final int MAX_DEPTH = 128;
 
   private ActivityParser() {
   }
@@ -162,14 +155,14 @@ public final class ActivityParser {
     }
   }
 
-  private static final Pattern START_TOKEN_STATEMENT = Pattern.compile(
+  private static final Pattern START_TOKEN_STATEMENT = Regex.compile(
       "^(?:\\(\\*(?:top)?\\)\\s*[-.<].*|.*[-.>]\\s*\\(\\*(?:top)?\\)\\s*)$", Pattern.CASE_INSENSITIVE);
 
   /** True when some statement is an arrow from or to the old syntax's {@code (*)} token. */
   private static boolean usesStartToken(List<SourceLine> lines) {
     for (SourceLine sl : lines) {
       String t = sl.text().strip();
-      if (t.indexOf("(*") >= 0 && START_TOKEN_STATEMENT.matcher(t).matches()) {
+      if (t.indexOf("(*") >= 0 && Regex.on(START_TOKEN_STATEMENT, t).matches()) {
         return true;
       }
     }
@@ -198,13 +191,13 @@ public final class ActivityParser {
   }
 
   /** A bullet action: {@code * a}, {@code ** b} (spec activity 21); not an arrow such as {@code *-->}. */
-  private static final Pattern BULLET = Pattern.compile("^\\*+\\s*[^\\s*\\-.<>].*$");
+  private static final Pattern BULLET = Regex.compile("^\\*+\\s*[^\\s*\\-.<>].*$");
 
   /** The words that open a multi-line block whose lines are text, not statements, and the words that close it. */
-  private static final Pattern TEXT_BLOCK_OPEN = Pattern.compile(
-      "^(?:(?:left|right|center|centered|top|bottom)\\s+)*(?:legend|header|footer|title|caption)"
-          + "(?:\\s+(?:left|right|center|top|bottom))*\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern TEXT_BLOCK_CLOSE = Pattern.compile(
+  private static final Pattern TEXT_BLOCK_OPEN = Regex.compile(
+      "^(?:(?:left|right|center|centered|top|bottom)\\s++)*+(?:legend|header|footer|title|caption)"
+          + "(?:\\s++(?:left|right|center|top|bottom))*+\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern TEXT_BLOCK_CLOSE = Regex.compile(
       "^end\\s*(?:legend|header|footer|title|caption|[rh]?note|ref)\\s*$", Pattern.CASE_INSENSITIVE);
 
   /**
@@ -222,7 +215,7 @@ public final class ActivityParser {
         continue;
       }
       if (inText) {
-        inText = !TEXT_BLOCK_CLOSE.matcher(t).matches();
+        inText = !Regex.on(TEXT_BLOCK_CLOSE, t).matches();
         continue;
       }
       if (t.startsWith("}")) {
@@ -233,11 +226,11 @@ public final class ActivityParser {
         depth++;
         continue;
       }
-      if (TEXT_BLOCK_OPEN.matcher(t).matches()) {
+      if (Regex.on(TEXT_BLOCK_OPEN, t).matches()) {
         inText = true;
         continue;
       }
-      if (depth == 0 && BULLET.matcher(t).matches()) {
+      if (depth == 0 && Regex.on(BULLET, t).matches()) {
         return true;
       }
     }
@@ -249,7 +242,7 @@ public final class ActivityParser {
     if (c == ':') {
       // ":Name:" with an alias, a stereotype, a colour or an arrow is a use case actor when no line ends an action
       // with ';' (decision 0800)
-      return actionEnd || t.indexOf(';') >= 0 || !ACTOR_SHORTHAND.matcher(t).matches();
+      return actionEnd || t.indexOf(';') >= 0 || !Regex.on(ACTOR_SHORTHAND, t).matches();
     }
     String l = t.toLowerCase(Locale.ROOT);
     if (l.equals("start") || l.equals("stop") || l.equals("detach") || l.equals("kill")
@@ -258,23 +251,24 @@ public final class ActivityParser {
         || l.equals("endswitch") || l.equals("end fork") || l.equals("end split")) {
       return true;
     }
-    if (IF.matcher(t).matches() && l.startsWith("if") && (l.startsWith("if (") || l.startsWith("if("))) {
+    if ((l.startsWith("if (") || l.startsWith("if(")) && ConditionLine.parse(t, ConditionLine.Kind.IF) != null) {
       return true;
     }
-    if ((l.startsWith("while (") || l.startsWith("while(")) && WHILE.matcher(t).matches()) {
+    if ((l.startsWith("while (") || l.startsWith("while("))
+        && ConditionLine.parse(t, ConditionLine.Kind.WHILE) != null) {
       return true;
     }
-    if ((l.startsWith("switch (") || l.startsWith("switch(")) && SWITCH.matcher(t).matches()) {
+    if ((l.startsWith("switch (") || l.startsWith("switch(")) && Regex.on(SWITCH, t).matches()) {
       return true;
     }
     if (l.startsWith("partition ") || l.startsWith("floating note")) {
       return true;
     }
-    if (c == '|' && !LANE_NUMERIC.matcher(t).matches()) {
-      Matcher m = LANE.matcher(t);
+    if (c == '|' && !Regex.on(LANE_NUMERIC, t).matches()) {
+      Matcher m = Regex.on(LANE, t);
       return m.matches();
     }
-    if (c == '#' && DEPRECATED_COLOR.matcher(t).matches()) {
+    if (c == '#' && Regex.on(DEPRECATED_COLOR, t).matches()) {
       return t.indexOf(':') > 0 && t.endsWith(";") || t.indexOf(":") > 0 && t.contains(";");
     }
     return false;
@@ -418,9 +412,9 @@ public final class ActivityParser {
      * fork, split, partition and its aliases; decision 1390 F3).
      */
     private void push(Frame f) {
-      if (stack.size() > limits.maxNestingDepth()) {
-        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)",
-            current);
+      int maxDepth = Math.min(limits.maxNestingDepth(), MAX_DEPTH);
+      if (stack.size() > maxDepth) {
+        throw new Fail("The diagram is nested too deeply (more than " + maxDepth + " levels)", current);
       }
       stack.push(f);
     }
@@ -439,7 +433,7 @@ public final class ActivityParser {
         name = "#" + name;
       }
       if (Color.parse(name).isEmpty()) {
-        throw new Fail("No such color " + c.strip().replaceFirst("^#", ""), null);
+        throw new Fail("No such color " + Regex.replaceFirst(c.strip(), "^#", ""), null);
       }
     }
 
@@ -525,7 +519,7 @@ public final class ActivityParser {
     private boolean blockDirective(String t, SourceLine sl, String word) {
       String l = t.toLowerCase(Locale.ROOT);
       String kw = word;
-      String[] ws = l.split("\\s+");
+      String[] ws = Regex.split(l, "\\s+");
       int k = 0;
       // header/footer/legend/title may be preceded by alignment words ("left header", "center footer")
       if (word.equals("left") || word.equals("right") || word.equals("center") || word.equals("centered")
@@ -553,7 +547,7 @@ public final class ActivityParser {
         SourceLine x = lines.get(i);
         i++;
         directives.add(x);
-        String xl = x.text().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        String xl = Regex.replaceAll(x.text().strip().toLowerCase(Locale.ROOT), "\\s+", "");
         if (xl.equals("end" + kw) || xl.equals("end" + kw.replace("centered", "center"))) {
           break;
         }
@@ -578,13 +572,13 @@ public final class ActivityParser {
         action(t, sl, null);
         return;
       }
-      if (c == '*' && BULLET.matcher(t).matches()) {
+      if (c == '*' && Regex.on(BULLET, t).matches()) {
         // a bullet action: the line minus its first star; the stars left over are a Creole list item (spec activity 21)
         add(new Node.Action(t.substring(1).strip(), null, sl));
         return;
       }
       if (c == '#') {
-        Matcher m = DEPRECATED_COLOR.matcher(t);
+        Matcher m = Regex.on(DEPRECATED_COLOR, t);
         if (!m.matches()) {
           throw syntax();
         }
@@ -593,7 +587,7 @@ public final class ActivityParser {
         return;
       }
       if (c == '-') {
-        Matcher m = ARROW.matcher(t);
+        Matcher m = Regex.on(ARROW, t);
         if (m.matches()) {
           arrow(m, sl);
           return;
@@ -601,7 +595,7 @@ public final class ActivityParser {
         throw syntax();
       }
       if (c == '|') {
-        Matcher m = LANE.matcher(t);
+        Matcher m = Regex.on(LANE, t);
         if (m.matches()) {
           add(new Node.Lane(m.group(2), m.group(1) == null ? null : m.group(1).strip(), sl));
           return;
@@ -609,7 +603,7 @@ public final class ActivityParser {
         throw syntax();
       }
       if (c == '(') {
-        Matcher m = CONNECTOR.matcher(t);
+        Matcher m = Regex.on(CONNECTOR, t);
         if (m.matches()) {
           add(new Node.Connector(m.group(1).strip(), sl));
           return;
@@ -671,15 +665,15 @@ public final class ActivityParser {
         }
       }
       Matcher m;
-      if ((m = ENDWHILE.matcher(t)).matches()) {
+      if ((m = Regex.on(ENDWHILE, t)).matches()) {
         endWhile(m.group(1));
         return;
       }
-      if (ENDIF.matcher(t).matches()) {
+      if (Regex.on(ENDIF, t).matches()) {
         end(IfFrame.class, "if");
         return;
       }
-      if ((m = END_FORK.matcher(t)).matches()) {
+      if ((m = Regex.on(END_FORK, t)).matches()) {
         endFork(m.group(1).toLowerCase(Locale.ROOT), m.group(2), sl);
         return;
       }
@@ -695,33 +689,34 @@ public final class ActivityParser {
         }
         throw syntax();
       }
-      if (l.startsWith("elseif") && (m = ELSEIF.matcher(t)).matches()) {
-        elseif(m, sl);
+      ConditionLine.Parts condition;
+      if (l.startsWith("elseif") && (condition = ConditionLine.parse(t, ConditionLine.Kind.ELSEIF)) != null) {
+        elseif(condition);
         return;
       }
-      if (l.startsWith("else") && (m = ELSE.matcher(t)).matches()) {
+      if (l.startsWith("else") && (m = Regex.on(ELSE, t)).matches()) {
         elseBranch(m.group(1), sl);
         return;
       }
-      if (l.startsWith("if") && (m = IF.matcher(t)).matches()) {
+      if (l.startsWith("if") && (condition = ConditionLine.parse(t, ConditionLine.Kind.IF)) != null) {
         IfFrame f = new IfFrame();
         f.source = sl;
-        f.condition = clean(m.group(1));
-        f.label = firstNonNull(m.group(3), m.group(2));
+        f.condition = clean(condition.condition());
+        f.label = firstNonNull(condition.last(), condition.positive());
         push(f);
         return;
       }
-      if (l.startsWith("while") && (m = WHILE.matcher(t)).matches()) {
+      if (l.startsWith("while") && (condition = ConditionLine.parse(t, ConditionLine.Kind.WHILE)) != null) {
         WhileFrame f = new WhileFrame();
         f.source = sl;
-        f.condition = clean(m.group(1));
-        f.label = clean(m.group(2));
+        f.condition = clean(condition.condition());
+        f.label = clean(condition.positive());
         push(f);
         return;
       }
       if (l.startsWith("repeat")) {
-        if ((m = REPEAT_WHILE.matcher(t)).matches()) {
-          repeatEnd(m, sl);
+        if ((condition = ConditionLine.parse(t, ConditionLine.Kind.REPEAT_WHILE)) != null) {
+          repeatEnd(condition);
           return;
         }
         String rest = t.substring(6).strip();
@@ -751,14 +746,14 @@ public final class ActivityParser {
         }
         throw syntax();
       }
-      if (l.startsWith("switch") && (m = SWITCH.matcher(t)).matches()) {
+      if (l.startsWith("switch") && (m = Regex.on(SWITCH, t)).matches()) {
         SwitchFrame f = new SwitchFrame();
         f.source = sl;
         f.condition = clean(m.group(1));
         push(f);
         return;
       }
-      if (l.startsWith("case") && (m = CASE.matcher(t)).matches()) {
+      if (l.startsWith("case") && (m = Regex.on(CASE, t)).matches()) {
         caseBranch(clean(m.group(1)));
         return;
       }
@@ -767,11 +762,14 @@ public final class ActivityParser {
         add(l.startsWith("label") ? new Node.Label(name, sl) : new Node.Goto(name, sl));
         return;
       }
-      if ((l.startsWith("note") || l.startsWith("floating")) && (m = NOTE.matcher(t)).matches()) {
-        note(m, sl);
-        return;
+      if ((l.startsWith("note") || l.startsWith("floating")) && (m = Regex.on(NOTE, t)).lookingAt()) {
+        ColouredText tail = ColouredText.attached(t, m.end());
+        if (tail != null) {
+          note(m, tail, sl);
+          return;
+        }
       }
-      if ((m = PARTITION.matcher(t)).matches() && (m.group(3) != null || l.startsWith("group")
+      if ((m = Regex.on(PARTITION, t)).matches() && (m.group(3) != null || l.startsWith("group")
           || l.startsWith("partition"))) {
         partition(m, sl);
         return;
@@ -824,7 +822,7 @@ public final class ActivityParser {
       String body = all.substring(1, semi);
       String tail = all.substring(semi + 1);
       String stereo = null;
-      Matcher sm = STEREO.matcher(tail);
+      Matcher sm = Regex.on(STEREO, tail);
       while (sm.find()) {
         if (stereo == null) {
           stereo = sm.group(1);
@@ -834,7 +832,7 @@ public final class ActivityParser {
         checkStereotype(stereo);
       }
       if (deprecatedPrefix != null) {
-        String shown = body.split("\n", -1)[0];
+        String shown = Regex.split(body, "\n", -1)[0];
         if (body.indexOf('\n') >= 0) {
           addBanner("This syntax is deprecated, you must add <<" + deprecatedPrefix
               + ">> at the end of the line, after the ';'");
@@ -845,7 +843,7 @@ public final class ActivityParser {
       }
       if (body.indexOf('\n') >= 0) {
         // an action written over several source lines keeps a written \n as it is (decision 0321)
-        body = body.replaceAll("(?<!~)\\\\([nlr])", "~\\\\$1");
+        body = Regex.replaceAll(body, "(?<!~)\\\\([nlr])", "~\\\\$1");
       }
       Node.Action a = new Node.Action(body, stereo, sl);
       if (addIt) {
@@ -870,22 +868,17 @@ public final class ActivityParser {
 
     /** Index of the {@code ;} that ends the action (the last one before an optional stereotype tail), or -1. */
     private static int actionEnd(String all) {
-      String s = all.stripTrailing();
-      if (s.endsWith(";")) {
-        return s.length() - 1;
-      }
-      if (s.endsWith(">>")) {
-        int open = s.lastIndexOf("<<");
-        while (open > 0) {
-          String before = s.substring(0, open).stripTrailing();
-          if (before.endsWith(">>")) {
-            open = before.lastIndexOf("<<");
-            continue;
-          }
-          if (before.endsWith(";")) {
-            return before.length() - 1;
-          }
-          break;
+    int end = all.length();
+    while (end > 0) {
+      int cp = all.codePointBefore(end);
+      if (Character.isWhitespace(cp)) {
+        end -= Character.charCount(cp);
+      } else if (cp == ';') {
+        return end - 1;
+      } else if (end >= 2 && all.startsWith(">>", end - 2)) {
+        end = all.lastIndexOf("<<", end - 2);
+      } else {
+        break;
         }
       }
       return -1;
@@ -894,13 +887,13 @@ public final class ActivityParser {
     private void checkStereotype(String st) {
       String s = st.strip();
       if (s.startsWith("#")) {
-        for (String part : s.split(";")) {
+        for (String part : Regex.split(s, ";")) {
           String p = part.strip();
           if (p.isEmpty()) {
             continue;
           }
           if (p.startsWith("#")) {
-            for (String cpart : p.split("[|/\\\\-]")) {
+            for (String cpart : Regex.split(p, "[|/\\\\-]")) {
               if (!cpart.isBlank()) {
                 checkColor(cpart.startsWith("#") ? cpart : "#" + cpart);
               }
@@ -923,7 +916,7 @@ public final class ActivityParser {
       boolean dotted = false;
       boolean hidden = false;
       if (spec != null) {
-        for (String tok : spec.split(",")) {
+        for (String tok : Regex.split(spec, ",")) {
           String x = tok.strip();
           String lx = x.toLowerCase(Locale.ROOT);
           if (x.isEmpty()) {
@@ -967,14 +960,14 @@ public final class ActivityParser {
 
     // ---- notes
 
-    private void note(Matcher m, SourceLine sl) {
+    private void note(Matcher m, ColouredText tail, SourceLine sl) {
       boolean floating = m.group(1) != null;
       String side = m.group(2) == null ? "right" : m.group(2).toLowerCase(Locale.ROOT);
-      String color = m.group(3);
+      String color = tail.extra().isEmpty() ? null : tail.extra();
       if (color != null) {
         checkColor(color);
       }
-      String text = m.group(4);
+      String text = tail.text();
       String padded;
       if (text == null) {
         StringBuilder sb = new StringBuilder();
@@ -983,7 +976,7 @@ public final class ActivityParser {
         while (i < lines.size()) {
           SourceLine x = lines.get(i);
           i++;
-          String xt = x.text().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+          String xt = Regex.replaceAll(x.text().strip().toLowerCase(Locale.ROOT), "\\s+", "");
           if (xt.equals("endnote")) {
             closed = true;
             break;
@@ -1100,7 +1093,7 @@ public final class ActivityParser {
       add(new Node.While(f.condition, f.label, clean(exit), f.items, f.backward, f.source));
     }
 
-    private void repeatEnd(Matcher m, SourceLine sl) {
+    private void repeatEnd(ConditionLine.Parts condition) {
       boolean found = stack.stream().anyMatch(f -> f instanceof RepeatFrame);
       if (!found) {
         throw new Fail("Cannot find repeat", null);
@@ -1109,8 +1102,8 @@ public final class ActivityParser {
         closeTop();
       }
       RepeatFrame f = (RepeatFrame) stack.pop();
-      add(new Node.Repeat(f.first, f.items, f.backward, clean(m.group(1)), clean(m.group(2)),
-          clean(m.group(3)), m.group(1) != null, f.source));
+      add(new Node.Repeat(f.first, f.items, f.backward, clean(condition.condition()), clean(condition.positive()),
+          clean(condition.last()), condition.condition() != null, f.source));
     }
 
     /**
@@ -1128,15 +1121,15 @@ public final class ActivityParser {
       return new Node.Branch(condition, label, items);
     }
 
-    private void elseif(Matcher m, SourceLine sl) {
+    private void elseif(ConditionLine.Parts condition) {
       Frame top = stack.peek();
       if (!(top instanceof IfFrame f) || f.hasElse) {
         throw new Fail("Cannot find if", null);
       }
       f.done.add(branch(f.condition, f.label, f.items));
       f.items = new ArrayList<>();
-      f.condition = clean(m.group(1));
-      f.label = firstNonNull(m.group(3), m.group(2));
+      f.condition = clean(condition.condition());
+      f.label = firstNonNull(condition.last(), condition.positive());
     }
 
     private void elseBranch(String label, SourceLine sl) {
@@ -1202,12 +1195,12 @@ public final class ActivityParser {
       String kind = m.group(1).toLowerCase(Locale.ROOT);
       String rest = m.group(2).strip();
       String color = null;
-      Matcher cm = Pattern.compile("(?:^|\\s)(#[^\\s{]+)").matcher(rest);
+      Matcher cm = Regex.on(Regex.compile("(?:^|\\s)(#[^\\s{]+)"), rest);
       if (cm.find()) {
         color = cm.group(1);
         rest = (rest.substring(0, cm.start()) + " " + rest.substring(cm.end())).strip();
-        String cname = color.split(";")[0];
-        checkColor(cname.contains("|") ? cname.split("\\|")[0] : cname);
+        String cname = Regex.split(color, ";")[0];
+        checkColor(cname.contains("|") ? Regex.split(cname, "\\|")[0] : cname);
       }
       String title = rest;
       String shownTitle = rest;

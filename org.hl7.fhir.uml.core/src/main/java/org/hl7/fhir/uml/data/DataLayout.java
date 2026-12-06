@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.hl7.fhir.uml.text.Align;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.text.CreoleParser;
 import org.hl7.fhir.uml.text.FontSpec;
 import org.hl7.fhir.uml.text.LayoutOptions;
@@ -103,6 +104,7 @@ final class DataLayout {
   private final List<List<String>> highlights;
   private int budget;
   private final long deadline;
+  private boolean plainCells;
 
   DataLayout(DataValue value, boolean yaml, List<List<String>> highlights, TextMeasurer measurer, int maxNodes,
       long deadline) {
@@ -228,8 +230,17 @@ final class DataLayout {
       c.plain = t.stripTrailing().replace("\r", "");
       c.width = m.width(c.plain.replace("\n", ""), f); // a line break has no advance
     } else {
-      c.layout = TextBlockLayout.layout(CreoleParser.parseLabel(t), m, LayoutOptions.of(f, Align.LEFT));
-      c.width = c.layout.width();
+      if (!plainCells) {
+        try {
+          c.layout = TextBlockLayout.layout(CreoleParser.parseLabel(t), m, LayoutOptions.of(f, Align.LEFT));
+          c.width = c.layout.width();
+          return c;
+        } catch (Regex.Expired e) {
+          plainCells = true;
+        }
+      }
+      c.plain = t;
+      c.width = m.width(t, f);
     }
     return c;
   }

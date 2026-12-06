@@ -34,6 +34,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.Selector;
 import org.hl7.fhir.uml.text.Align;
 import org.hl7.fhir.uml.text.FontSpec;
@@ -130,6 +132,7 @@ final class SequenceLayout {
   private long[] numbers = {1};
   private long numberStep = 1;
   private String numberFormat;
+  private String numberPattern;
   private boolean numbering;
   private long lastNumber;
   private double headBottom;
@@ -227,7 +230,7 @@ final class SequenceLayout {
 
   /** The deadline for a layout that starts now. */
   static long deadlineFor(Limits limits) {
-    return System.nanoTime() + org.hl7.fhir.uml.layout.LayoutClock.nanos(limits.layoutBudget());
+    return LayoutClock.after(limits.layoutBudget());
   }
 
   /**
@@ -295,7 +298,7 @@ final class SequenceLayout {
   // ---------------------------------------------------------------------------------------------- setup
 
   private void checkBudget() {
-    if (System.nanoTime() > deadline) {
+    if (LayoutClock.passed(deadline)) {
       throw new LayoutTimeout();
     }
   }
@@ -439,7 +442,7 @@ final class SequenceLayout {
       // a name written between double angle brackets is shown with guillemets (corpus)
       String shown = Guillemets.apply(text.toString());
       // line breaks at the end of a link text add no line (corpus TCF01: "[[url Result\nRecord\n]]")
-      shown = shown.replaceAll("(?:\\\\n|\n)+(\\]\\])", "$1");
+      shown = Regex.replaceAll(shown, "(?<!\\\\n)(?<!\n)(?:\\\\n|\n)++(?=\\]\\])", "");
       // DefaultTextAlignment left/right also aligns the lines of a multi-line head name (corpus pharm presc-use-case)
       String dta = SeqStyle.lower(st.string("defaulttextalignment", sel));
       Align nameAlign = "left".equals(dta) ? Align.LEFT : "right".equals(dta) ? Align.RIGHT : Align.CENTER;
@@ -627,8 +630,21 @@ final class SequenceLayout {
   }
 
   private void walk(List<Item> items, Placed.Frame frame, int depth) {
-    for (int ix = 0; ix < items.size(); ix++) {
-      Item it = items.get(ix);
+    record Position(List<Item> items, int index) {
+    }
+    Deque<Position> pending = null;
+    int ix = 0;
+    while (true) {
+      if (ix == items.size()) {
+        if (pending == null || pending.isEmpty()) {
+          return;
+        }
+        Position next = pending.pop();
+        items = next.items();
+        ix = next.index();
+        continue;
+      }
+      Item it = items.get(ix++);
       checkBudget();
       if (!(it instanceof Item.Note || it instanceof Item.AutoNumber || it instanceof Item.AutoActivate)) {
         // a 'note left:' / 'note right:' binds to a frame only right after its 'end' (spec 21.6: the previous item);
@@ -652,7 +668,7 @@ final class SequenceLayout {
         // a 'note right of P' that an 'activate P' follows sits beside the bar the activation opens at the last
         // message row (corpus fhircast ContentExchange*)
         noteBarFollows = false;
-        for (int k = ix + 1; k < items.size() && nt.participants().size() == 1
+        for (int k = ix; k < items.size() && nt.participants().size() == 1
             && items.get(k) instanceof Item.Lifecycle lc && lc.action() != LifecycleAction.CREATE; k++) {
           if (lc.action() == LifecycleAction.ACTIVATE && nt.participants().get(0).equals(lc.participant())) {
             noteBarFollows = true;
@@ -663,9 +679,15 @@ final class SequenceLayout {
         noteBarFollows = false;
       } else if (it instanceof Item.Group g) {
         if (depth >= MAX_DEPTH) {
-          for (Item.Branch b : g.branches()) {
-            walk(b.items(), frame, depth);
+          // Keep the existing unframed traversal beyond the drawing cutoff, using heap space for pending branches.
+          if (pending == null) {
+            pending = new ArrayDeque<>();
           }
+          pending.push(new Position(items, ix));
+          for (int b = g.branches().size() - 1; b >= 0; b--) {
+            pending.push(new Position(g.branches().get(b).items(), 0));
+          }
+          ix = items.size();
         } else {
           group(g, frame, depth);
         }
@@ -784,7 +806,7 @@ final class SequenceLayout {
   }
 
   /** {@code ..text..}: the text between two short dotted rules (corpus). */
-  private static final java.util.regex.Pattern DOTTED_RULE = java.util.regex.Pattern.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
+  private static final java.util.regex.Pattern DOTTED_RULE = Regex.compile("^\\.\\.([^.\\n].*?)\\.\\.$");
   static final double RULE_ARM = 7;
 
   private void messageCommon(Placed.Message pm, String labelRaw, Placed.Frame frame, List<Shortcut> shortcuts,
@@ -793,7 +815,7 @@ final class SequenceLayout {
     // number
     String number = nextNumber();
     pm.number = number;
-    java.util.regex.Matcher rule = labelled ? DOTTED_RULE.matcher(labelRaw.strip()) : null;
+    java.util.regex.Matcher rule = labelled ? Regex.on(DOTTED_RULE, labelRaw.strip()) : null;
     pm.ruleLabel = rule != null && rule.matches() && !labelRaw.contains("\\n");
     TextLayout label = labelled ? tx.label(pm.ruleLabel ? rule.group(1).strip() : labelRaw, msgFont,
         "center".equals(align) || defaultCenter && !pm.self ? Align.CENTER : Align.LEFT,
@@ -1193,7 +1215,7 @@ final class SequenceLayout {
       case RESUME -> {
         numbering = true;
         if (an.format() != null) {
-          numberFormat = an.format();
+          setNumberFormat(an.format());
         }
         if (an.step() != null) {
           numberStep = an.step();
@@ -1215,7 +1237,7 @@ final class SequenceLayout {
         long[] start = {1};
         if (an.start() != null) {
           try {
-            String[] parts = an.start().split("\\.");
+            String[] parts = Regex.split(an.start(), "\\.");
             start = new long[parts.length];
             for (int i = 0; i < parts.length; i++) {
               start[i] = Long.parseLong(parts[i]);
@@ -1226,9 +1248,29 @@ final class SequenceLayout {
         }
         numbers = start;
         numberStep = an.step() == null ? 1 : an.step();
-        numberFormat = an.format();
+        setNumberFormat(an.format());
       }
     }
+  }
+
+  private void setNumberFormat(String format) {
+    numberFormat = format;
+    numberPattern = format == null ? null : withoutFormatTags(format);
+  }
+
+  /** Removes a tag from the first opening bracket through the next closing bracket. */
+  private static String withoutFormatTags(String format) {
+    int start = 0;
+    StringBuilder plain = new StringBuilder();
+    for (int open = format.indexOf('<'); open >= 0; open = format.indexOf('<', start)) {
+      int close = format.indexOf('>', open + 1);
+      if (close < 0) {
+        break;
+      }
+      plain.append(format, start, open);
+      start = close + 1;
+    }
+    return start == 0 ? format : plain.append(format, start, format.length()).toString();
   }
 
   private String nextNumber() {
@@ -1250,7 +1292,7 @@ final class SequenceLayout {
     return formatNumber(v);
   }
 
-  private static final java.util.regex.Pattern FORMAT_COLOUR = java.util.regex.Pattern.compile(
+  private static final java.util.regex.Pattern FORMAT_COLOUR = Regex.compile(
       "<font\\s+color\\s*=\\s*[\"']?([^>\"'\\s]+)|<color[: ]\\s*([^>\\s]+)",
       java.util.regex.Pattern.CASE_INSENSITIVE);
 
@@ -1259,7 +1301,7 @@ final class SequenceLayout {
     if (numberFormat == null) {
       return null;
     }
-    java.util.regex.Matcher m = FORMAT_COLOUR.matcher(numberFormat);
+    java.util.regex.Matcher m = Regex.on(FORMAT_COLOUR, numberFormat);
     if (!m.find()) {
       return null;
     }
@@ -1270,7 +1312,7 @@ final class SequenceLayout {
     if (numberFormat == null) {
       return Long.toString(v);
     }
-    String f = numberFormat.replaceAll("<[^>]*>", "");
+    String f = numberPattern;
     int s = -1;
     int e = -1;
     for (int i = 0; i < f.length(); i++) {
@@ -1513,7 +1555,7 @@ final class SequenceLayout {
     String raw = dedent(it.text());
     // an empty line in a note is drawn as a text of one non-breaking space (SEQ-21/q); inside a table (rows on both
     // sides) it stays empty, and one after a last row is still a line of its own (corpus fhir-cow-ig ex4)
-    String[] noteLines = raw.split("\n", -1);
+    String[] noteLines = Regex.split(raw, "\n", -1);
     for (int li = 0; li < noteLines.length; li++) {
       if (noteLines[li].isEmpty()) {
         boolean inTable = li > 0 && li + 1 < noteLines.length && noteLines[li - 1].stripLeading().startsWith("|")

@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommands.FurnitureText;
 import org.hl7.fhir.uml.model.CommonCommands.HAlign;
 import org.hl7.fhir.uml.model.CommonCommands.Legend;
@@ -44,16 +45,18 @@ import org.hl7.fhir.uml.model.CommonCommands.Visibility;
 public final class CommonCommandParser {
 
   private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-  private static final Pattern TITLE = Pattern.compile("^\\s*title(?:(?:\\s*:\\s*|\\s+)(.*?))?\\s*$", FLAGS);
-  private static final Pattern CAPTION = Pattern.compile("^\\s*caption(?:\\s+(.*?))?\\s*$", FLAGS);
-  private static final Pattern HEADER_FOOTER = Pattern
-      .compile("^\\s*(?:(left|right|center)\\s+)?(header|footer)(?:\\s+(.*?))?\\s*$", FLAGS);
-  private static final Pattern LEGEND = Pattern.compile(
-      "^\\s*legend(?:\\s+(top|bottom))?(?:\\s+(left|right|center))?\\s*$", FLAGS);
-  private static final Pattern SCALE = Pattern.compile("^\\s*scale\\s+(.*?)\\s*$", FLAGS);
-  private static final Pattern HIDE_SHOW = Pattern.compile("^\\s*(hide|show)\\s+(.+?)\\s*$", FLAGS);
-  private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
-  private static final Pattern SCALE_FORM = Pattern.compile(
+  // A payload ends before its trailing blanks. Only try a trailing blank run once, at its beginning.
+  private static final String TEXT = "((?:.*(?<!\\s))?)";
+  private static final Pattern TITLE = Regex.compile("^\\s*+title(?:(?:\\s*+:\\s*+|\\s++)" + TEXT + ")?\\s*+$", FLAGS);
+  private static final Pattern CAPTION = Regex.compile("^\\s*+caption(?:\\s++" + TEXT + ")?\\s*+$", FLAGS);
+  private static final Pattern HEADER_FOOTER = Regex
+      .compile("^\\s*+(?:(left|right|center)\\s++)?(header|footer)(?:\\s++" + TEXT + ")?\\s*+$", FLAGS);
+  private static final Pattern LEGEND = Regex.compile(
+      "^\\s*+legend(?:\\s++(top|bottom))?(?:\\s++(left|right|center))?\\s*+$", FLAGS);
+  private static final Pattern SCALE = Regex.compile("^\\s*+scale\\s++" + TEXT + "\\s*+$", FLAGS);
+  private static final Pattern HIDE_SHOW = Regex.compile("^\\s*+(hide|show)\\s++" + TEXT + "\\s*+$", FLAGS);
+  private static final Pattern NUMBER = Regex.compile("[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+");
+  private static final Pattern SCALE_FORM = Regex.compile(
       "^(max\\s+)?(" + NUMBER.pattern() + ")(?:\\s+(width|height)|\\s*[*x]\\s*(" + NUMBER.pattern()
           + ")|\\s*/\\s*(" + NUMBER.pattern() + "))?$", FLAGS);
 
@@ -89,34 +92,46 @@ public final class CommonCommandParser {
       }
       return true;
     }
-    Matcher m = TITLE.matcher(line);
+    Matcher m = Regex.on(TITLE, line);
     if (m.matches()) {
       single("title", lineNo, null, null, m.group(1));
       return true;
     }
-    m = CAPTION.matcher(line);
+    m = Regex.on(CAPTION, line);
     if (m.matches()) {
       single("caption", lineNo, null, null, m.group(1));
       return true;
     }
-    m = HEADER_FOOTER.matcher(line);
+    m = Regex.on(HEADER_FOOTER, line);
     if (m.matches()) {
       single(m.group(2).toLowerCase(Locale.ROOT), lineNo, align(m.group(1)), null, m.group(3));
       return true;
     }
-    m = LEGEND.matcher(line);
+    m = Regex.on(LEGEND, line);
     if (m.matches()) {
       open("legend", lineNo, align(m.group(2)), vertical(m.group(1)));
       return true;
     }
-    m = SCALE.matcher(line);
+    m = Regex.on(SCALE, line);
     if (m.matches() && parseScale(lineNo, m.group(1))) {
       return true;
     }
-    m = HIDE_SHOW.matcher(line);
+    m = Regex.on(HIDE_SHOW, line);
     if (m.matches()) {
+      String target = m.group(2);
+      if (target.isEmpty()) {
+        // The old required payload could borrow one dot-matching blank after the required separator.
+        int first = m.end(1) + 1;
+        while (first < line.length() && (line.charAt(first) == '\r' || line.charAt(first) == '\n')) {
+          first++;
+        }
+        if (first == line.length()) {
+          return false;
+        }
+        target = " ";
+      }
       visibilities.add(new Visibility(m.group(1).equalsIgnoreCase("show"),
-          m.group(2).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
+          Regex.replaceAll(target.toLowerCase(Locale.ROOT), "\\s+", " ")));
       return true;
     }
     return false;
@@ -156,7 +171,7 @@ public final class CommonCommandParser {
   }
 
   private boolean isBlockEnd(String line) {
-    String t = line.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+    String t = Regex.replaceAll(line.strip().toLowerCase(Locale.ROOT), "\\s+", " ");
     return t.equals("end " + blockKind) || t.equals("end" + blockKind);
   }
 
@@ -242,8 +257,8 @@ public final class CommonCommandParser {
    * error instead of keeping it as a directive.
    */
   public static boolean isScaleStatement(String line) {
-    Matcher m = SCALE.matcher(line);
-    return m.matches() && SCALE_FORM.matcher(m.group(1)).matches();
+    Matcher m = Regex.on(SCALE, line);
+    return m.matches() && Regex.on(SCALE_FORM, m.group(1)).matches();
   }
 
   /**
@@ -291,11 +306,11 @@ public final class CommonCommandParser {
     if (isScaleLink(t)) {
       return null;
     }
-    Matcher m = SCALE.matcher(t);
+    Matcher m = Regex.on(SCALE, t);
     if (!m.matches()) {
       return null; // not a scale statement at all ("scalefoo")
     }
-    Matcher f = SCALE_FORM.matcher(m.group(1));
+    Matcher f = Regex.on(SCALE_FORM, m.group(1));
     if (!f.matches()) {
       return "Syntax Error?";
     }
@@ -309,7 +324,7 @@ public final class CommonCommandParser {
    * family parser, which reports it as it does any unknown line.
    */
   private boolean parseScale(int lineNo, String body) {
-    Matcher m = SCALE_FORM.matcher(body);
+    Matcher m = Regex.on(SCALE_FORM, body);
     if (!m.matches()) {
       return false;
     }

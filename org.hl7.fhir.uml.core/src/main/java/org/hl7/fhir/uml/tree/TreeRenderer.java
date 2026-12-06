@@ -37,6 +37,7 @@ import org.hl7.fhir.uml.furniture.FurnitureComposer;
 import org.hl7.fhir.uml.furniture.FurnitureMetrics;
 import org.hl7.fhir.uml.furniture.FurnitureResult;
 import org.hl7.fhir.uml.furniture.TextDrawing;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonSettings;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.model.CommonCommands;
@@ -81,6 +82,16 @@ public final class TreeRenderer {
 
   /** Renders a preprocessed block of kind {@code mindmap} or {@code wbs}. */
   public static Result render(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
+    try {
+      return renderTree(pre, limits, measurer);
+    } catch (Regex.Expired e) {
+      String file = pre.block() == null ? "" : pre.block().file();
+      int line = pre.block() == null ? 0 : pre.block().startLine();
+      return new Result("", List.of(Issue.error(file, line, e.getMessage())));
+    }
+  }
+
+  private static Result renderTree(PreprocessResult pre, Limits limits, TextMeasurer measurer) {
     String file = pre.block() == null ? "" : pre.block().file();
     TreeDiagram.Kind kind = pre.block() != null && "wbs".equals(pre.block().kind()) ? TreeDiagram.Kind.WBS
         : TreeDiagram.Kind.MINDMAP;
@@ -118,6 +129,11 @@ public final class TreeRenderer {
           measurer, treeMetrics(d));
       DisplayList list = withBackgroundRect(fr.list(), ts.rootBackground(), settings);
       SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      if (doc.text().length() > limits.maxOutputChars()) {
+        issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
+            + " characters)"));
+        return new Result("", issues);
+      }
       return new Result(doc.text(), issues);
     } catch (RuntimeException e) {
       issues.add(Issue.error(file, 0, "internal error while drawing the diagram: " + e));
@@ -143,7 +159,7 @@ public final class TreeRenderer {
     var pad = d.sheet().get(StyleSheet.Query.of(d.kind().wrapper(), "legend"), "padding");
     if (pad.isPresent()) {
       try {
-        double v = Double.parseDouble(pad.get().strip().split("\\s+")[0]);
+        double v = Double.parseDouble(Regex.split(pad.get().strip(), "\\s+")[0]);
         if (v >= 0 && v < 1000) {
           return FurnitureMetrics.TREE.withLegendPad(v);
         }

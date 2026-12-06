@@ -109,58 +109,66 @@ limit, named after it (`--max-id-chars <n>`, `--layout-budget <duration>`, ...; 
 
 | Limit | Default | Message when exceeded |
 |-|-|-|
-| `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` |
+| `maxSourceChars`: characters in the source and in each included file | 1,048,576 | `The source is N characters long; the limit is M` for the main source. `The included file <target> is longer than M characters` for an oversized include. |
 | `maxExpandedLines`: lines of a diagram after includes | 100,000 | `The diagram is longer than N lines after includes` |
 | `maxExpandedChars`: characters of a block after includes and macros | 4,194,304 | `The diagram is longer than N characters after includes and macros` |
 | `maxIdChars`: total length of the class and object ids of a block, which hold their packages' names; the ids may also have at most `max(1, maxIdChars / 8)` dot-separated parts in all (at least one, even below 8) | 4,194,304 | `The names in the diagram add up to more than N characters`, or `The names in the diagram have more than N dot-separated parts`, at the element that passes the limit, no image |
 | `maxIncludeDepth`: nesting of includes | 20 | `Includes are nested more than N deep (at line L of <file>)` |
-| `maxElements`: participants, classes, messages and the like | 20,000 | `The diagram has more than N elements`, `Too many elements in the diagram (limit N)` or `Too many elements (limit N)`, depending on the diagram type the block is read as (with the limit at 1, `A -> B` gives the first). JSON and YAML: no error, see below |
-| `maxNestingDepth`: nested packages, groups, composite states | 100 | `The diagram is nested too deeply (more than N levels)`. Not read by mindmap, WBS, JSON and YAML blocks |
+| `maxElements`: participants, classes, messages, data values and other diagram elements | 20,000 | `The diagram has more than N elements`, `Too many elements in the diagram (limit N)` or `Too many elements (limit N)`, depending on the diagram type. JSON and YAML report the first message at the block's opening line. |
+| `maxNestingDepth`: nested structures such as packages, groups, composite states, tree nodes and data collections | 100 | `The diagram is nested too deeply (more than N levels)`. |
 | `maxMacroDepth`: nested procedure and function calls | 64 | `Macros are nested more than N deep (<name>)` |
 | `maxMacroSteps`: preprocessor work for the whole source | 1,000,000 | `The macros ran for more than N steps` |
-| `maxOutputChars`: characters of one SVG | 33,554,432 | `the drawing is too large (more than N characters)`. Not read by activity (current syntax), mindmap, WBS, JSON and YAML blocks |
-| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below). JSON and YAML blocks are drawn even when it is used up |
+| `maxOutputChars`: characters of one complete SVG, including furniture and banners | 33,554,432 | `the drawing is too large (more than N characters)` without a line number. |
+| `layoutBudget`: wall-clock time for the whole source | 30 seconds | `The layout time budget was exceeded` (see below). JSON and YAML blocks are drawn even when it is used up. |
 
 Most messages above were produced by rendering with the limit lowered; the `maxExpandedChars`, `maxIdChars` and
 `maxMacroSteps` messages are quoted from the code (the names limit: decisions 1400 and 1411; its own field since
 decision 1416, before which it shared `maxExpandedChars`). A single line longer than 65,536 characters after substitution is also an error.
 
-JSON and YAML blocks treat two limits differently from the other diagram types (observed with the CLI's limit
-options, decision 1423):
+- **Mindmap and WBS depth** counts nodes on a path from the root. Each root is level one. A mindmap node attached
+  across a permitted gap in the written levels adds one level. The error points to the node that exceeds the limit.
+- **Activity depth** counts open current-syntax control-flow and partition frames together. A ceiling of 128 frames
+  applies when the configured limit is higher.
+- **Sequence depth** counts open participant boxes separately from open combined fragments. A `group`, `alt`,
+  `opt`, `loop`, `par`, `break` or `critical` opens a fragment. An `else` starts another branch at the same
+  level, and a `ref` is standalone. Exceeding either depth limit reports an error at the opening statement.
+- **JSON and YAML depth** counts nested collections. A top-level JSON object or array, or a top-level YAML mapping
+  or sequence, is level one. Each nested collection adds one level, including inline YAML sequences and sequences
+  written at the same indentation as their owning key. Scalars add no level. Stack-safety ceilings of 201 levels
+  for JSON and 101 for YAML still apply if a caller raises the limit. The error points to the block's opening line.
+- **JSON and YAML element counts** include the root, each collection and each scalar value. Mapping keys are labels.
+  A value assigned to a repeated YAML key still counts. Exceeding the limit produces an error and no image
+  (CLI exit status 1). The value parser stops at the first over-limit value it reads. For example, `[1,2,3,]`
+  with `--max-elements 2` produces the limit error before JSON reaches the trailing comma. YAML first prepares the
+  entire body, so a tab-indented line anywhere in it draws the [invalid-data banner](syntax-json-yaml.md#data-that-is-not-understood)
+  before any values are counted. Invalid data within the limits also draws that banner.
 
-- **`maxElements`.** The reader stops at the limit, and the block is drawn as a diagram that says
-  `Your data does not sound like JSON data` (or `YAML data`), with no issue, as for data it cannot read. The render
-  ends without an error (CLI exit status 0). If the drawing itself would need more boxes than the limit, the block
-  is the error `The diagram has too many elements` (no line number) and has no image.
-- **`layoutBudget`.** The block is drawn whatever is left of the budget; a layout step that runs out is simplified,
-  not an error ([below](#the-layout-time-budget)).
-
-The rows above also say which limits a diagram type does not read: such a block is drawn whatever the limit is set
-to.
+Both `maxNestingDepth` and `maxOutputChars` apply to every supported diagram family. See [decision 1430](../decisions/1430-deadline-and-limits-coverage.md).
 
 ## The layout time budget
 
 `Limits.layoutBudget` is a wall-clock budget for the whole source: later `@startuml`, `@startmindmap` and `@startwbs`
 blocks get what the earlier blocks left. Each `@startuml` block has one deadline, the moment its share of the budget
-ends, and everything done for the block counts against it, including the parse and the attempts to recognise its
-diagram type. JSON and YAML blocks are the exception (last rows below). What happens when it runs out depends on the
-diagram type:
+ends. The attempts to recognise and parse its diagram type share that deadline. Regular-expression matching checks
+the active deadline at sampled character reads, so a match can finish between polls. The diagnostic and whether a
+drawing is returned depend on the phase and diagram type.
 
 | Diagram type | When the budget runs out |
 |-|-|
+| A `@startuml`, `@startmindmap` or `@startwbs` block, when no source budget is left before it starts | Error `The layout time budget was exceeded` at the block's opening line. |
 | Class, object, description, state, legacy activity | Error `The layout time budget was exceeded` at the block's `@start` line; no image, and none of the drawing's own warnings (warnings about the source from before the drawing, such as an unknown `!pragma`, stay). This holds whether the deadline passes in the parse (inside a multi-line statement such as a note or a `legend` block too), the layout, the drawing or the furniture, and both for a class diagram recognised directly and for one reached after the activity parser rejected the block; no other diagram type is tried after it (decisions 1394, 1400, 1406, and 1416 for the description, state and legacy activity diagrams). |
 | Any `@startuml` block, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
-| Activity, sequence | Their layouts have budgets of their own, started when the drawing starts, so after the block's deadline was set. A drawing that finishes after the block's deadline but within its own budget is returned with its image, and so is one that starts after the block's deadline, when the parse ended just before it. An activity layout that runs out is the error `layout budget exceeded` at line 0, with no image. A sequence layout that runs out is always past the block's deadline too, so it is the error `The layout time budget was exceeded` at the block's `@start` line, with no image (decision 1416). |
-| A `@startuml`, `@startmindmap` or `@startwbs` block, when no budget is left before it starts | Error `The layout time budget was exceeded` at the block's first line. |
-| JSON, YAML | These blocks do not read the whole-source budget: they are drawn even when the earlier blocks, or their own title, used it all. Their layout gets the whole `layoutBudget` from the moment it starts, and a layout step that runs out of it is simplified, not an error. The time they take still counts for the `@startuml`, `@startmindmap` and `@startwbs` blocks after them. |
-| Macros that run too long | Error `The macros ran for longer than the time budget of <duration>`. |
+| Activity, sequence | If the block deadline has passed when drawing would begin, the block reports `The layout time budget was exceeded` at its `@start` line and produces no image (decision 1430). Once drawing begins, activity uses the allowance left after parsing and sequence starts its own layout clock. If a drawing poll detects expiry, activity reports `layout budget exceeded` without a line number and sequence reports `The layout time budget was exceeded` at the block's opening line. A drawing can finish after expiry if its last poll was in time. |
+| Mindmap, WBS | If the budget has already expired before the tree renderer starts, or a regex poll detects expiry during the tree render, the block reports `The layout time budget was exceeded` at its opening line and produces no image. |
+| JSON, YAML | Each block gets a fresh preprocessing allowance, even when earlier blocks have used the whole-source budget. Reading data has no cumulative layout deadline. A single directive or theme scan can time out and report `The layout time budget was exceeded` at the opening line. Data layout gets another fresh allowance after reading. Placement falls back to simpler sweeps on timeout. A cell or furniture regex timeout falls back to literal text. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
+| Preprocessing and macros | If a poll detects expiry during a macro call or include, the error is `The macros ran for longer than the time budget of <duration>` at the current source line. A poll that detects expiry in top-level preprocessing reports `The layout time budget was exceeded` at the block's opening line. Warnings already collected stay in the result. |
+| Before a block is selected | A regex poll that detects expiry reports `The layout time budget was exceeded` without a line number. |
 
 A class, object, description, state or legacy activity layout that has to simplify **within** the budget (a size cap
 or a sub-step limit) is still drawn, with the warning `a step of the layout reached its limit; a simpler layout was
-used`. Because the budget is wall-clock
-time, a slow or heavily loaded machine can reach it where a fast one does not (a budget too long to count in
-nanoseconds, such as 200,000 days, is treated as about 73 years); the outcome is then an error, not a
-different picture. No corpus file comes near the default budget.
+used`. JSON and YAML can return a simplified image when a layout poll detects expiry. A slow or heavily loaded
+machine can reach the wall-clock deadline sooner in the render. A budget too long to count in nanoseconds, such as
+200,000 days, is treated as about 73 years. No corpus file comes near the default budget.
 
 ## Internal errors
 

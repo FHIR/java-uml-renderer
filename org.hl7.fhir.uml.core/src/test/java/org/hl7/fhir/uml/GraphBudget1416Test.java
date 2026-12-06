@@ -382,8 +382,8 @@ class GraphBudget1416Test {
 
   /**
    * The activity fallback keeps decision 1374 F3 when the activity parse ends in time and the deadline passes before the
-   * class fallback starts: the activity's error, then the budget error. The clock is past from the first read made by
-   * the renderer itself outside every parser.
+   * class fallback starts: the activity's error, then the budget error. The clock expires when the renderer computes
+   * the time left for that fallback.
    */
   @Test
   void aRejectedActivityWhoseFallbackHasNoTimeKeepsItsError() {
@@ -391,8 +391,8 @@ class GraphBudget1416Test {
     boolean[] past = {false};
     LongSupplier clock = () -> {
       if (!past[0]) {
-        past[0] = walker.walk(st -> st.skip(2).findFirst()
-            .map(f -> f.getClassName().equals(UmlRenderer.class.getName())).orElse(false));
+        past[0] = walker.walk(st -> st.anyMatch(f -> f.getClassName().equals(UmlRenderer.class.getName())
+            && f.getMethodName().equals("until")));
       }
       return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
     };
@@ -585,12 +585,11 @@ class GraphBudget1416Test {
   }
 
   /**
-   * A clock frozen at the deadline leaves the layout one nanosecond, not the default 30 s: the layouts of the three
-   * families run out at once and draw the simpler layout, with the warning (decision 1416, second review round).
-   * Before, the time left was zero, which the layout options read as no budget given.
+   * At the exact block deadline, the layout gets one nanosecond (decision 1416, second review round).
+   * With all checks on the same frozen clock, the layout does not spend that allowance.
    */
   @Test
-  void aFrozenClockAtTheDeadlineLeavesTheLayoutNoTime() {
+  void aFrozenClockAtTheDeadlineDoesNotSpendTheLayoutAllowance() {
     StringBuilder desc = new StringBuilder();
     StringBuilder state = new StringBuilder("[*] --> S0\n");
     StringBuilder legacy = new StringBuilder("(*) --> \"N0\"\n");
@@ -610,8 +609,7 @@ class GraphBudget1416Test {
         StateRenderer.render(st, null, lim, FIXED, frozen).issues(),
         OldActivityRenderer.render(o, null, lim, FIXED, frozen).issues()));
     for (List<Issue> issues : results) {
-      assertTrue(issues.stream().noneMatch(Issue::isError), issues.toString());
-      assertTrue(issues.stream().anyMatch(i -> i.message().contains("a simpler layout was used")), issues.toString());
+      assertEquals(List.of(), issues);
     }
   }
 
@@ -652,14 +650,8 @@ class GraphBudget1416Test {
     assertEquals(List.of(Issue.error("f.puml", 11, "The layout time budget was exceeded")), r.issues());
   }
 
-  /**
-   * The known bound of decision 1416 (second review round): an activity or sequence parse that accepts the block inside
-   * the budget, with the clock past the deadline from the end of the parse on, is drawn under the family's own layout
-   * budget and returned with its image: nothing reads the block's deadline between that parse and the result (the one
-   * read counted is the test's own, after the render). Owner confirmation is possible.
-   */
   @Test
-  void anActivityOrSequenceParsedInTimeIsDrawnAfterTheDeadline() {
+  void anActivityOrSequenceParsedInTimeDoesNotStartDrawingAfterTheDeadline() {
     StackWalker walker = StackWalker.getInstance();
     record Case(String parser, String body) {
     }
@@ -667,30 +659,21 @@ class GraphBudget1416Test {
         new Case("org.hl7.fhir.uml.sequence.SequenceParser", "Alice -> Bob : hi\n"))) {
       boolean[] parsed = {false};
       boolean[] past = {false};
-      int[] readsAfter = {0};
       LongSupplier clock = () -> {
-        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().startsWith(c.parser())));
+        boolean inside = walker.walk(st -> st.anyMatch(f -> f.getClassName().equals(c.parser())));
         if (inside) {
           parsed[0] = true;
         } else if (parsed[0]) {
           past[0] = true;
-          readsAfter[0]++;
         }
         return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
       };
-      long before = System.nanoTime();
-      long[] after = {0};
-      RenderResult r = LayoutClock.with(clock, () -> {
-        RenderResult res = render("@startuml\n" + c.body() + "@enduml\n", budget(BUDGET_MS), FIXED);
-        after[0] = LayoutClock.nanoTime();
-        return res;
-      });
+      Counting measurer = new Counting();
+      RenderResult r = render(c.body(), clock, measurer);
       assertTrue(parsed[0], c.parser());
-      // the clock is past the deadline from the end of the parse on: nothing in the render reads it there
-      assertEquals(1, readsAfter[0], c.parser() + ": the clock was read between the parse and the result");
-      assertTrue(after[0] - before > BUDGET_NS, c.parser());
-      assertEquals(1, r.images().size(), c.parser() + " " + r.issues());
-      assertEquals(List.of(), r.issues(), c.parser());
+      assertTrue(past[0], c.parser() + ": the clock was read after parsing");
+      assertEquals(0, measurer.calls, c.parser());
+      assertBudgetError(r, c.parser());
     }
   }
 

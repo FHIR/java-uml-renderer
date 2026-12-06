@@ -199,15 +199,16 @@ public final class Main {
         count("--max-id-chars", "characters of the class and object ids of a block", Limits::maxIdChars,
             Limits::withMaxIdChars),
         count("--max-include-depth", "nesting of includes", Limits::maxIncludeDepth, Limits::withMaxIncludeDepth),
-        count("--max-elements", "participants, classes, messages and the like", Limits::maxElements,
+        count("--max-elements", "diagram elements, including JSON and YAML values", Limits::maxElements,
             Limits::withMaxElements),
-        count("--max-nesting-depth", "nested packages, groups, composite states", Limits::maxNestingDepth,
+        count("--max-nesting-depth", "nesting levels of diagram structures", Limits::maxNestingDepth,
             Limits::withMaxNestingDepth),
         count("--max-macro-depth", "nested procedure and function calls", Limits::maxMacroDepth,
             Limits::withMaxMacroDepth),
         count("--max-macro-steps", "preprocessor work for the whole source", Limits::maxMacroSteps,
             Limits::withMaxMacroSteps),
-        count("--max-output-chars", "characters of one SVG", Limits::maxOutputChars, Limits::withMaxOutputChars),
+        count("--max-output-chars", "characters of a complete SVG image", Limits::maxOutputChars,
+            Limits::withMaxOutputChars),
         new LimitOption("--layout-budget", "wall-clock time for the whole source",
             l -> formatDuration(l.layoutBudget()), null, Limits::withLayoutBudget))) {
       LIMIT_OPTIONS.put(o.name(), o);
@@ -394,9 +395,7 @@ public final class Main {
     option(b, "--clock <instant>", "the instant %date() prints, ISO-8601, years 1583 to 9999, shown in");
     option(b, "", "UTC, e.g. 2026-01-01T00:00:00Z (default: the system clock)");
     b.append("\n");
-    b.append("Limits (default in brackets). Exceeding one is usually an error and no image, but not every\n");
-    b.append("limit applies to every diagram type, and a JSON or YAML block over --max-elements is drawn as\n");
-    b.append("\"Your data does not sound like ...\" with no error (see the user guide's error model):\n");
+    b.append("Limits (default in brackets). See the user guide's error model for how each limit applies.\n");
     for (LimitOption o : LIMIT_OPTIONS.values()) {
       option(b, o.name() + (o.withCount() != null ? " <n>" : " <duration>"),
           o.help() + " [" + o.current().apply(Limits.defaults()) + "]");

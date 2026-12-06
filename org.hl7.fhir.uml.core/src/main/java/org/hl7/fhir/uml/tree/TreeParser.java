@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.tree;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -31,6 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.model.CommonCommandParser;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
 import org.hl7.fhir.uml.source.SourceLine;
@@ -68,10 +70,9 @@ public final class TreeParser {
   static final String EMPTY_TEXT = " ";
 
   private static final Pattern NODE =
-      Pattern.compile("^(\\s*)([*+\\-]+)(_)?(?:\\[#([0-9A-Za-z]+)\\])?(_)?(:)?(.*)$", Pattern.DOTALL);
-  private static final Pattern STEREOTYPES = Pattern.compile("((?:<<[^<>]*>>\\s*)+)$");
-  private static final Pattern SIDE = Pattern.compile("^(left|right)\\s+side$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern DIRECTION = Pattern
+      Regex.compile("^(\\s*)([*+\\-]+)(_)?(?:\\[#([0-9A-Za-z]+)\\])?(_)?(:)?(.*)$", Pattern.DOTALL);
+  private static final Pattern SIDE = Regex.compile("^(left|right)\\s+side$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern DIRECTION = Regex
       .compile("^(left to right|right to left|top to bottom|bottom to top)\\s+direction$", Pattern.CASE_INSENSITIVE);
 
   private TreeParser() {
@@ -182,7 +183,7 @@ public final class TreeParser {
       if (t.startsWith("!")) {
         return i;
       }
-      Matcher dir = DIRECTION.matcher(t);
+      Matcher dir = Regex.on(DIRECTION, t);
       if (dir.matches()) {
         direction = switch (dir.group(1).toLowerCase(Locale.ROOT)) {
           case "right to left" -> TreeDiagram.Direction.RIGHT_TO_LEFT;
@@ -195,7 +196,7 @@ public final class TreeParser {
         }
         return i;
       }
-      Matcher sd = SIDE.matcher(t);
+      Matcher sd = Regex.on(SIDE, t);
       if (sd.matches()) {
         if (kind == TreeDiagram.Kind.WBS) {
           throw new Fail("Syntax Error?", sl);
@@ -203,7 +204,7 @@ public final class TreeParser {
         currentSide = sd.group(1).equalsIgnoreCase("left") ? TreeNode.Side.LEFT : TreeNode.Side.RIGHT;
         return i;
       }
-      Matcher m = NODE.matcher(raw);
+      Matcher m = Regex.on(NODE, raw);
       if (!m.matches()) {
         throw new Fail("Syntax Error?", sl);
       }
@@ -225,7 +226,6 @@ public final class TreeParser {
         styleReader.setActive(false);
       }
       int depth = stars;
-      boolean indentedStar = false;
       if (!indent.isEmpty() && stars == 1) {
         if (bullet != '*') {
           throw new Fail("Syntax Error?", sl);
@@ -241,7 +241,6 @@ public final class TreeParser {
           throw new Fail("Bad indentation", sl);
         }
         depth = n / indentUnit + 1;
-        indentedStar = true;
         indentUsed = true;
       } else if (stars >= 2 && indentUsed) {
         throw new Fail("Bad indentation", sl);
@@ -249,6 +248,7 @@ public final class TreeParser {
       if (colourWord != null && Color.parse("#" + colourWord).isEmpty()) {
         throw new Fail("No such color: " + colourWord, sl);
       }
+      Position position = resolvePosition(sl, depth);
       String colour = colourWord == null ? null : "#" + colourWord;
       // multi line body
       String text;
@@ -292,18 +292,7 @@ public final class TreeParser {
         text = text.stripTrailing();
       }
       List<String> stereo = new ArrayList<>();
-      Matcher sm = STEREOTYPES.matcher(text);
-      if (sm.find()) {
-        String all = sm.group(1);
-        Matcher one = Pattern.compile("<<([^<>]*)>>").matcher(all);
-        while (one.find()) {
-          String name = one.group(1).strip().toLowerCase(Locale.ROOT);
-          if (!name.isEmpty()) {
-            stereo.add(name);
-          }
-        }
-        text = text.substring(0, sm.start());
-      }
+      text = text.substring(0, trailingStereotypes(text, stereo));
       if (text.isBlank()) {
         text = EMPTY_TEXT;
       } else if (text.length() > 1 && text.charAt(0) == '#' && !Character.isWhitespace(text.charAt(1))
@@ -311,7 +300,7 @@ public final class TreeParser {
         // "#pink A" is a numbered list item in a node (MM-06/g), written without the space the list marker needs
         text = "# " + text.substring(1);
       }
-      place(sl, depth, bullet, indentedStar, new NodeSpec(text, boxless, colour, stereo));
+      place(sl, depth, bullet, position, new NodeSpec(text, boxless, colour, stereo));
       return last;
     }
 
@@ -321,10 +310,50 @@ public final class TreeParser {
       return s.strip();
     }
 
+    /** Finds a suffix of stereotypes without recursing on the number of tags. */
+    private static int trailingStereotypes(String text, List<String> names) {
+      int start = text.length();
+      int end = start;
+      // A trailing line terminator was also an end position for the suffix regex's dollar anchor.
+      if (end > 0 && "\n\r\u0085\u2028\u2029".indexOf(text.charAt(end - 1)) >= 0) {
+        end--;
+        if (text.charAt(end) == '\n' && end > 0 && text.charAt(end - 1) == '\r') {
+          end--;
+        }
+      }
+      while (end > 0) {
+        // Preserve the ASCII whitespace accepted between tags in the written syntax.
+        while (end > 0 && " \t\n\u000B\f\r".indexOf(text.charAt(end - 1)) >= 0) {
+          end--;
+        }
+        if (end < 4 || text.charAt(end - 1) != '>' || text.charAt(end - 2) != '>') {
+          break;
+        }
+        int open = end - 3;
+        while (open >= 0 && text.charAt(open) != '<' && text.charAt(open) != '>') {
+          open--;
+        }
+        if (open < 1 || text.charAt(open) != '<' || text.charAt(open - 1) != '<') {
+          break;
+        }
+        String name = text.substring(open + 1, end - 2).strip().toLowerCase(Locale.ROOT);
+        if (!name.isEmpty()) {
+          names.add(name);
+        }
+        start = open - 1;
+        end = start;
+      }
+      Collections.reverse(names);
+      return start;
+    }
+
     record NodeSpec(String text, boolean boxless, String colour, List<String> stereotypes) {
     }
 
-    void place(SourceLine sl, int depth, char bullet, boolean indented, NodeSpec spec) {
+    record Position(TreeNode parent, int level, boolean skipped) {
+    }
+
+    Position resolvePosition(SourceLine sl, int depth) {
       if (++nodes > limits.maxElements()) {
         throw new Fail("Too many elements (limit " + limits.maxElements() + ")", sl);
       }
@@ -377,6 +406,15 @@ public final class TreeParser {
         stackSkipped.clear();
       }
       int level = parent == null ? 0 : parent.level + 1;
+      if (level >= limits.maxNestingDepth()) {
+        throw new Fail("The diagram is nested too deeply (more than " + limits.maxNestingDepth() + " levels)", sl);
+      }
+      return new Position(parent, level, skipped);
+    }
+
+    void place(SourceLine sl, int depth, char bullet, Position position, NodeSpec spec) {
+      TreeNode parent = position.parent();
+      int level = position.level();
       TreeNode n = new TreeNode(spec.text(), spec.boxless(), spec.colour(), spec.stereotypes(), level, sl.line());
       if (parent == null) {
         roots.add(n);
@@ -393,12 +431,12 @@ public final class TreeParser {
         } else {
           n.side = parent.side;
         }
-        n.minusBullet = bullet == '-' && wbs;
+        n.minusBullet = bullet == '-' && kind == TreeDiagram.Kind.WBS;
         parent.children.add(n);
       }
       stack.add(n);
       stackDepth.add(depth);
-      stackSkipped.add(skipped);
+      stackSkipped.add(position.skipped());
     }
 
     void pop() {

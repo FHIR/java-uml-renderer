@@ -66,8 +66,7 @@ valueQuantity:
 
 ## Data that is not understood
 
-Data that cannot be read does **not** produce an error issue. As in PlantUML, the image is drawn with one line of text
-instead of the data, and the render reports no issue:
+Invalid data within the configured limits draws a one-line banner, as in PlantUML.
 
 | Input | Image text |
 |-|-|
@@ -82,6 +81,9 @@ instead of the data, and the render reports no issue:
 
 If a generated diagram shows that line, check the data with a JSON or YAML validator. An unclosed YAML inline list
 (`key: [unclosed`) is not reported either: the text after the colon is shown as a plain value.
+
+Exceeding the element, nesting or SVG character limit produces an error and no image.
+See [Limits](error-model.md#limits) for what each limit counts.
 
 ## Evidence
 

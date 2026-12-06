@@ -61,6 +61,7 @@ import org.hl7.fhir.uml.layout.LayoutResult;
 import org.hl7.fhir.uml.layout.NodeShape;
 import org.hl7.fhir.uml.layout.NodeSpec;
 import org.hl7.fhir.uml.layout.NoteSpec;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.layout.Side;
 import org.hl7.fhir.uml.layout.Size;
 import org.hl7.fhir.uml.style.Selector;
@@ -199,7 +200,7 @@ final class OldActivityScene {
 
   /** A decision without an alias takes a name number and then its entity number (probes ACO-02/a, g). */
   private static boolean unnamedDecision(OldActivityDiagram.Node nd) {
-    return nd != null && nd.kind() == OldActivityDiagram.Kind.DECISION && nd.id().matches("if\\d+");
+    return nd != null && nd.kind() == OldActivityDiagram.Kind.DECISION && Regex.matches(nd.id(), "if\\d+");
   }
 
   /** The number in the entity id: a decision has a name number and then its entity number. */

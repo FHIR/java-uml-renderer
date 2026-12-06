@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.graph.clazz;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.style.SkinparamStore;
 
 /**
@@ -74,7 +75,7 @@ public final class ClassStyleBlocks {
         }
         continue;
       }
-      String[] kv = l.split("[\\s:]+", 2);
+      String[] kv = Regex.split(l, "[\\s:]+", 2);
       if (kv.length < 2 || path.isEmpty()) {
         continue;
       }
@@ -90,7 +91,7 @@ public final class ClassStyleBlocks {
       String stereo = null;
       String element = null;
       for (String s : p) {
-        for (String part : s.split("\\s+")) {
+        for (String part : Regex.split(s, "\\s+")) {
           if (part.startsWith(".")) {
             stereo = part.substring(1);
           } else if (!part.isEmpty()) {

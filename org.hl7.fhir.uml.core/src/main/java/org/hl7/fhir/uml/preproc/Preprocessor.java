@@ -40,6 +40,8 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.IncludeResolver;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.layout.LayoutClock;
+import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.source.SourceBlock;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.source.SourceText;
@@ -85,16 +87,16 @@ import org.hl7.fhir.uml.source.SourceText;
  */
 public final class Preprocessor {
 
-  private static final Pattern ASSIGN = Pattern
+  private static final Pattern ASSIGN = Regex
       .compile("^\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(\\?=|=)\\s*(.*)$", Pattern.DOTALL);
-  private static final Pattern NAMED_ARG = Pattern
+  private static final Pattern NAMED_ARG = Regex
       .compile("^\\s*\\$([\\p{L}_][\\p{L}\\p{N}_]*)\\s*=(?!=)\\s*(.*)$", Pattern.DOTALL);
-  private static final Pattern HEADER = Pattern
+  private static final Pattern HEADER = Regex
       .compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\((.*)\\)\\s*$", Pattern.DOTALL);
-  private static final Pattern CALL = Pattern.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
+  private static final Pattern CALL = Regex.compile("^(\\$?[\\p{L}_][\\p{L}\\p{N}_]*)\\s*\\(");
   /** The macro of a material icon: {@code MA_} and the upper-case name, the parenthesis right after it. */
-  private static final Pattern MATERIAL_CALL = Pattern.compile("^MA_([A-Z0-9_]+)\\(");
-  private static final Pattern PARAM_NAME = Pattern.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
+  private static final Pattern MATERIAL_CALL = Regex.compile("^MA_([A-Z0-9_]+)\\(");
+  private static final Pattern PARAM_NAME = Regex.compile("\\$?([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final int MAX_SUBSTITUTION_PASSES = 10;
   private static final int MAX_LINE_CHARS = 65_536;
   /** One step is charged for this many characters copied or scanned. */
@@ -112,7 +114,7 @@ public final class Preprocessor {
   /** The instant {@code %date()} formats. */
   private final java.time.Instant now;
   /** When the layout budget of the source runs out; the macros stop then, too. */
-  private final long deadline;
+  private final long sourceDeadline;
   /** The macro work done so far for the whole source file, in steps (see {@link Limits#maxMacroSteps()}). */
   private long steps;
   /** The clock is read at the first step of work (so a block that runs macros under a spent budget stops at once). */
@@ -126,7 +128,7 @@ public final class Preprocessor {
    * @param limits      resource limits; null means {@link Limits#defaults()}
    */
   public Preprocessor(String diagramFile, IncludeResolver resolver, Limits limits) {
-    this(diagramFile, resolver, limits, System.nanoTime());
+    this(diagramFile, resolver, limits, LayoutClock.nanoTime());
   }
 
   /**
@@ -146,16 +148,21 @@ public final class Preprocessor {
     this.diagramFile = Objects.requireNonNull(diagramFile, "diagramFile");
     this.resolver = resolver == null ? IncludeResolver.none() : resolver;
     this.limits = limits == null ? Limits.defaults() : limits;
-    this.deadline = startNanos + org.hl7.fhir.uml.layout.LayoutClock.nanos(this.limits.layoutBudget());
+    this.sourceDeadline = startNanos + LayoutClock.nanos(this.limits.layoutBudget());
   }
 
-  /** Preprocesses one block. Never throws; problems are in the result's issues. */
+  /** Preprocesses one block. Syntax, resource limits and deadline expiry are reported in the result's issues. */
   public PreprocessResult preprocess(SourceBlock block) {
-    Run run = new Run();
+    // Data blocks get their own time allowance and still share the source-wide step and include limits.
+    boolean data = block.kind().equals("json") || block.kind().equals("yaml");
+    long deadline = data ? LayoutClock.after(limits.layoutBudget()) : sourceDeadline;
+    Run run = new Run(deadline);
     try {
-      run.process(block.lines(), 0);
+      Regex.within(deadline, () -> run.process(block.lines(), 0));
     } catch (Stop stop) {
       // the issue is already recorded
+    } catch (Regex.Expired | LayoutClock.Expired e) {
+      run.issues.add(Issue.error(block.file(), block.startLine(), e.getMessage()));
     } catch (StackOverflowError e) {
       run.issues.add(run.current.report(Issue.Severity.ERROR, diagramFile,
           "The macros are nested too deeply to be run"));
@@ -239,6 +246,7 @@ public final class Preprocessor {
 
   /** The state of preprocessing one block. */
   private final class Run implements Expr.Env {
+    final long deadline;
     final List<SourceLine> out = new ArrayList<>();
     final List<Issue> issues = new ArrayList<>();
     final Map<String, String> pragmas = new LinkedHashMap<>();
@@ -263,6 +271,10 @@ public final class Preprocessor {
     /** The file the running statement was written in, when that is not the file of its line (a macro body). */
     String lexical;
     SourceLine current = new SourceLine("", diagramFile, 0);
+
+    Run(long deadline) {
+      this.deadline = deadline;
+    }
 
     Stop fail(SourceLine at, String message) {
       issues.add(at.report(Issue.Severity.ERROR, diagramFile, message));
@@ -353,10 +365,17 @@ public final class Preprocessor {
       }
       if (steps >= nextClock) {
         nextClock = steps + CLOCK_EVERY;
-        if (System.nanoTime() - deadline > 0) {
-          throw fail(current, "The macros ran for longer than the time budget of " + limits.layoutBudget());
-        }
+        LayoutClock.check(deadline);
       }
+    }
+
+    @Override
+    public Stop macroTimeout() {
+      return macroTimeout(current);
+    }
+
+    private Stop macroTimeout(SourceLine at) {
+      return fail(at, "The macros ran for longer than the time budget of " + limits.layoutBudget());
     }
 
     @Override
@@ -575,8 +594,13 @@ public final class Preprocessor {
         case "endprocedure", "endfunction" -> {
           // a closing statement without its opening one is ignored
         }
-        case "include", "include_once", "include_many", "includesub", "includeurl" ->
-          include(sl, keyword, expand(sl, rest), depth);
+        case "include", "include_once", "include_many", "includesub", "includeurl" -> {
+          try {
+            include(sl, keyword, expand(sl, rest), depth);
+          } catch (Regex.Expired | LayoutClock.Expired e) {
+            throw macroTimeout();
+          }
+        }
         case "pragma" -> pragma(sl, expand(sl, rest));
         case "theme" -> emit(sl.withText(expand(sl, sl.text())));
         case "startsub", "endsub" -> {
@@ -604,12 +628,17 @@ public final class Preprocessor {
     // ---------------------------------------------------------------- text, defines, variables
 
     void textLine(SourceLine sl, int depth) {
+      if (!materialCommon && procedures.isEmpty()) {
+        emitText(sl);
+        return;
+      }
       String lead = sl.text().stripLeading();
       if (materialCommon && lead.startsWith("MA_") && materialCall(sl, lead)) {
         return;
       }
-      Matcher m = CALL.matcher(lead);
+      Matcher m = Regex.on(CALL, lead);
       if (m.find() && procedures.containsKey(m.group(1))) {
+      try {
         int open = m.end() - 1;
         int close = matchParen(lead, open);
         if (close >= 0) {
@@ -624,8 +653,11 @@ public final class Preprocessor {
             }
             grow(sl, after.length());
             out.set(out.size() - 1, last.withText(last.text() + after));
-          }
+            }
           return;
+          }
+      } catch (Regex.Expired | LayoutClock.Expired e) {
+        throw macroTimeout(sl);
         }
       }
       emitText(sl);
@@ -642,10 +674,18 @@ public final class Preprocessor {
      * @return true when the line was a call and has been expanded
      */
     boolean materialCall(SourceLine sl, String lead) {
-      Matcher m = MATERIAL_CALL.matcher(lead);
+      Matcher m = Regex.on(MATERIAL_CALL, lead);
       if (!m.find() || !materialIcons.contains(m.group(1).toLowerCase(Locale.ROOT))) {
         return false;
       }
+      try {
+        return expandMaterialCall(sl, lead, m);
+      } catch (Regex.Expired | LayoutClock.Expired e) {
+        throw macroTimeout(sl);
+      }
+    }
+
+    private boolean expandMaterialCall(SourceLine sl, String lead, Matcher m) {
       int open = m.end() - 1;
       int close = matchParen(lead, open);
       if (close < 0 || !lead.substring(close + 1).isBlank()) {
@@ -661,7 +701,7 @@ public final class Preprocessor {
         return false;
       }
       for (String a : args) {
-        if (NAMED_ARG.matcher(a).matches()) {
+        if (Regex.on(NAMED_ARG, a).matches()) {
           return false;
         }
       }
@@ -696,7 +736,7 @@ public final class Preprocessor {
       if (text.indexOf('\n') < 0) {
         emit(text.equals(sl.text()) ? sl : sl.withText(text));
       } else {
-        for (String part : text.split("\n", -1)) {
+        for (String part : Regex.split(text, "\n", -1)) {
           emit(sl.withText(part));
         }
       }
@@ -806,7 +846,7 @@ public final class Preprocessor {
 
     /** {@code $name = value}, {@code $name ?= value}; {@code global} for {@code !global}. */
     void assign(SourceLine sl, String text, boolean global) {
-      Matcher m = ASSIGN.matcher(text);
+      Matcher m = Regex.on(ASSIGN, text);
       if (!m.matches()) {
         throw fail(sl, "Cannot read the variable assignment: " + text);
       }
@@ -882,7 +922,7 @@ public final class Preprocessor {
       if (!active) {
         return i;
       }
-      Matcher h = HEADER.matcher(rest);
+      Matcher h = Regex.on(HEADER, rest);
       if (!h.matches()) {
         throw fail(sl, "Cannot read the header of !" + kind + ": " + rest);
       }
@@ -891,7 +931,7 @@ public final class Preprocessor {
       for (String raw : Expr.splitArgs(h.group(2))) {
         int eq = raw.indexOf('=');
         String name = (eq < 0 ? raw : raw.substring(0, eq)).strip();
-        Matcher pm = PARAM_NAME.matcher(name);
+        Matcher pm = Regex.on(PARAM_NAME, name);
         if (!pm.matches() || !seen.add(pm.group(1))) {
           throw fail(sl, "Cannot read the parameter \"" + name + "\" of " + h.group(1));
         }
@@ -925,8 +965,7 @@ public final class Preprocessor {
       if (m == null) {
         throw fail(at, "No matching function for " + name);
       }
-      Frame f = bind(at, m, args, false);
-      run(at, m, f, depth);
+      run(at, m, args, false, depth);
     }
 
     String callFunction(SourceLine at, String name, List<String> values) {
@@ -934,29 +973,33 @@ public final class Preprocessor {
       if (m == null) {
         throw fail(at, "No matching function for " + name);
       }
-      Frame f = bind(at, m, values, true);
-      run(at, m, f, 0);
-      return f.result;
+      return run(at, m, values, true, 0).result;
     }
 
-    void run(SourceLine at, Macro m, Frame f, int depth) {
-      if (callDepth >= limits.maxMacroDepth()) {
-        throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
-      }
-      tick();
+    Frame run(SourceLine at, Macro m, List<String> args, boolean evaluated, int depth) {
       Frame saved = frame;
       SourceLine savedCurrent = current;
       String savedLexical = lexical;
-      frame = f;
-      lexical = m.file();
-      callDepth++;
+      int savedDepth = callDepth;
       try {
+        Frame f = bind(at, m, args, evaluated);
+        if (callDepth >= limits.maxMacroDepth()) {
+          throw fail(at, "Macros are nested more than " + limits.maxMacroDepth() + " deep (" + m.name() + ")");
+        }
+        tick();
+        frame = f;
+        lexical = m.file();
+        callDepth++;
         process(m.body(), depth, at);
+        return f;
+      } catch (Regex.Expired | LayoutClock.Expired e) {
+        // Report the actual call line before unwinding its source context.
+        throw macroTimeout();
       } finally {
         frame = saved;
         current = savedCurrent;
         lexical = savedLexical;
-        callDepth--;
+        callDepth = savedDepth;
       }
     }
 
@@ -966,7 +1009,7 @@ public final class Preprocessor {
       String[] values = new String[params.size()];
       int pos = 0;
       for (String raw : args) {
-        Matcher named = evaluated ? null : NAMED_ARG.matcher(raw);
+        Matcher named = evaluated ? null : Regex.on(NAMED_ARG, raw);
         int index = -1;
         String text = raw;
         if (named != null && named.matches() && indexOf(params, named.group(1)) >= 0) {
@@ -1177,16 +1220,20 @@ public final class Preprocessor {
             FnDefine fn = word == null || value != null ? null : fnDefines.get(word);
             if (fn != null) {
               // a function-like macro is called as NAME(args), the parenthesis right after the name
-              int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
-              if (close >= 0) {
-                List<String> args = Expr.splitArgs(s.substring(j + 1, close));
-                if (args.size() != fn.params().size()) {
-                  throw fail(at, "No matching function for " + word);
+              try {
+                int close = j < n && s.charAt(j) == '(' ? matchParen(s, j) : -1;
+                if (close >= 0) {
+                  List<String> args = Expr.splitArgs(s.substring(j + 1, close));
+                  if (args.size() != fn.params().size()) {
+                    throw fail(at, "No matching function for " + word);
+                  }
+                  // what is already built plus the text before the call: the macro may use only the rest
+                  long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);
+                  value = applyDefine(at, fn, args, Math.max(0, room));
+                  callEnd = close + 1;
                 }
-                // what is already built plus the text before the call: the macro may use only the rest
-                long room = MAX_LINE_CHARS - (sb == null ? 0 : sb.length()) - (long) (i - copied);
-                value = applyDefine(at, fn, args, Math.max(0, room));
-                callEnd = close + 1;
+              } catch (Regex.Expired | LayoutClock.Expired e) {
+                throw macroTimeout(at);
               }
             }
             if (value != null) {
@@ -1257,15 +1304,21 @@ public final class Preprocessor {
             j++;
           }
           String w = s.substring(i, j);
-          int close = j < n && s.charAt(j) == '(' && functions.containsKey(w) ? matchParen(s, j) : -1;
-          if (close >= 0) {
-            append(at, sb, callFunction(at, w, argumentValues(s.substring(j + 1, close))));
-            i = close + 1;
-          } else {
-            String bv = bare ? frame.bare.get(w) : null;
-            append(at, sb, bv != null ? bv : w);
-            i = j;
+          if (j < n && s.charAt(j) == '(' && functions.containsKey(w)) {
+            try {
+              int close = matchParen(s, j);
+              if (close >= 0) {
+                append(at, sb, callFunction(at, w, argumentValues(s.substring(j + 1, close))));
+                i = close + 1;
+                continue;
+              }
+            } catch (Regex.Expired | LayoutClock.Expired e) {
+              throw macroTimeout(at);
+            }
           }
+          String bv = bare ? frame.bare.get(w) : null;
+          append(at, sb, bv != null ? bv : w);
+          i = j;
         } else {
           sb.append(c);
           i++;
