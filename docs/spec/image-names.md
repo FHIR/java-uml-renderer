@@ -602,8 +602,8 @@ first, then any second error and the warnings, in the order they occurred.
    - owned: it deletes `B`. If the delete fails, it prints the cleanup warning for `B`;
    - not owned: it leaves `B` in place, because it is not the run's to touch, and prints
      `<file>: warning: <B> changed while this run held it; it is left in place`;
-   - an I/O error while checking: it leaves `B` in place and prints
-     `<file>: warning: cannot check the temporary file <B>: <reason>; it is left in place`.
+   - an error while checking (an I/O error, or a runtime exception such as a `SecurityException`): it leaves `B` in
+     place and prints `<file>: warning: cannot check the temporary file <B>: <reason>; it is left in place`.
 
    In every case the entry for `N`'s key becomes this write, at its name, with or without a key. Then, if the old
    entry came from **another source**, the CLI prints one warning, the replacement warning in two forms:
@@ -616,8 +616,12 @@ first, then any second error and the warnings, in the order they occurred.
 - *After a failure in step 3.* The CLI deletes `T` if this run created it.
 - *After a failure in step 4, before `Q` reached `B`.* The CLI deletes `T`. It deletes `B` only if `B` is positively
   still the empty placeholder this run created: a regular file of size 0, with the same file key where the platform
-  gives one. Otherwise it leaves `B` and prints `<file>: warning: <B> is no longer the empty placeholder; it is left
-  in place`. `Q` was never moved.
+  gives one. If `B` is positively not that placeholder, it leaves `B` and prints `<file>: warning: <B> is no longer the
+  empty placeholder; it is left in place`. If it cannot tell, it leaves `B` too and prints `<file>: warning: cannot
+  check the temporary file <B>: <reason>; it is left in place`. The reason is the error of the failed check, or `its
+  file key could not be read` when the platform gives a key but the read right after creating `B` failed, so there is
+  no key to compare. `Q` was never moved. (The "cannot check" forms refine this rule; decision
+  [1432](../decisions/1432-implement-image-name-case-and-folder-rules.md).)
 - *After a failed commit (step 5).* The CLI deletes `T`. Then, if `Q` reached `B`, it **restores**: `Files.move(B,
   Q)` without `REPLACE_EXISTING` or `ATOMIC_MOVE`, so a file that has appeared at `Q` is not destroyed. The restore
   **ends at the successful move**: the earlier image is back under its name, and the entry is unchanged, keeping its
@@ -634,13 +638,13 @@ it stays 0 unless an error occurred earlier in the run, and an earlier error's s
 |-|-|-|-|-|-|
 | failure in step 1 or 2 | unchanged | unchanged | write error | 1 | none created |
 | failure in step 3 | unchanged | unchanged | write error; cleanup warning if `T` cannot be deleted | 1 | `T` deleted if created |
-| failure in step 4, before `Q` reached `B` | unchanged; `Q` at its name | unchanged | write error; cleanup or placeholder warnings | 1 | `T` deleted; `B` deleted only if still the empty placeholder, otherwise left with a warning |
-| commit fails, no set-aside | unchanged | unchanged | write error | 1 | `T` deleted |
-| commit fails, restore succeeds | unchanged; `Q` back at its name with the earlier image | unchanged (recorded key kept) | write error | 1 | `T` deleted; none left |
-| commit fails, restore fails | the earlier image in `B`; `P` not written by this attempt | kept aside at `B` | write error, then "kept in `<B>`" error | 1 | `B` left on purpose; `T` deleted |
+| failure in step 4, before `Q` reached `B` | unchanged; `Q` at its name | unchanged | write error; cleanup or placeholder warnings ("no longer the empty placeholder", or "cannot check the temporary file") | 1 | `T` deleted; `B` deleted only if positively still the empty placeholder, otherwise left with a warning |
+| commit fails, no set-aside | unchanged | unchanged | write error; cleanup warning if `T` cannot be deleted | 1 | `T` deleted, or left with the cleanup warning |
+| commit fails, restore succeeds | unchanged; `Q` back at its name with the earlier image | unchanged (recorded key kept) | write error; cleanup warning if `T` cannot be deleted (the restore still runs) | 1 | `T` deleted, or left with the cleanup warning; no other |
+| commit fails, restore fails | the earlier image in `B`; `P` not written by this attempt | kept aside at `B` | write error, then the cleanup warning if `T` cannot be deleted, then "kept in `<B>`" error | 1 | `B` left on purpose; `T` deleted, or left with the cleanup warning |
 | commit succeeds | the new image at `P` | this write, at its name (no key if the key read failed) | replacement warning if from another source; key warning if the read failed | unaffected | step 6 handles `B` |
 | step 6: `B` owned | `B` deleted | this write | cleanup warning if the delete fails | unaffected | none, or `B` with the warning |
-| step 6: `B` not owned, or an I/O error while checking | `B` left in place | this write | the warning naming `B` | unaffected | `B` left |
+| step 6: `B` not owned, or an error while checking (I/O or runtime) | `B` left in place | this write | the warning naming `B` | unaffected | `B` left |
 
 **What the protocol relies on.**
 

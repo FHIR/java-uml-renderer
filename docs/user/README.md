@@ -147,6 +147,10 @@ Points to know:
 - **The source name matters.** It names the images (`login.plantuml` gives `login.svg`), appears in every issue, and is
   passed to your resolver as the including file. The default is `diagram.puml`. See
   [Pages and file names](pages-and-file-names.md).
+- **Image names are flat but not checked for your host.** A name never holds a separator, and no two names in one
+  result are equal ignoring case and Unicode normalisation. A name can hold characters some hosts refuse (`:` in
+  `UseCase 1: ePRO.svg`) or be a Windows device name (`con.svg`); the CLI refuses those, and code that writes the
+  files itself should check them.
 - **A source can give images and errors at once.** Each `@start...` block is rendered on its own; a block with an error
   produces no image, and the other blocks are still drawn. Check `issues()` even when `images()` is not empty.
 - **Per-request settings** replace the renderer's: `includeResolver`, `limits`, `clock` and `builtInFontMetrics`. The

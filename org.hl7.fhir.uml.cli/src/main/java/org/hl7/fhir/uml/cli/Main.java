@@ -26,7 +26,6 @@ package org.hl7.fhir.uml.cli;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -34,10 +33,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -67,6 +64,10 @@ import org.hl7.fhir.uml.source.SourceText;
  * Issues go to standard error as {@code file:line: severity: message}. Exit status: 0 when every file rendered without
  * an error, 1 when any issue is an error or a file could not be read or written, 2 for a usage error. Includes are
  * resolved relative to the including file and confined to the folder of the file given on the command line.
+ *
+ * Images are written in argument order, and a later image replaces an earlier one with the same name ignoring case
+ * and Unicode normalisation, with a warning when it comes from another file ({@link ImageWriter},
+ * docs/spec/image-names.md 8.4).
  */
 public final class Main {
 
@@ -83,6 +84,11 @@ public final class Main {
 
   /** The whole program, with its streams passed in so it can be tested. Returns the exit status. */
   public static int run(String[] args, PrintStream out, PrintStream err) {
+    return run(args, out, err, FileOperations.SYSTEM);
+  }
+
+  /** {@link #run(String[], PrintStream, PrintStream)} with the image writer's file operations passed in (tests). */
+  static int run(String[] args, PrintStream out, PrintStream err, FileOperations fileOperations) {
     if (args.length == 0 || args[0].equals("-h") || args[0].equals("--help") || args[0].equals("help")) {
       (args.length == 0 ? err : out).println(USAGE);
       return args.length == 0 ? 2 : 0;
@@ -106,7 +112,7 @@ public final class Main {
       err.println(USAGE);
       return 2;
     }
-    return render(parsed.files(), parsed.outDir(), parsed.settings(), err);
+    return render(parsed.files(), parsed.outDir(), parsed.settings(), err, fileOperations);
   }
 
   /** The arguments of {@code render}, or the usage error (then the other components are not to be used). */
@@ -324,27 +330,11 @@ public final class Main {
     return d.getNano() == 0 && d.getSeconds() > 0 ? d.getSeconds() + "s" : d.toString();
   }
 
-  /**
-   * Writes one image; returns null, or why it could not be written. A name the file system cannot hold (Windows
-   * refuses {@code :}, {@code *}, {@code ?} and others in a file name) is reported like any other write failure and
-   * does not stop the run (decision 1397).
-   */
-  static String write(Path outDir, String name, byte[] bytes) {
-    try {
-      Files.write(outDir.resolve(name), bytes);
-      return null;
-    } catch (IOException | InvalidPathException e) {
-      return e.getMessage();
-    }
-  }
-
   private record InputFile(String argument, Path path) {
   }
 
-  private record WrittenImage(String name, String argument, Path source) {
-  }
-
-  private static int render(List<InputFile> files, Path outDir, Settings settings, PrintStream err) {
+  private static int render(List<InputFile> files, Path outDir, Settings settings, PrintStream err,
+      FileOperations fileOperations) {
     int status = 0;
     try {
       Files.createDirectories(outDir);
@@ -352,7 +342,7 @@ public final class Main {
       err.println("Cannot create " + outDir + ": " + e.getMessage());
       return 1;
     }
-    Map<String, LinkedHashMap<String, WrittenImage>> written = new HashMap<>();
+    ImageWriter writer = new ImageWriter(outDir, fileOperations, err);
     for (InputFile input : files) {
       Path file = input.path();
       String argument = input.argument();
@@ -364,28 +354,15 @@ public final class Main {
         status = 1;
         continue;
       }
-      Path source = file.toAbsolutePath().normalize();
-      Path root = source.getParent();
+      Path root = file.toAbsolutePath().normalize().getParent();
       String name = file.getFileName().toString();
       UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
       RenderResult result = renderer.render(settings.request(text, name));
+      // each image's write error or warnings right after it, then the file's library issues (spec 8.4)
       for (RenderedImage image : result.images()) {
-        String problem = write(outDir, image.name(), image.bytes());
-        if (problem != null) {
-          err.println(argument + ": error: cannot write " + image.name() + ": " + problem);
+        if (!writer.write(argument, file, image.name(), image.bytes())) {
           status = 1;
-          continue;
         }
-        String key = image.name().toLowerCase(Locale.ROOT);
-        Map<String, WrittenImage> spellings = written.computeIfAbsent(key, ignored -> new LinkedHashMap<>());
-        WrittenImage earlier = previousWrite(spellings, image.name(), source);
-        if (earlier != null) {
-          Issue warning = Issue.warning(argument, 0, replacementWarning(image.name(), earlier));
-          err.println(format(argument, name, warning));
-        }
-        // Keep the latest write for each exact spelling, in write order.
-        spellings.remove(image.name());
-        spellings.put(image.name(), new WrittenImage(image.name(), argument, source));
       }
       for (Issue issue : result.issues()) {
         err.println(format(argument, name, issue));
@@ -395,27 +372,6 @@ public final class Main {
       }
     }
     return status;
-  }
-
-  private static WrittenImage previousWrite(Map<String, WrittenImage> spellings, String name, Path source) {
-    WrittenImage exact = spellings.get(name);
-    if (exact != null && !exact.source().equals(source)) {
-      return exact;
-    }
-    for (WrittenImage earlier : spellings.values()) {
-      if (!earlier.source().equals(source)) {
-        return earlier;
-      }
-    }
-    return null;
-  }
-
-  private static String replacementWarning(String name, WrittenImage earlier) {
-    if (name.equals(earlier.name())) {
-      return name + " replaces the image of the same name from " + earlier.argument();
-    }
-    return name + " and " + earlier.name() + " from " + earlier.argument()
-        + " differ only in case; on a case-insensitive file system the later replaces the earlier";
   }
 
   private static String format(String argument, String name, Issue i) {
