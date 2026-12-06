@@ -11,6 +11,10 @@ publisher's code and the corpus, which has no file that tells the two rules apar
 [errors.md](errors.md) section 1 (a failing block uses up its number) and [sequence.md](sequence.md) section 8 (page
 names). A spec of its own keeps the contract in one place. Section 4 replaces the counting rule of decision 0007.
 
+Section 8 (owner decision [1427](../decisions/1427-owner-answers-after-1426.md) items 3 and 4, specified in
+[decision 1431](../decisions/1431-image-name-case-and-folder-rules.md)) replaces the case and folder rules of
+sections 4.2, 4.4, 4.5 and 4.6. Where section 8 and an earlier section disagree, section 8 wins.
+
 ## 1. Oracle and invocation
 
 Oracle: PlantUML 1.2026.10 (`a00edda`, built 2026-11-11), `/opt/homebrew/bin/plantuml`, macOS Darwin 27.2.0 arm64,
@@ -207,7 +211,7 @@ stripped, whether or not white space separates it, and any other attached text i
 
 `ImageNames.fromDeclared` is unchanged: only the last path segment counts, a trailing `.svg` or `.png` is dropped
 (case-insensitively), control characters become `_`, and an empty, `.`, `..` or folder-only (`x/`) name means "no
-name".
+name". *Superseded by section 8.1: folder segments are now kept, joined with `_`.*
 
 ### 4.3 Numbering
 
@@ -225,6 +229,8 @@ The first image number of a block depends only on earlier blocks, so it is known
 once the block's image count is known.
 
 ### 4.4 Clashes inside one source
+
+*The case-only rule below is superseded by section 8.3: names that differ only in case now clash like exact repeats.*
 
 After numbering, the images are taken in source order (block, then page). Each is compared with the images kept so
 far, and gets **at most one** warning. The names in warning messages are the full file names, including `.svg`.
@@ -249,15 +255,22 @@ After this step no two images of one `RenderResult` have the same name.
 
 ### 4.5 Folders in names
 
+*Superseded by section 8.1 and 8.2: folder segments are kept in the flat name, so `a/x` and `b/x` no longer clash. The
+folder-only rule (unnamed) is unchanged.*
+
 Names are file names only (decision 0007, kept). `@startuml a/x` and `@startuml b/x` both give `x.svg`, which is an
 exact clash under 4.4. The oracle writes `a/x.svg` and `b/x.svg` (E12). A folder-only name gives the stem as an unnamed
 block (4.3). The oracle writes `some/folder/case.svg` and does not move the unnamed counter (F07, G07). Under our
 rule F07 gives `case.svg` (block 1) and `case_001.svg` (block 2), with no clash. The publisher writes every image
 into one folder, so a subfolder cannot be reproduced there. No corpus file uses either form. Flattening can lose an
-image (`a/x` then `b/x` keeps only `b/x`'s, with the warning of 4.4). Both departures are proposed here and listed for
-owner confirmation in decision 1417. The oracle runner flattens such output as well (section 6).
+image (`a/x` then `b/x` keeps only `b/x`'s, with the warning of 4.4). Both departures were proposed here. Decision
+[1427](../decisions/1427-owner-answers-after-1426.md) confirmed the folder-only rule (item 5) and reversed dropping the
+folder segments (item 4, section 8); the output remains flat. The oracle runner flattens such output as well (section 6).
 
 ### 4.6 Across sources, and the CLI
+
+*The warning rules below are superseded by section 8.4: one entry per name key, the case-only warning replaced by
+the replacement warning of 8.4 (two forms), and the winner's spelling on disk.*
 
 The library sees one source per call, so clashes between files are its callers' concern. The oracle's result across
 files is a race (section 2.6), so there is no oracle behaviour to copy. The CLI (`org.hl7.fhir.uml.cli.Main`,
@@ -280,7 +293,7 @@ A warning does not change the exit code. Files that existed before the run are o
 
 The publisher keeps the **first** image of a name, compared ignoring case, and warns. For the CLI to match it, the CLI
 would skip writing an image whose name (ignoring case) is already in the run's set from another file, instead of
-replacing. That choice is listed for owner confirmation in decision 1417.
+replacing. Decision [1427](../decisions/1427-owner-answers-after-1426.md) item 1 kept last wins.
 
 ## 5. Differences from today, and from the publisher's code
 
@@ -292,8 +305,9 @@ replacing. That choice is listed for owner confirmation in decision 1417.
 | `flow` (3p), u, u (G02) | `case_002`, `case_003` | `case`, `case_001` | as the oracle |
 | u, u (2p) failing, u (F01) | `case`, `case_002` | `case`, `case_002` | the same |
 | `same`, `same` (E06) | `same.svg` = 2nd | two images named `same.svg` in the result, no warning | one image (2nd), warning |
-| `Flow`, `flow` (E10) | host-dependent: one file on macOS | two images | two images, warning |
-| `Flow`, `flow`, `FLOW` (K02) | host-dependent: one file on macOS (`Flow.svg` = 3rd) | three images | three images, two warnings |
+| `Flow`, `flow` (E10) | host-dependent: one file on macOS | two images | one image, `flow.svg` = 2nd, warning (section 8) |
+| `Flow`, `flow`, `FLOW` (K02) | host-dependent: one file on macOS (`Flow.svg` = 3rd) | three images | one image, `FLOW.svg` = 3rd, two warnings (section 8) |
+| `a/x`, `b/x` (E12) | `a/x.svg`, `b/x.svg` in subfolders | `x.svg` twice | `a_x.svg`, `b_x.svg`, no warning (section 8) |
 | `@startuml-dash`, `_us`, `:colon`, `"q"` (K01) | unnamed | `-dash.svg`, `_us.svg`, `:colon.svg`, `q.svg` | as the oracle |
 | `@startuml(foo)` (H01) | unnamed | unnamed | the same |
 | `@startuml (id=bar)` (H01) | `(id=bar).svg` | unnamed: `case_NNN` | as the oracle |
@@ -307,15 +321,23 @@ Its `renderImageSources` keeps the **first** image of a repeated name (case-inse
 line keeps the last. So within one source the library (last wins, 4.4) agrees with the command line the templates
 ran, not with the current publisher. When the publisher adopts the library, the names come from
 `RenderedImage.name()`. They are then unique within a source and follow the command line. The publisher's own
-first-wins rule then applies only across sources. Both choices, first or last within a source and across sources,
-are listed for owner confirmation in decision 1417. Nothing changes in the publisher from this repository.
+first-wins rule then applies only across sources. Decision [1427](../decisions/1427-owner-answers-after-1426.md)
+items 1 and 2 kept last wins both within a source and across sources. Nothing changes in the publisher from this repository.
 
 ## 6. Not covered, and what the harness cannot see
 
 - Several pages are produced only by sequence diagrams (`newpage`; [sequence.md](sequence.md) section 8). The rule
   depends only on image counts, so it holds for any family that produces several.
-- Case-only clashes depend on the host (E10). Linux was not observed. There is no feature case. A unit test covers
-  the contract.
+- Case-only clashes depend on the host (E10). Linux was not observed. Since section 8 our result does not depend on
+  the host. Only a case whose first and last spellings agree matches the macOS output at T0; section 8.6 lists it.
+- Host-specific name aliasing beyond the key of section 8.2 is a known limitation. File systems fold case with their
+  own tables (NTFS has an upper-case table, APFS has its own folding), and some treat further names as equal. On NTFS
+  volumes with 8.3 short names, for example, a declared `LONGNA~1` can name the same file as a long name. Two written
+  names that the host treats as one but our key keeps apart are two images in the result. The CLI cannot see the
+  alias. The later commit (8.4 step 5) lands on a name that the file system treats as the earlier file's, so it
+  replaces that file with no warning, and the spelling left is up to the file system. That is the same file-system
+  aliasing that rule 5 of 8.4 allows for the commit; the earlier image is lost. An example is the dotless `ı` and
+  `I`: the key keeps them apart. No corpus name is affected.
 - The oracle runner (`tools/oracle/oracle_common.py`) collects output by base name. A source that writes the same
   base name into two subfolders (E12, F07) gives a duplicate entry in `oracle.json` `images`, and whichever file is
   copied last ends up in `official/`. No corpus file does this. Follow-up: the runner should refuse, or report, two
@@ -350,5 +372,517 @@ Official output by `tools/oracle/run <case dir>`, PlantUML 1.2026.10. Each case 
 | `SRC-12-generated-name-then-named-pages` | E05 | passes (file level) |
 | `SRC-12-svg-png-suffix-same` | E11 | passes (file level) |
 
+Section 8.6 lists the cases that section 8 adds or changes.
+
 "Passes (file level)": the suite writes our images in order, so the last one wins on disk as in the oracle. Today's
 result list still holds both images and no warning, which 4.4 changes.
+
+## 8. Case and folder rules (decided by decision 1427)
+
+Owner decision [1427](../decisions/1427-owner-answers-after-1426.md) items 3 and 4 reverse two proposals of decision
+1417. This section gives the exact rules. The design is ours, not oracle behaviour, and was written without running
+the oracle. Where an oracle result is mentioned, it is a prediction that a feature case of 8.6 tests. The choices,
+and the collisions that the owners accepted, are recorded in
+[decision 1431](../decisions/1431-image-name-case-and-folder-rules.md). Unchanged: last wins within a source
+(item 2) and across CLI inputs (item 1), a folder-only name counts as unnamed (item 5), and the start token (4.2),
+image counts (4.1) and numbering (4.3).
+
+### 8.1 The flat name of a declared name
+
+Replaces the `fromDeclared` paragraph of 4.2 and the first sentence of 4.5. The input is the declared name that
+`BlockSplitter` gives (4.2, quotes already removed). The output is either "no name" (the block is unnamed and takes
+the stem, 4.3) or the block's **flat name**, which numbering then uses as its base `b`.
+
+1. Trim the name (`String.trim()`), then replace every `\` with `/`. Below, "separator" means `/`.
+2. If the name is empty, or its last character is a separator, there is no name. A name ending in a separator names
+   only a folder (item 5): `some/folder/`, `a//`, `a\`, `./`.
+3. Split the name at every separator. The last segment is the **file part**; the segments before it are the
+   **folder part**.
+4. Drop one trailing `.svg` or `.png` from the file part, ignoring ASCII case. If the file part is then empty, `.` or
+   `..`, there is no name: `a/.`, `a/..` and `a/.svg` name a folder too. This check comes after the suffix is removed
+   and before the folder part is normalised.
+5. Normalise the folder part from left to right:
+   - if the **first segment of the name** (the text before the first separator, so only when the name does not
+     start with a separator) is a drive, one ASCII letter and `:` as in `C:`, it is dropped;
+   - empty segments (from a leading separator, `\\server`, or repeated separators) and `.` segments are dropped;
+   - a `..` segment removes the nearest kept segment before it, or is dropped if there is none.
+6. In every remaining segment, control characters become `_`, as today. No other character changes.
+7. The flat name is the kept folder segments followed by the file part, joined with `_`.
+
+So `a/x` gives `a_x`, `a/x` with two pages gives `a_x.svg` and `a_x_001.svg`, `C:\diagrams\flow` gives
+`diagrams_flow`, and a name without a separator is unchanged (`flow`, and `x.png` gives `x`). A drive is recognised
+only at the very start of the name, as in a Windows path, and only as a folder segment. So a bare `C:` stays `C:`
+(`C:.svg`), `C:x` stays `C:x`, `/C:/x` gives `C:_x` and `a/C:/x`
+gives `a_C:_x`. The flat name depends only on the declared name, never on other blocks or files. The source stem
+(`ImageNames.stem`) is not affected: a source file's own folder is never part of a name.
+
+Why each step:
+
+- **`_` as the joiner.** The owners' example (`a_x.svg`) uses it. It is the character page suffixes already use, it
+  is valid in file names on every host, and no new character enters names. The owners accepted the collisions it
+  allows (8.2).
+- **`\` equals `/`.** That is today's rule. Sources written on Windows use either.
+- **A trailing separator, or a file part of `.`, `..` or nothing, means a folder-only name.** This keeps item 5. The
+  check is on the raw last segment, so `a/.` and `a/..` stay unnamed instead of becoming `a` or nothing.
+- **Normalising the folder part is our own design.** A declared name is read as a relative path below the output
+  folder, and spellings of the same relative path are one name: `x`, `./x`, `a/../x`. `/x`, `C:\x` and `\\server\x`
+  are accepted spellings and flatten to `x`, `x` and `server_x`. A flat name never holds a separator or a `..`
+  segment. It can hold a `:` (`C:x`, `C:_x`), which on Windows would read as a drive. The library writes no files.
+  The CLI's name check (8.4) refuses such a name on Windows, because the name, parsed alone, has a root. Whether the
+  oracle writes `./x` to the same file as `x` is a prediction; `SRC-12-dot-folder-same-name` (8.6) tests it.
+- **No other character is replaced.** Corpus sources declare names such as `"UseCase 1: ePRO Collection"`, which the
+  command line writes unchanged and IG pages include by that name. Replacing `:` and the other characters Windows
+  forbids (`< > " | ? *`) would rename those images. The library returns such names. The CLI refuses to write a name
+  that its host cannot store as one plain file name in the output folder, and refuses Windows device names on every
+  host (8.4).
+- **Written names keep their Unicode form.** Only the comparison key normalises it (8.2).
+
+### 8.2 One name space, compared ignoring case
+
+Every image in a result has a **written name**: the flat name or the stem, with the page or counter suffix and
+`.svg` (4.3). The **name key** of a written name `x` is `NFC(lower(NFC(x)))`. `NFC` is `java.text.Normalizer` with
+`Form.NFC`, and `lower` is `toLowerCase(Locale.ROOT)`. The inner NFC makes canonically equivalent spellings lower-case
+alike: `İ` (U+0130) and `I` + U+0307 both give `i` + U+0307. The outer NFC puts the key itself in NFC, because
+lower-casing need not keep a string in NFC. Two images have **the same name** when their keys are equal. It makes no
+difference whether a name was declared, derived from folders or generated from the stem. Written names are never
+changed by the key. NFC is part of the key because APFS treats the composed and decomposed forms of a name as one
+file. Without it, two names in different forms would be two images in the result but one file on disk. Aliasing
+that the key does not capture is a known limitation (section 6).
+
+Consequences:
+
+- **Names differing only in their folder part coexist**, unless their flat names are equal (below) or the folders
+  are spellings of the same path (8.1 step 5). `a/x` and `b/x` are `a_x.svg` and `b_x.svg`. A plain `x` and `a/x`
+  are `x.svg` and `a_x.svg`: the image without a folder keeps `x`, because no flat name ever depends on another block.
+- **Names identical including folders clash** and the last wins (items 1 and 2), also when they are written
+  differently but normalise to the same path: `a/x`, `a\x`, `./a//x`.
+- **Case folding applies to derived names** (item 3): `A/x` and `a/x` clash.
+- **Equal flat names from different declared names clash: an accepted exception to item 4.** A derived name equal to
+  a literal one (`a/x` and `a_x`), two derived names (`a_b/x` and `a/b/x`, both `a_b_x`), and a derived or literal
+  name equal to a generated page name all clash. Two examples of the last: `a/x` with two pages, then a literal
+  `a_x_001` (compare E05); and `a_x` with two pages, then `a/x_001`. The last wins, with the clash warning, which names
+  the replaced block's line. Two different declared names can lose an image only through case and Unicode form (this
+  section), spellings of the same path (8.1 step 5), and these equal flat names. The owners accepted the equal flat
+  names on 2026-12-06 ([decision 1431](../decisions/1431-image-name-case-and-folder-rules.md)). No corpus file
+  declares a folder, and the alternatives are worse. An escape that makes the derivation one-to-one would rename
+  literal names that already contain `_`. Renaming on a collision would make a name depend on other blocks, which
+  decision 1417 rejected because IG pages include images by name.
+
+### 8.3 Clashes inside one source
+
+Replaces 4.4. After numbering, the images are taken in source order (block, then page). Each is compared with the
+images kept so far, using 8.2. At most one kept image can have the same name. If one does, it is **removed** from the
+result. The later image is kept in its own position and under its own spelling, so the written name is the winner's
+spelling. A warning is added at the later block's start line, in that block's file. `<L>` is the start line of the
+block whose image is removed, and both names are full file names, including `.svg`:
+
+- same spelling: `The image name "<name>" is used again; the image from the block at line <L> is replaced`
+  (the 1420 text, unchanged);
+- different spelling (only in case or Unicode form, by 8.2): `The image name "<name>" equals "<earlier>" ignoring
+  case and Unicode normalisation; the image from the block at line <L> is replaced`.
+
+These two forms are our reading of 1427 item 3's "ordinary clash warning" (decision 1431). Each removed image gives one
+warning. The warning names the image it replaces directly, so `Flow`, `flow`, `FLOW` gives two warnings: the second
+block replaces the first, then the third replaces the second. The case-only warning of decision 1420 ("differ only in
+case; on a case-insensitive file system one replaces the other") is removed. Warnings never change the status.
+Afterwards no two images in one `RenderResult` have equal name keys.
+
+The counter is unchanged. Every block's names are numbered from the images it produced before clash handling (4.3),
+so a replaced image still moves `U`, and folder-derived names are named blocks: `a/x` (2p), u, u gives `a_x.svg`,
+`a_x_001.svg`, `case_001.svg`, `case_002.svg` (compare G02).
+
+### 8.4 Across sources, and the CLI
+
+Replaces the warning bullets of 4.6. The CLI still writes each file's images in argument order, and a later image
+replaces an earlier one (item 1). `out` is the output folder given by `-o`. `outAbs` is
+`out.toAbsolutePath().normalize()`. Paths in messages are `out.resolve(name)`, printed as Java prints them.
+
+**Trust model.** The output folder and its ancestors are controlled by the user who runs the CLI. Other writers to
+`out` during a run are not supported. The CLI does not defend against concurrent or hostile changes to `out` beyond
+what this section states. Within that model, its goals are:
+
+- it never follows a link at a target;
+- it never replaces a directory;
+- it never writes outside `out`;
+- it never deletes or moves a file this run did not write, as far as it can tell;
+- it never loses the earlier image of a replacement because of an I/O failure it observes.
+
+Nothing else is guaranteed. A run that is interrupted (killed, power lost) between steps 4 and 5 below leaves the
+earlier image only in a `.uml-render-*.tmp` file in `out`.
+
+**Order of output.** For each file, in argument order, the CLI writes the images of its result in result order. After
+each image it prints that image's write error or replacement warning, if any. Then it prints the file's library
+issues (warnings and errors from `RenderResult.issues()`).
+
+**Sources.** Two arguments are the same source when `Files.isSameFile` says so for their paths. If that throws, the
+CLI compares `toAbsolutePath().normalize()` instead. Stems and diagnostics use the argument as given.
+
+**Name check.** It applies to every final name, temporary name and earlier-spelling name that the CLI creates,
+moves, deletes or hashes. The CLI refuses a name `n` (a write error, see below) unless all of these hold:
+
+1. `out.getFileSystem().getPath(n)` succeeds (otherwise the reason is the host's `InvalidPathException` message,
+   which names the input). The result has no root and exactly one name element, so it holds no separator and no
+   drive. On Windows, `C:x.svg` and `C:_x.svg` fail here.
+2. `p = outAbs.resolve(n)` has `outAbs` as its parent, and `NFC(p.getFileName().toString())` equals `NFC(n)`.
+   Canonical equivalence is allowed, because a file system may store, and Java may report, another Unicode form:
+   OpenJDK on macOS stores names decomposed and reads them back composed. The reason is
+   `<path> is not a plain file name in <out>`.
+3. `n` is not a Windows device name, on **any** host. The part before the first `.`, without trailing spaces and
+   ignoring ASCII case, must not be `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9`, `COM` or `LPT`
+   followed by `¹`, `²` or `³`, `CONIN$` or `CONOUT$`. The reason is `<n> is a device name on Windows`.
+   Refusing on every host keeps the CLI's result the same everywhere.
+
+Every final name ends in `.svg`, and every temporary name in `.tmp`, so no name the CLI uses ends in a dot or a space,
+which Win32 would strip. Names that pass are used as written; internal dots and spaces stay literal.
+
+**The run's entries.** For each name key (8.2), the CLI keeps at most one entry: the latest successful write of that
+key. An entry holds:
+
+- the spelling, the argument and the source path;
+- the SHA-256 of the bytes written;
+- the file key (`BasicFileAttributes.fileKey()`, read with `NOFOLLOW_LINKS`) where the platform gives one;
+- a state: **at its name**, or **kept aside at `B`** after a failed restore (below).
+
+A path is **owned** under an entry when it is a regular file (read with `NOFOLLOW_LINKS`), its content (opened with
+`NOFOLLOW_LINKS`) has the entry's SHA-256, and, where a key is recorded and the platform gives one for the path, the
+keys are equal. The key is read from `P` after the commit, never from a temporary file. A restore keeps the recorded
+key (recovery, below).
+Where the platform gives no file key (Windows: `fileKey()` is null), ownership rests on the content alone. A file with
+the same bytes, swapped in by someone else, could then be moved and deleted. Nothing is lost, because its bytes are
+the image the run wrote, and the trust model accepts this. Files that were in `out` before the run never have an
+entry.
+
+**Temporary files.** A temporary name is `.uml-render-<random>.tmp`, where `<random>` is 16 lower-case hex digits from
+`SecureRandom`. The CLI creates it with `Files.newByteChannel(path, CREATE_NEW, WRITE)`, so its mode is the default
+(0666 less the umask), not the 0600 of `Files.createTempFile`. On `FileAlreadyExistsException` it draws a new name, up
+to 10 times. After that it reports a write error.
+
+**Writing an image** with written name `N` at `P = out.resolve(N)`. Two message forms recur below: a **write error**,
+`<file>: error: cannot write <N>: <reason>`, which sets the exit status to 1, and the **cleanup warning**,
+`<file>: warning: cannot remove the temporary file <path>: <reason>`. A failed delete gives the cleanup warning. It
+never skips a later recovery step and never replaces the original error. On a failure, the write error is printed
+first, then any second error and the warnings, in the order they occurred.
+
+1. *Check the target.* `N` must pass the name check. If an entry exists at `P` (read with `NOFOLLOW_LINKS`) and is
+   neither a regular file nor a symbolic link, the CLI refuses: `<P> is a directory`, or `<P> is not a regular file`.
+   A regular file or a symbolic link at `P` is accepted. Step 5 replaces it, and never follows a link.
+2. *Check the earlier spelling.* Let `E` be the entry for `N`'s key.
+   - If `E` is at its name and its spelling differs from `N`, let `Q = out.resolve(E's spelling)`, which must pass
+     the name check. If `Q` does not exist (read with `NOFOLLOW_LINKS`), there is nothing to set aside; a missing
+     file is not a failure. If `Q` exists but is not owned, the CLI refuses: `<Q> was changed after this run wrote
+     it`.
+   - If `E` is kept aside at `B`, the CLI skips the earlier-spelling step: it sets nothing aside and touches neither
+     `B` nor `Q`. The commit in step 5 still goes to `P`. On a file system that ignores case, `P` may resolve to the
+     file at `Q`, which the commit then replaces, as rule 5 permits.
+
+   An I/O error in steps 1 and 2 (reading attributes, hashing `Q`) is a write error naming the path.
+3. *Stage.* The CLI creates a temporary file `T` (up to 10 names, see above) and writes the bytes to it.
+4. *Set aside* (only if step 2 found an owned `Q`):
+   1. Create an empty temporary file `B` as a placeholder.
+   2. Check again that `Q` is owned (on failure: `<Q> was changed after this run wrote it`) and that `B` is still the
+      placeholder: a regular file of size 0, with the same file key where the platform gives one (on failure:
+      `<B> is no longer the placeholder this run created`).
+   3. Move `Q` onto `B` with `ATOMIC_MOVE`. From the moment this move succeeds, **`Q` has reached `B`**.
+5. *Commit.* The CLI moves `T` onto `P` with `ATOMIC_MOVE`. The commit **ends at the successful move**: from then on,
+   the image is written, and nothing that follows is a commit failure.
+
+   Before the move, `P` can be in one of three states:
+   - After a set-aside on a file system that ignores case, `P` is vacant, because moving `Q` away cleared both
+     spellings.
+   - On a case-sensitive file system, `P` may still hold a file under exactly the name `N` that the run did not
+     write: for example a `flow.svg` that was there before the run, when `Flow.svg` has just been set aside (C18).
+     The commit replaces it. That is the exact-name replacement rule 5 permits.
+   - Without a set-aside, `P` may hold a regular file or a symbolic link. The commit replaces it, and a link is never
+     followed.
+
+   After the move, the CLI reads `P`'s file key. If that read fails, it prints
+   `<file>: warning: cannot read the file key of <P>: <reason>` and records the entry without a key, so ownership
+   rests on the SHA-256 alone.
+6. *Finish* (only after a successful commit). If `Q` reached `B`, the CLI checks that `B` is owned under `E`:
+   - owned: it deletes `B`. If the delete fails, it prints the cleanup warning for `B`;
+   - not owned: it leaves `B` in place, because it is not the run's to touch, and prints
+     `<file>: warning: <B> changed while this run held it; it is left in place`;
+   - an I/O error while checking: it leaves `B` in place and prints
+     `<file>: warning: cannot check the temporary file <B>: <reason>; it is left in place`.
+
+   In every case the entry for `N`'s key becomes this write, at its name, with or without a key. Then, if the old
+   entry came from **another source**, the CLI prints one warning, the replacement warning in two forms:
+   - same spelling: `<file>: warning: <name> replaces the image of the same name from <earlier file>` (unchanged);
+   - different spelling: `<file>: warning: <name> replaces <earlier name> from <earlier file>; the names differ only
+     in case or Unicode normalisation`.
+
+**Recovery.**
+
+- *After a failure in step 3.* The CLI deletes `T` if this run created it.
+- *After a failure in step 4, before `Q` reached `B`.* The CLI deletes `T`. It deletes `B` only if `B` is positively
+  still the empty placeholder this run created: a regular file of size 0, with the same file key where the platform
+  gives one. Otherwise it leaves `B` and prints `<file>: warning: <B> is no longer the empty placeholder; it is left
+  in place`. `Q` was never moved.
+- *After a failed commit (step 5).* The CLI deletes `T`. Then, if `Q` reached `B`, it **restores**: `Files.move(B,
+  Q)` without `REPLACE_EXISTING` or `ATOMIC_MOVE`, so a file that has appeared at `Q` is not destroyed. The restore
+  **ends at the successful move**: the earlier image is back under its name, and the entry is unchanged, keeping its
+  recorded file key. A rename within one folder keeps the file's identity, so the key is not read again. If the move
+  fails, the CLI prints a second error, `<file>: error: the earlier image <E's spelling> is kept in <B>: <reason>`,
+  and the entry's state becomes **kept aside at `B`**. A failed delete of `T` does not skip the restore.
+
+No replacement warning is printed for a write that failed. The warnings of steps 5 and 6 never change the exit status:
+it stays 0 unless an error occurred earlier in the run, and an earlier error's status 1 is kept.
+
+**Transitions.** "Entry" is the run's entry for `N`'s key. "Unchanged" means as it was before this write.
+
+| Point reached | Files in `out` | Entry | Diagnostics | Exit status | Temporary files |
+|-|-|-|-|-|-|
+| failure in step 1 or 2 | unchanged | unchanged | write error | 1 | none created |
+| failure in step 3 | unchanged | unchanged | write error; cleanup warning if `T` cannot be deleted | 1 | `T` deleted if created |
+| failure in step 4, before `Q` reached `B` | unchanged; `Q` at its name | unchanged | write error; cleanup or placeholder warnings | 1 | `T` deleted; `B` deleted only if still the empty placeholder, otherwise left with a warning |
+| commit fails, no set-aside | unchanged | unchanged | write error | 1 | `T` deleted |
+| commit fails, restore succeeds | unchanged; `Q` back at its name with the earlier image | unchanged (recorded key kept) | write error | 1 | `T` deleted; none left |
+| commit fails, restore fails | the earlier image in `B`; `P` not written by this attempt | kept aside at `B` | write error, then "kept in `<B>`" error | 1 | `B` left on purpose; `T` deleted |
+| commit succeeds | the new image at `P` | this write, at its name (no key if the key read failed) | replacement warning if from another source; key warning if the read failed | unaffected | step 6 handles `B` |
+| step 6: `B` owned | `B` deleted | this write | cleanup warning if the delete fails | unaffected | none, or `B` with the warning |
+| step 6: `B` not owned, or an I/O error while checking | `B` left in place | this write | the warning naming `B` | unaffected | `B` left |
+
+**What the protocol relies on.**
+
+- Replacing an existing target with `ATOMIC_MOVE` is provider-specific: `rename(2)` on Unix, `MoveFileEx` with
+  `MOVEFILE_REPLACE_EXISTING` on Windows. The protocol relies on it in two places only: the commit under exactly the
+  name being written (step 5: C10, and files that were there before the run), and the set-aside onto the placeholder
+  the CLI has just created (step 4).
+- Replacing by rename drops the old file's mode, ACLs and extended attributes, and splits hard links. That is a
+  follow-up for the user docs.
+- On Windows, antivirus and indexing services can hold a file open and make a rename fail for a moment. That is a
+  known flakiness risk. It shows as a write error with the earlier image kept.
+
+**Further rules.**
+
+- **Within one source** the library has already resolved clashes (8.3), so the CLI writes only the winners and adds
+  no warning of its own. One file given twice, under argument spellings that differ in case on a case-insensitive
+  volume, gives stems that differ in case (`first.svg`, then `FIRST.svg`). `Files.isSameFile` makes them one source,
+  so there is no warning, but steps 2 to 6 still replace the earlier spelling, and only the later one is left.
+- **Rule 5: files the run did not write.** The only replacement of a file this run did not write is the atomic
+  commit (step 5) under exactly the name being written. Moving an earlier spelling aside (step 4) happens only to a
+  file the run owns. On a case-insensitive file system, a file that was in `out` before the run, with a name that
+  differs from `N` only in case, is the same name to the file system. The commit replaces it, and the spelling left
+  is up to the file system (C9). This is allowed, with no warning. On a case-sensitive file system, both files stay.
+  Files that were there before the run are therefore exempt from the winner-spelling guarantee.
+- **Behaviour change.** Today `Files.write` follows a symbolic link at the target and writes into the linked file. The
+  protocol replaces the link instead. The user docs must say so.
+- **The guarantee on disk.** For the files this run writes, `out` holds one file per name key. Its spelling is the
+  winner's, up to the Unicode form the file system stores.
+- **Source folders are not names.** Two sources in different folders with the same stem (`a/case.puml`,
+  `b/case.puml`, both unnamed) both write `case.svg`. The later wins, with the warning. Item 4 concerns declared
+  names, not source paths.
+
+A warning never changes the exit status.
+
+**Test seam.** `Main` performs its file operations through a small package-private interface: create a new file,
+write, move (with options), delete, read attributes with `NOFOLLOW_LINKS`, and open for reading with
+`NOFOLLOW_LINKS`. Its default implementation calls `java.nio.file.Files`. Tests wrap it to fail a chosen call, or to
+change a file at a chosen call, so every failure path is deterministic on every OS. `Main.write` changes signature
+accordingly.
+
+### 8.5 Worked examples
+
+The library examples use one source, `case.puml`. Each block has three lines (start, one message, end), so blocks
+start at lines 1, 4, 7, ... A block with two pages (`2p`) has five lines. `mBpP` is the message of block B, page P.
+Warnings are given as **E(L)** (same spelling, replaces the block at line L) or **C(n, L)** (different spelling,
+equals `n` by the name key, replaces the block at line L), each at the later block's start line. Files are listed in
+result order. `\u0001`, `\u00e9` and `\u0301` stand for those characters.
+
+| # | Blocks | Written files = content | Warnings | Rule |
+|-|-|-|-|-|
+| 1 | `Flow`, `flow` | `flow.svg`=m2p1 | line 4: C(`Flow.svg`, 1), in full: `The image name "flow.svg" equals "Flow.svg" ignoring case and Unicode normalisation; the image from the block at line 1 is replaced` | 8.2, 8.3 |
+| 2 | `Flow`, `flow`, `FLOW` | `FLOW.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: C(`flow.svg`, 4) | 8.3 |
+| 3 | `Flow`, `flow`, `Flow` | `Flow.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: C(`flow.svg`, 4) | 8.3 |
+| 4 | `Flow`, `flow`, `flow` | `flow.svg`=m3p1 | line 4: C(`Flow.svg`, 1); line 7: E(4) | 8.3 |
+| 5 | `Flow` (2p), `flow` | `Flow_001.svg`=m1p2, `flow.svg`=m2p1 | line 6: C(`Flow.svg`, 1) | 8.3 |
+| 6 | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 | line 6: C(`Flow.svg`, 1); line 9: C(`flow.svg`, 6) | 8.3 |
+| 7 | `x.svg`, `X.png` | `X.svg`=m2p1 | line 4: C(`x.svg`, 1) | 8.1 step 4, 8.3 |
+| 8 | u, `CASE` | `CASE.svg`=m2p1 | line 4: C(`case.svg`, 1) | stem and declared names share one name space |
+| 9 | `same`, `same` | `same.svg`=m2p1 | line 4: E(1), in full: `The image name "same.svg" is used again; the image from the block at line 1 is replaced` | unchanged (E06) |
+| 10 | `\u00e9`, `e\u0301` | `e\u0301.svg`=m2p1 | line 4: C(`\u00e9.svg`, 1) | 8.2 (NFC in the key) |
+| 11 | `a/x`, `b/x` | `a_x.svg`=m1p1, `b_x.svg`=m2p1 | none | 8.1, 8.2 |
+| 12 | `x`, `a/x` | `x.svg`=m1p1, `a_x.svg`=m2p1 | none | 8.2 |
+| 13 | `a/x`, `x` | `a_x.svg`=m1p1, `x.svg`=m2p1 | none | 8.2 |
+| 14 | `a/x`, `a/x` | `a_x.svg`=m2p1 | line 4: E(1) | items 1 and 2 |
+| 15 | `a/x`, `a\x`, `./a//x` | `a_x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 steps 1 and 5 |
+| 16 | `a/x`, `A/X` | `A_X.svg`=m2p1 | line 4: C(`a_x.svg`, 1) | 8.2 (case folding of derived names) |
+| 17 | `a_x`, `a/x` | `a_x.svg`=m2p1 | line 4: E(1) | 8.2, accepted exception |
+| 18 | `a/x`, `a_x` | `a_x.svg`=m2p1 | line 4: E(1) | 8.2, accepted exception |
+| 19 | `a_b/x`, `a/b/x` | `a_b_x.svg`=m2p1 | line 4: E(1) | 8.2, accepted exception (derived and derived) |
+| 20 | `a/x` (2p), `a_x_001` | `a_x.svg`=m1p1, `a_x_001.svg`=m2p1 | line 6: E(1) | 8.2, accepted exception (generated and literal) |
+| 21 | `a_x` (2p), `a/x_001` | `a_x.svg`=m1p1, `a_x_001.svg`=m2p1 | line 6: E(1) | 8.2, accepted exception (generated and derived) |
+| 22 | `a/x` (2p), u, u | `a_x.svg`=m1p1, `a_x_001.svg`=m1p2, `case_001.svg`=m2p1, `case_002.svg`=m3p1 | none | 8.3 (counter) |
+| 23 | `../x`, `a/../x`, `x` | `x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 step 5 |
+| 24 | `/x` | `x.svg`=m1p1 | none | 8.1 step 5 |
+| 25 | `C:\d\x` | `d_x.svg`=m1p1 | none | 8.1 step 5 (drive dropped) |
+| 26 | `C:x`, `/C:/x` | `C:x.svg`=m1p1, `C:_x.svg`=m2p1 (the CLI refuses both on Windows, name check 1) | none | 8.1 step 5 (a drive only at the start) |
+| 27 | `a/./b//x.png` (2p) | `a_b_x.svg`=m1p1, `a_b_x_001.svg`=m1p2 | none | 8.1 steps 4 and 5 |
+| 28 | `a.svg/x` | `a.svg_x.svg`=m1p1 | none | 8.1 step 4 (file part only) |
+| 29 | `a/x\u0001y` | `a_x_y.svg`=m1p1 | none | 8.1 step 6 (a control character at the end would be trimmed by step 1) |
+| 30 | `some/folder/`, u | `case.svg`=m1p1, `case_001.svg`=m2p1 | none | item 5, unchanged (F07) |
+| 31 | `a/.`, `a/..`, `a/.svg`, `a//`, `a\` | `case.svg`, `case_001.svg`, `case_002.svg`, `case_003.svg`, `case_004.svg` = m1p1..m5p1 | none | 8.1 steps 2 and 4 (folder-only) |
+| 32 | `sub/folder/picture.svg` | `sub_folder_picture.svg`=m1p1 | none | 8.1 (was `picture.svg`) |
+| 33 | `UseCase 1: ePRO` | `UseCase 1: ePRO.svg`=m1p1 | none | 8.1 step 6 (no character replaced) |
+| 34 | `con` | `con.svg`=m1p1 (the CLI refuses it on every host, name check 3) | none | 8.1 (the library does not refuse names) |
+
+CLI examples (`render <files> -o out`). Each file holds the blocks shown, and the messages are the CLI's own lines.
+"Ignoring case" and "case-sensitive" describe the actual behaviour of `out`'s file system.
+
+| # | Files in argument order | Files in `out/` = content | CLI messages, exit status | Rule |
+|-|-|-|-|-|
+| C1 | `one.puml` (`Flow`), `two.puml` (`flow`) | `flow.svg`=two's (`Flow.svg` set aside, then deleted) | `two.puml: warning: flow.svg replaces Flow.svg from one.puml; the names differ only in case or Unicode normalisation`; 0 | steps 2 to 6 |
+| C2 | `one.puml` (`Flow`), `two.puml` (`flow`), `three.puml` (`FLOW`) | exactly one file, `FLOW.svg`=three's | two's warning names `Flow.svg` from `one.puml`; three's names `flow.svg` from `two.puml`; 0 | each warning names the preceding successful write |
+| C3 | `one.puml` (`same`), `two.puml` (`same`) | `same.svg`=two's | `two.puml: warning: same.svg replaces the image of the same name from one.puml`; 0 | unchanged (item 1) |
+| C4 | `one.puml` (`a/x`), `two.puml` (`b/x`) | `a_x.svg`=one's, `b_x.svg`=two's | none; 0 | 8.2 |
+| C5 | `one.puml` (`x`), `two.puml` (`a/x`) | `x.svg`=one's, `a_x.svg`=two's | none; 0 | 8.2 |
+| C6 | `one.puml` (`a_x`), `two.puml` (`a/x`) | `a_x.svg`=two's | `two.puml: warning: a_x.svg replaces the image of the same name from one.puml`; 0 | 8.2, accepted exception |
+| C7 | `one.puml` (`Flow`, `flow`) | `flow.svg`=block 2 | none from the CLI; the library's `one.puml:4: warning: The image name "flow.svg" equals "Flow.svg" ignoring case and Unicode normalisation; ...`, printed after the write; 0 | within one source; order of output |
+| C8 | `a/case.puml` (u), `b/case.puml` (u) | `case.svg`=b's | `b/case.puml: warning: case.svg replaces the image of the same name from a/case.puml`; 0 | source folders |
+| C9 | `one.puml` (`flow`), with `Flow.svg` already in `out/` before the run | ignoring case: one file with one's content, its spelling up to the file system; case-sensitive: `Flow.svg` (old, untouched) and `flow.svg` | none; 0 | rule 5 |
+| C10 | `one.puml` (`same`), with `same.svg` already in `out/` | `same.svg`=one's | none; 0 | step 5 (commit under the exact name) |
+| C11 | `one.puml` (`same`), with `same.svg` a symbolic link to `../keep.svg` | `same.svg` is now a regular file with one's image; `../keep.svg` unchanged | none; 0 | step 5 (links never followed; a behaviour change) |
+| C12 | `one.puml` (`Flow`), `two.puml` (`flow`); `out/Flow.svg` is changed between the two writes | `Flow.svg` as changed; no `flow.svg`; no temporary file | `two.puml: error: cannot write flow.svg: out/Flow.svg was changed after this run wrote it`; 1 | step 2 |
+| C13 | `one.puml` (`Flow`), `two.puml` (`flow`), `three.puml` (`FLOW`); only the second commit fails | after two: `Flow.svg`=one's (restored), no temporary file; after three: exactly `FLOW.svg`=three's | `two.puml: error: cannot write flow.svg: cannot move out/.uml-render-<random>.tmp to out/flow.svg: <message>`; `three.puml: warning: FLOW.svg replaces Flow.svg from one.puml; ...`; 1 | failure rule; the entry stays `Flow.svg` |
+| C14 | `one.puml` (`con`) | nothing | `one.puml: error: cannot write con.svg: con.svg is a device name on Windows`; 1 | name check 3 |
+| C15 | `one.puml` (`same`), with `out/same.svg` a directory | the directory, unchanged | `one.puml: error: cannot write same.svg: out/same.svg is a directory`; 1 | step 1 |
+| C16 | `first.puml` (u), then `FIRST.puml`, the same file, on a volume that ignores case | `FIRST.svg` only | none; 0 | one source by `Files.isSameFile`; steps 2 to 6 |
+| C17 | `one.puml` (`\u00e9`), `two.puml` (`e\u0301`) | one file whose name has the key of `\u00e9.svg`, with two's image | `two.puml: warning: e\u0301.svg replaces \u00e9.svg from one.puml; ...`; 0 | 8.2 key; disk guarantee up to the stored Unicode form |
+| C18 | `one.puml` (`Flow`), `two.puml` (`flow`), with `flow.svg` already in `out/` before the run, on a case-sensitive volume | after one: `flow.svg` (old) and `Flow.svg`=one's; after two: exactly `flow.svg`=two's (the old `flow.svg` replaced by the commit, `Flow.svg` set aside and deleted) | `two.puml: warning: flow.svg replaces Flow.svg from one.puml; ...`; 0 | step 5, rule 5 (exact-name replacement) |
+
+### 8.6 Feature cases and tests to add or change
+
+The spec addendum creates no cases. Error-suite cases need official output, which a spec session records with
+`tools/oracle/run testdata/features/errors/<case>`. Implementation sessions never run the oracle. The oracle results
+below are predictions from E10, K02 and E06. A case whose recorded output differs from the prediction is dropped, and
+its unit test covers the rule instead.
+
+`testdata/features/errors/` (scored at T0 for names and at T1 to T3 for content against the stored macOS output):
+
+| Case | Source (blocks, messages `mBpP`) | Ours, expected | Oracle on the macOS reference host, predicted | T0 today | Expected after the change |
+|-|-|-|-|-|-|
+| `SRC-12-case-only-names` (add) | `Flow`, `flow`, `Flow` | one image, `Flow.svg`=m3p1 (example 3) | `Flow.svg`=m3p1: the volume ignores case, so the first spelling stays with the last content (as K02) | fails: today's result is `flow.svg`, `Flow.svg`, which the suite writes in order, leaving one file spelled `flow.svg` | T0 and T1 pass |
+| `SRC-12-case-only-pages` (add) | `Flow` (2p), `flow`, `Flow` | `Flow_001.svg`=m1p2, `Flow.svg`=m3p1 (example 6) | the same two files and content | fails, for the same reason (`flow.svg` on disk) | T0 and T1 pass |
+| `SRC-12-dot-folder-same-name` (add) | `./x`, `x` | one image, `x.svg`=m2p1 (8.1 step 5) | `x.svg`=m2p1, if both blocks write the same file | passes: today only the last segment counts | T0 and T1 pass. It guards step 5 against a derivation that would give `._x` or keep a `.` segment |
+
+Each case gets a `case.md` that names this section and decision 1427. For the two case-only cases it also says that
+the first and last spellings agree on purpose. `ErrorSuiteTest` raises `CASES` by the number of these cases that are
+kept, and `CASES_T0` by the number of kept cases that pass T0 after the implementation, from 119 and 109 today. The 16
+existing naming cases (section 7) use neither case-only names nor folders, so none of them changes. Deliberately not
+added:
+
+- **Case-only names with different first and last spellings** (E10 `Flow`, `flow`). On macOS the oracle leaves
+  `Flow.svg`, while ours writes `flow.svg`. The T0 difference would measure only the reference host's file system.
+- **Names with a real folder** (`a/x`, `b/x`, `sub/x`, `x` with `a/x`) and folder-only names. The oracle writes
+  subfolders, which the oracle runner flattens by base name (section 6), so the stored output cannot show our flat
+  names. Source-stage cases and unit tests cover them.
+
+`testdata/features/source/` (hand-written `expected.txt`, checked by `FeatureCaseTest` in core; each block's first
+image name before clash handling; no oracle):
+
+- **Change `SRC-02-named-blocks`**: `block uml 10-12 picture.svg` becomes `block uml 10-12 sub_folder_picture.svg`.
+  The comment "directories dropped" becomes "folders kept, joined with `_`". Its `official/` folder stays as
+  recorded. That output has been flattened by the runner and is not compared at this stage.
+- **Add `SRC-02-folder-names`**: one block each, in this order, for `a/x`, `b/x`, `x`, `a\x`, `./a//x`, `/x`,
+  `../x`, `a/../x`, `a/./b//x.png`, `a.svg/x`, `A/X`, `a_b/x`, `a/b/x`, `C:\d\x`, `C:x`, `/C:/x`, `con`, `a/.`,
+  `a/..`, `a//`, `a\`, `UseCase 1: ePRO`. Expected first images: `a_x.svg`, `b_x.svg`, `x.svg`, `a_x.svg`, `a_x.svg`,
+  `x.svg`, `x.svg`, `x.svg`, `a_b_x.svg`, `a.svg_x.svg`, `A_X.svg`, `a_b_x.svg`, `a_b_x.svg`, `d_x.svg`, `C:x.svg`,
+  `C:_x.svg`, `con.svg`, then `case.svg`, `case_001.svg`, `case_002.svg`, `case_003.svg` for the four folder-only
+  names, then `UseCase 1: ePRO.svg`. The source stage reports no issue: clash warnings belong to `UmlRenderer`, and
+  refusals to the CLI. The control-character step (`a/x\u0001y` gives `a_x_y`) is a unit test, because a feature
+  file would hide the character.
+
+Existing tests and their fate (the implementing package; every new or rewritten assertion must fail before the
+change). Every replacement test gives each block distinct SVG content and checks the directory listing of `out`, not
+`Files.exists`, which ignores case on macOS.
+
+| Test | Fate |
+|-|-|
+| `ImageNameClashTest.caseOnlyClashesKeepAllThreeImagesAndNameTheFirst` | Rewrite (example 2): one image `FLOW.svg`, whose SVG holds `third`; warnings at line 4 naming `Flow.svg` and line 1, and at line 7 naming `flow.svg` and line 4. Rename it, for example `caseOnlyNamesClashAndTheLastSpellingWins`. |
+| `ImageNameClashTest.exactRepeatWinsOverCaseWarningAndUpdatesTheFirstKeptSpelling` | Rewrite: `Flow`, `flow`, `flow`, `Flow`, `FLOW` gives one image `FLOW.svg` holding `fifth`. Warnings: line 4 C(`Flow.svg`, 1), line 7 E(4), line 10 C(`flow.svg`, 7), line 13 C(`Flow.svg`, 10). Rename it, for example `eachClashNamesTheImageItReplaces`. |
+| `ImageNameClashTest.flattenedNamesClashAndWarningsPreserveAnErrorOutcome` | Split. `a/x`, `b/x` then `@startfoo` gives `a_x.svg` (holding `first`) and `b_x.svg` (holding `second`), no warning, and an error. `a/x`, `a\x` then `@startfoo` gives `a_x.svg` holding `second`, E(1) at line 4, and still an error. |
+| `ImageNameClashTest`: the other four tests | Keep. |
+| `MainTest.laterFileReplacesAnExactNameAndWarns` | Keep. Its second run, over a `same.svg` left by the first run, still overwrites with no warning (C10). |
+| `MainTest.caseOnlyNamesAcrossFilesWarn` | Rewrite (C1): the new warning text. The listing holds exactly `flow.svg` with the last image. |
+| `MainTest.caseOnlyNamesInOneFileOnlyPrintTheLibraryWarning` | Rewrite (C7): the new library text; the listing holds only `flow.svg`. |
+| `MainTest.twoSpellingsInOneLaterSourceBothWarnAboutTheEarlierSource` | Rewrite: `first.puml` (`x`), `later.puml` (`X`, `x`). The library keeps only `later`'s `x.svg` and warns at line 4: C(`X.svg`, 1). The CLI prints one exact warning naming `first.puml`, before the library warning (order of output). The listing holds `x.svg` with `later`'s second block. Rename it, for example `aLaterSourceWithTwoSpellingsWarnsOnceForItsSurvivingImage`. |
+| `MainTest.exactSpellingTakesPrecedenceOverAMoreRecentCaseMatch` | Rewrite: `Flow`, `flow`, `Flow` over three files. `second` names `Flow.svg` from `first`, and `third` names `flow.svg` from `second`: each warning names the preceding successful write. One file, `Flow.svg`, holds `third`'s image. Rename it. |
+| `MainTest.caseWarningNamesTheEarliestMatchingSpellingFromAnotherSource` | Rewrite as C2, the three-spelling chain: the warnings name `Flow.svg` from `first`, then `flow.svg` from `second`. Exactly one file, `FLOW.svg`, holds `third`'s image, and no temporary file is left. Rename it. |
+| `MainTest.equivalentArgumentPathsIdentifyTheSameSourceAndDiagnosticsKeepTheirSpelling` | Keep (`Files.isSameFile` gives the same result). |
+| `MainTest.aFailedWriteDoesNotWarnThatItReplacedAnImage` | Keep. The directory the test puts at `same.svg` is now refused by step 1 with `out/same.svg is a directory`; still exit status 1 and no replacement warning. |
+| `MainTest.anImageNameTheFileSystemRefusesIsAnErrorNotACrash` | Rewrite through the name check and the new `Main.write` signature. A name holding NUL is a write error with a reason (name check 1), not an exception, and `good.svg` is written. |
+
+New tests:
+
+- `ImageNamesTest`: every step of 8.1, using the flat names of examples 11 to 34 and `SRC-02-folder-names`, and
+  `a/x\u0001y` giving `a_x_y`. The name key: `İ` against `I\u0307`, and `\u00e9` against `e\u0301`.
+- `ImageNameClashTest`: examples 4, 5, 7, 8, 10, 16, 17, 19, 20, 21 and 22, with exact texts and lines. Each one
+  asserts the surviving image's content (its message in the SVG), not only its name. Example 5 also checks that
+  `Flow_001.svg` holds `m1p2`.
+- `MainTest`, without the seam:
+  - C2 (above), C6, C8 and C17. C17 expects one `.svg` file whose name has the key of `\u00e9.svg`, and checks it by
+    the key, not by the exact stored characters.
+  - C9 and C16 branch on the case behaviour of the test folder, probed by creating a file and looking it up under
+    another case, not on the OS name. C9 on a case-sensitive folder: `Flow.svg` keeps its old content. On either,
+    nothing the run did not write is moved or deleted. C16 runs only where the probe shows a folder that ignores
+    case.
+  - C11 is skipped where symbolic links cannot be made. C14 runs on every host.
+- `MainTest`, through the file-operations seam. Each test asserts the bytes and paths on disk (a directory listing
+  of `out`, temporary files included), the diagnostics in order, and the exit status. It also checks the entry's state
+  through a following write to the same key: what that write sets aside and which file its replacement warning names.
+  - **step 1 or 2 I/O error**: reading `P`'s attributes fails, and in a second test hashing `Q` fails. A write error
+    names the path, no temporary file is created, `out` is unchanged, and the exit status is 1. The next write
+    to the key still sets `Q` aside.
+  - **step 3 failures**: creating `T` fails; writing `T` fails; all 10 `CREATE_NEW` attempts collide. Each gives a write
+    error and exit status 1, leaves no temporary file (`T` deleted where it was created) and leaves the entry unchanged.
+  - **placeholder creation fails** (step 4.1): a write error, `T` deleted, `Q` intact at its name, entry unchanged.
+  - **step 4 re-check fails**: in one test `Q` changes, which gives `<Q> was changed after this run wrote it`. In a
+    second test `B` gains a byte, which gives the placeholder error. In the first, `B` is deleted. In the second, `B`
+    is left in place with its warning.
+  - **failed set-aside**: the move of `Q` onto `B` fails. The placeholder and `T` are deleted, `Flow.svg` is intact,
+    there is a write error, and the exit status is 1.
+  - **C13, failed commit, successful restore**: fail only the second commit, after checking that `B` holds the first
+    image's bytes. The restore puts `Flow.svg` back with its bytes, no `.tmp` file is left, and the entry is
+    unchanged. A third commit (`FLOW`) then runs normally, sets `Flow.svg` aside and names `Flow.svg` from `one.puml`.
+  - **cleanup failure, then a successful restore**: the commit fails and deleting `T` fails. The restore still runs,
+    and `Flow.svg` is back. The write error is printed first, then the cleanup warning naming `T`. `T` is left, and
+    the exit status is 1.
+  - **failed restore with `Q` occupied**: the seam fails the commit and creates a file at `Q` before the restore. The
+    file at `Q` is intact, `B` holds the earlier image, and both errors are printed, the second naming `B`. A later
+    write to the key sets nothing aside and leaves `B` untouched.
+  - **key read fails after the commit**: a warning names `P`, the exit status is 0, the new image is at `P`, step 6
+    deletes `B`, and the entry is recorded without a key. The next write to the key sets the file aside on the
+    SHA-256 alone.
+  - **key read after a restore**: not applicable. The key is not read again after a restore (recovery). A test checks
+    that no attribute read follows the restore move.
+  - **failed delete of `B` after the commit**: the cleanup warning, exit status 0; the listing holds the new image and
+    `B`.
+  - **I/O error while checking `B` in step 6**: hashing `B` fails. `B` is left, a warning names it, the exit status is
+    0, and the new entry is recorded.
+  - **`B` no longer owned at step 6**: the seam changes `B` after the set-aside. `B` is left in place with its
+    changed bytes, nothing is moved back to `Q`, the warning names `B`, the exit status is 0, and the new entry is
+    recorded.
+  - **same-byte swap without file keys**: the seam reports no file key and swaps `Q` for a file with the same bytes
+    before step 4. It is moved and deleted, and the listing holds only the new image.
+  - **C12**: the seam changes `Flow.svg` before step 2 of the second write, instead of the `PrintStream` hook.
+  - **C18**: on a folder the probe shows to be case-sensitive, a `flow.svg` that was there before the run is replaced
+    by the commit of `two.puml`. Exactly `flow.svg` is left, with two's bytes. On a folder that ignores case, the test
+    expects one file with two's bytes, its spelling up to the file system.
+- Name-check unit test, with per-host expectations:
+  - refused on every host: `a/b.svg`, `../x.svg`, `con.svg`, `Con .txt.svg`, `com¹.svg`, `COM0.svg`, `lpt0.svg`,
+    `conin$.svg`, `CONOUT$.svg`;
+  - `C:x.svg`, `C:_x.svg` and `UseCase 1: ePRO.svg`: pass on POSIX, refused on Windows;
+  - pass on every host: `x.svg`, `e\u0301.svg`, `name with spaces.svg`, `a.b.svg`.
+- `ErrorSuiteTest`: the floors, as described above.
+
+User docs in the same package (plan §10):
+
+- [pages-and-file-names.md](../user/pages-and-file-names.md): case-only names, folders, the device-name refusal and
+  the accepted collisions, with examples 1, 11, 12, 17 and 19.
+- [differences.md](../user/differences.md):
+  - folders are joined with `_` rather than written as subfolders;
+  - names equal ignoring case and Unicode form are one name on every host;
+  - section 6's host-aliasing limitation;
+  - the CLI replaces a symbolic link at a target rather than writing through it, and a replaced file loses its mode,
+    ACLs, extended attributes and hard links.
+- `docs/features.md`: the SRC-12 row names the cases kept.

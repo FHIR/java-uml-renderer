@@ -6,6 +6,9 @@ image-name clash", the open item 1 of [decision 1401](1401-user-documentation.md
 separate process and only its output files were read. No implementation code was changed. The implementation
 package follows from the spec.
 
+[Owner items 3 and 4](#owner-confirmation-needed) were reversed by [decision 1427](1427-owner-answers-after-1426.md); the case and folder
+rules are now [decision 1431](1431-image-name-case-and-folder-rules.md) and spec section 8.
+
 ## Findings
 
 1. **The clash that decision 1401 recorded does not happen in the oracle.** The command line counts the images of
