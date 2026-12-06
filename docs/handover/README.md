@@ -3,8 +3,9 @@
 This package supports the owners' manual clean-room analysis of java-uml-renderer (work package 7.5 of
 [plan §8](../plan.md#m7--hardening-and-release)). It does not perform that analysis and it does not reach its
 conclusion; it gives the reviewers a map, the traceability, and an honest list of everything in the repository that
-may need their attention. Decision record: [1407](../decisions/1407-handover-package.md); refreshed to the current
-commit by [1409](../decisions/1409-m7-hardening-round-status.md).
+may need their attention. Decision record: [1407](../decisions/1407-handover-package.md); refreshed by
+[1409](../decisions/1409-m7-hardening-round-status.md) and, to the current commit, by
+[1426](../decisions/1426-owner-answers-pass-summary.md).
 
 ## Why the analysis is needed
 
@@ -20,18 +21,25 @@ traceability of every feature to a spec and a test case. This package gathers th
 
 | | |
 |-|-|
-| Repository commit | `5dc0b0dd79081a982572f50b536d2d4e7027a01a` (branch `dev`, 2026-12-05, "Merge the cross-platform readiness port (decision 1397)") |
-| Written | 2026-12-05, from `9d67f7c1809199559d99ee7f0446fac0dc20363b`; refreshed the same day to the commit above (decision 1409) |
+| Repository commit | `f0d703f334ded415a276f2106b352b9cdbe064cd` (branch `dev`, 2026-12-05, "Record the platform information in the committed corpus baseline") |
+| Written | 2026-12-05, from `9d67f7c1809199559d99ee7f0446fac0dc20363b`; refreshed the same day to `5dc0b0dd` (decision 1409) and then to the commit above (decision 1426) |
 | Must be refreshed | before the owners start, and again after any change to `org.hl7.fhir.uml.*`, `docs/spec/`, `docs/decisions/`, `testdata/features/`, `THIRD-PARTY-NOTICES.md` or `tools/stdlib/` (see [Keeping the package current](#keeping-the-package-current)) |
 
-Everything that was in flight when the package was first written is merged at this commit and described here:
+Everything that was in flight when the package was first written is merged and described here:
 cross-platform readiness ([1397](../decisions/1397-cross-platform-readiness.md): host identity, per-image output
 digests, `tools/corpus/compare_hosts.py`, the Windows fixes of the oracle runner and the CLI), the last class budget
 round ([1406](../decisions/1406-class-budget-review-fixes-3.md): `QualifiedIds`, `LayoutClock`, deadline polling in the
 direct class and object parses) and the T3 raster normalisation and threshold binding
-([1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md)). Two things are still open outside the
-code: the owner action of decision 1397 (the Linux and Windows corpus runs, which close WP-7.3 and the WP-7.4
-cross-host gate), and the owners' own decision on how plain `./mvnw verify` should pass on Linux CI.
+([1408](../decisions/1408-t3-raster-normalisation-and-threshold-binding.md)). So is the pass on the owners' answers
+of [decision 1414](../decisions/1414-owner-answers-after-m7.md) (records 1415 to 1425, summarised in
+[1426](../decisions/1426-owner-answers-pass-summary.md)): the layout-budget error for the other graph families and
+`Limits.maxIdChars`, the command line's image numbering and the clash warnings ([spec/image-names.md](../spec/image-names.md)),
+the font-evidence test diagnostics and the shared `tools/java-test-support/`, the platform in the committed baseline,
+the narrowed T3 band, CLI options, the POM's four licences, the reduced crash report, the error wording policy and the
+renamed `PathSegments` and `SpriteMarkupReader`. Still open outside the code: the owner action of decision 1397 (the
+Linux and Windows corpus runs, which close WP-7.3 and the WP-7.4 cross-host gate; Linux CI stays red until that
+work, decision 1414 item 5), and the owner confirmations listed in decision 1426, among them the drawn warning texts
+of [disclosures.md §4](disclosures.md#4-reference-tool-output-reproduced-in-code-and-data).
 
 The code is described at package and class granularity, with method names and line anchors at the base commit, so
 that small changes do not invalidate the map; line anchors are the first thing to go stale.
@@ -157,6 +165,16 @@ recomputed the coverage figures, and added by hand the new classes and tests of 
 four rows (SEC-02, TXT-01 decisions, OUT-06 and API-06 tests). Those hand-added links are not "named" references in
 the sense of the Tests column; they are pointers to the code and tests that changed.
 
+The 1426 refresh did not re-run the scripts either. One feature ID (SRC-12), 16 case folders under
+`testdata/features/errors/` and one spec (`docs/spec/image-names.md`) were added between `5dc0b0dd` and the new
+commit; they touch only SRC-02 to SRC-04, SRC-12 and ERR-06, whose rows were rewritten by hand with the same columns,
+and the coverage figures were recomputed. Every line anchor was re-mapped by a line diff of each changed file (258 of
+671 anchors moved; the remapper followed the two renames and the move of `HostIdentity`). Each re-mapped anchor was
+compared with the line it pointed at before: 662 hit the identical line, 5 hit the same declaration with a new
+signature, and 4 were fixed by hand (`ImageNames.assign`, replaced by `ImageNames.Counter`, and an `ErrorSuiteTest`
+comment that became the `KNOWN_DIFFERENT` list). New classes and tests of decisions 1416, 1420 and 1423 were added by
+hand to the SRC-02 to SRC-04, SRC-12, ERR-06, API-06 and SEC-02 rows, as in 1409.
+
 On a refresh, re-run steps 1 to 4 at the new commit, look at every row whose code cell changed or became empty,
 update the curated table where a method was renamed or moved, update the commit in this README and in
 [traceability.md](traceability.md), and re-run the checks below.
@@ -178,4 +196,5 @@ A link checker (also kept outside the repository) reads every Markdown file of t
 
 Result at the base commit: 0 broken links or paths (the counts are in [decision 1407](../decisions/1407-handover-package.md)).
 Result after the refresh: 0 broken links, line anchors, method names, heading anchors or paths (the counts are in
-[decision 1409](../decisions/1409-m7-hardening-round-status.md)).
+[decision 1409](../decisions/1409-m7-hardening-round-status.md)). Result after the second refresh: the same, with the
+counts in [decision 1426](../decisions/1426-owner-answers-pass-summary.md).

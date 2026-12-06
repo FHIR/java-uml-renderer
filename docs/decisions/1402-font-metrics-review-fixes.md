@@ -39,6 +39,8 @@ raised no licence concern beyond finding 1. This record covers all nine findings
      chose a comment over extra `<license>` entries because several entries are commonly read as a choice among
      licences for the whole artifact, which would misstate the terms of the data. An XML comment does not interact with
      `license-maven-plugin`, which checks only `**/*.java` headers.
+     *Superseded in part by [decision 1418](1418-pom-licences-and-crash-report-svg.md): on the owners' answer
+     (1414 item 11) the POM now lists four `<license>` entries, each naming the parts it covers.*
 2. **Quoted family lists.** `family()` removed the first and last quote of the whole value as a pair before splitting
    it at commas. As a result, `"Arial", "serif"` and `"Foo", "Arial"` fell back to the default sans: `Hello` measured
    32.951 px at 13 px instead of 29.625. The scan now splits at commas first. Each token is trimmed, loses one matching

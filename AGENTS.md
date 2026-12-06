@@ -26,13 +26,16 @@ set by corpus evidence: features nobody uses are not built.
 
 Status (2026-12-05): M0–M4 implemented (gate reviews deferred by the owners,
 D16); M5 at the plan §5 release bar except the owners' visual review of a
-stratified sample (D15); the M7 hardening round is done except the
-owner-blocked items: the Linux and Windows corpus runs (WP-7.3 and the
-WP-7.4 cross-host gate, decision 1397), the owners' clean-room analysis of
-the hand-over package (WP-7.5, `docs/handover/`) and the release (WP-7.7).
-Integration into `org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope**
-here until the owners socialise a complete pass (D14). See
-`docs/decisions/1409-m7-hardening-round-status.md`,
+stratified sample (D15). The M7 hardening round and the pass on the owners'
+answers to it (decision 1414, records 1415 to 1425; items 9, 10, 15 and 16
+needed no work) are implemented. What remains is owner-blocked: the Linux
+and Windows corpus runs (WP-7.3 and the WP-7.4 cross-host gate, decisions
+1397 and 1415), the owners' clean-room analysis of the hand-over package
+(WP-7.5, `docs/handover/`) and the release (WP-7.7). Integration into
+`org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope** here until the
+owners socialise a complete pass (D14). See
+`docs/decisions/1426-owner-answers-pass-summary.md` (the pass, and every
+owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 `docs/decisions/1300-standard-library-icons-and-scope.md` and
 `docs/roadmap.md`.
 
@@ -49,15 +52,16 @@ here until the owners socialise a complete pass (D14). See
 | `docs/user/` | User documentation: supported syntax, known differences, how to report a problem (WP-7.6, decision 1401) |
 | `docs/handover/` | Hand-over package for the owners' clean-room analysis: disclosures, code map, traceability, licences (WP-7.5, decision 1407) |
 | `testdata/corpus/manifest.csv` | Pinned corpus file list (checked in) |
-| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
+| `testdata/corpus/baseline/` | `scorecard.json` (committed ratchet baseline, with the platform it was approved on, decision 1421), `exceptions.md` (oracle-ok files not scored, accepted losses, per-tier accepted failures) and `review/` (gate and owner review lists for the viewer, references only; decisions 1366 and 1375) |
 | `testdata/corpus/src/`, `testdata/corpus/official/` | Fetched corpus files and oracle output — **git-ignored** |
 | `tools/corpus/` | `fetch.py`, `build_manifest.py`, `merge_scorecards.py` (tests: `python3 tools/corpus/test_merge_scorecards.py`), `compare_hosts.py` (tests: `python3 tools/corpus/test_compare_hosts.py`), `corpus_common.py` (Python 3, stdlib only) |
+| `tools/java-test-support/` | Shared Java test support compiled into `core` and `conformance` from their POMs (not a module): `HostIdentity` (the corpus host id and platform block, moved here from conformance), the `FontEvidence` JUnit extension that logs `FONT-EVIDENCE ` lines when a font-dependent test fails (decision 1419) and its auto-detection resources |
 | `tools/oracle/` | Oracle runner script, outside the Maven reactor (process tests: `python3 tools/oracle/test_oracle_common.py`) |
 | `tools/review/` | `build.py` (static side-by-side review viewer, `--list` samples, failing/exception filter) and `make_sample.py` (regenerates `testdata/corpus/baseline/review/`); tests: `cd tools/review && python3 -m unittest` |
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Built-in font metrics: `python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive A --liberation-archive B` (two local pinned release archives, never downloaded by the tool; decisions 1395, 1396). Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
-| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI, conformance tooling (see plan §6.1) |
+| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423), conformance tooling (see plan §6.1) |
 | `.github/workflows/ci.yml` | CI: `./mvnw verify` on push and PR (Temurin 17) |
 | `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
 
@@ -127,12 +131,12 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). Without the corpus, `./mvnw verify` prints
-1154 tests in `core` (17 skipped), 7 in `cli` and 138 in `conformance`
-(12 skipped), all passing; the skipped ones are the corpus tests, which run
-when `UML_CORPUS_DIR` is set, or in `core` when the checkout holds
-`testdata/corpus/src/` (then 1 skipped in `core` and 1 in `conformance`).
-Counts as of decision 1409 (re-measured at `9ae20d7b`); they grow with each work
-package. If you see anything
+1196 tests in `core` (17 skipped), 48 in `cli` and 155 in `conformance`
+(12 skipped), all passing, and no `FONT-EVIDENCE ` line; the skipped ones are
+the corpus tests, which run when `UML_CORPUS_DIR` is set, or in `core` when the
+checkout holds `testdata/corpus/src/` (then 1 skipped in `core` and 1 in
+`conformance`). Counts as of decision 1426 (measured at `f0d703f3`); they grow
+with each work package. If you see anything
 else, investigate before attributing it — it may be environmental or
 pre-existing. Confirm against a clean checkout or `HEAD` before calling it
 a regression.
@@ -164,6 +168,10 @@ conformance test classpath. Image-free error cases have no T3 measurement.
 Each corpus run also writes `target/conformance/digests-corpus*.json` (the SHA-256 of every SVG ours produces) and
 records its host id; on another host than the committed baseline's, T0 and T1 must be identical and T2/T3 are ratcheted
 (with the same T3 near-miss rules) only against `testdata/corpus/baseline/hosts/<host id>.json` (decision 1397). The
+committed baseline carries the full platform of the macOS reference host (`oracle.host`, re-approved at `f0d703f3`), so
+host ids decide; `--approve` and `--approve-host` refuse a run with incomplete platform information, and only a baseline
+approved before decision 1397 is matched the legacy way, with a `BASELINE-WITHOUT-PLATFORM` note (decision 1421). The
+T3 near-miss band is one unit in the last stored decimal, 0.0001 at 0.90 (decision 1422). The
 built-in font metrics corpus report (`-Dconformance.builtInFontMetrics=true`, decision 1396) writes its scorecards and
 digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builtin`; it is never ratcheted or approved
 (`merge_scorecards.py --target` on that folder checks coverage only), and `compare_hosts.py` compares two runs of the same mode only (byte differences expected for `jdk`, none allowed for
@@ -171,6 +179,11 @@ digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builti
 `merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
 file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. The corpus must be
 present first: `python3 tools/corpus/fetch.py`, then `tools/oracle/run corpus` (needs `plantuml`).
+
+When a font-dependent test fails, the shared `FontEvidence` extension prints the measurements it saw next to the
+expected ones on lines containing `FONT-EVIDENCE ` (search the Maven or CI log for that string), and writes a run file
+under `target/font-evidence/` of the failing module; a passing build prints none (decision 1419). Assertions are
+unchanged; Linux CI stays red until the cross-platform work (decision 1414 item 5).
 
 ### Scoped — one module
 
@@ -227,7 +240,8 @@ adds missing headers. See `docs/decisions/0001-build-scaffold.md`.
 ## Run
 
 The thin CLI (`org.hl7.fhir.uml.cli`) renders files; how to build and run
-it is in `docs/user/README.md`.
+it, and its options (`--built-in-font-metrics`, `--clock`, one option per
+`Limits` setting, decision 1423), are in `docs/user/README.md`.
 
 ---
 

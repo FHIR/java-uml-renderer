@@ -1,5 +1,8 @@
 # 1409 Status after the M7 hardening round, and the owner decisions it leaves
 
+Status: the owners answered the questions below in [decision 1414](1414-owner-answers-after-m7.md); the pass that
+carried them out, and what is still open, is summarised in [decision 1426](1426-owner-answers-pass-summary.md).
+
 Date 2026-12-05. Documentation session from dev `5dc0b0dd` ("Merge the cross-platform readiness port (decision 1397)").
 No application code changed and the oracle was not run. This record summarises the round that followed the owner
 answers of [decision 1392](1392-owner-answers-after-m5-round-3.md), records the status documents brought up to date
