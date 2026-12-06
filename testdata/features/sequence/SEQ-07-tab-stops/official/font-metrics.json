@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 63, "checked": 13, "agreed": 13, "multiLine": 0, "emFraction": 0, "noTextLength": 50}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a_tab_both.svg", "sha256": "890d75994e43c01eed351d1bb7fda7802f204cb60cd2ad4521afd0e7955da455", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query Orders", 1, 84.423828125]
+    ]},
+    {"name": "b_tab_lead.svg", "sha256": "da0c7ca8323ec52267387e38781e8a2a5fb84bea9d683844bff0ce8a1c81c183", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query Orders", 1, 84.423828125]
+    ]},
+    {"name": "c_tab_trail.svg", "sha256": "0c06568a05251fdf170a2188f7f9dbca6042d5864f9798681e96ab1f0ef2b613", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query Orders", 1, 84.423828125]
+    ]},
+    {"name": "d_plain.svg", "sha256": "7240e9de8a1886db22537369b352279e0853eeb5bd71ebc098b10e46e9692270", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query Orders", 1, 84.423828125]
+    ]},
+    {"name": "e_tab_mid.svg", "sha256": "7c42f7fcc351edf988ab30b3d4827530e3088aa42262aab72d6b83e64d38616f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query", 1, 37.52099609375],
+      ["Orders", 1, 42.78955078125]
+    ]},
+    {"name": "f_two_spaces.svg", "sha256": "b62e6e228950179f284892393cba8f07889dda9e881ccc0be47f8bb8eb6a7eee", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["Query  Orders", 1, 88.537109375]
+    ]},
+    {"name": "g_tab_note.svg", "sha256": "4085d373d788247af744b28efe771e7c044072d101fba023c8be9c00dc1e2524", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["abc", 1, 22.02001953125]
+    ]},
+    {"name": "h_title_tab.svg", "sha256": "f015ab2b2dafeaa2761897b261835831074b016565f65ebb4990da346a35cd9e", "runs": [
+      ["Lab flow title", 2, 94.91015625],
+      [" ", 2, 4.6142578125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "i_title_plain.svg", "sha256": "2899b6e77835a7c18f6bf3333466959e23b7925ee34b50a779835feb76f8696c", "runs": [
+      ["Lab flow title", 2, 94.91015625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "j_title_tab_inline.svg", "sha256": "aef36825f8717b0a528a8a324b6b03bc141bbe3c59800d3bebe0e37b6bb144ab", "runs": [
+      ["Lab flow title", 2, 94.91015625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "k_title_two_tabs.svg", "sha256": "2d6e0cc6bb5e55b68b862d496c835f739ed9c606076f6a309673650dc6f80878", "runs": [
+      ["One tab", 2, 56.7177734375],
+      ["Two tabs", 2, 66.390625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]}
+  ]
+}

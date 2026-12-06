@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.conformance.svg;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -37,6 +38,9 @@ import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.compare.TierResult;
 import org.hl7.fhir.uml.conformance.compare.Tolerances;
 import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
+import org.hl7.fhir.uml.text.FontMetricsSidecarFixture;
+import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -87,6 +91,141 @@ class SvgFontEvidenceTest {
     assertTrue(evidence.contains("nominalHeight=16.488 nominalReference(spec:") &&
         evidence.contains("nominalAscent=13.535 nominalReference(spec:"), evidence);
     assertTrue(!evidence.contains("height=16.488 expected") && !evidence.contains("ascent=13.535 expected"), evidence);
+  }
+
+  private static final String NO_TEXT_LENGTH = """
+      <svg><text x="1" y="%s" font-family="sans-serif" font-size="14">Alice</text></svg>
+      """;
+
+  private String officialEvidence(double widthDelta, java.util.List<String> host, boolean tamper) throws Exception {
+    Path official = directory.resolve("case").resolve("official");
+    Path expected = FontMetricsSidecarFixture.write(official, "a.svg", NO_TEXT_LENGTH.formatted(13), widthDelta, host);
+    if (tamper) {
+      Files.writeString(expected, NO_TEXT_LENGTH.formatted(12));
+    }
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    return SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, expected), new JdkTextMeasurer());
+  }
+
+  @Test
+  void aBoundSidecarRecoversTheAdvanceAndClassifiesTheImage() throws Exception {
+    String evidence = officialEvidence(1.5, FontMetricsSidecarFixture.OTHER_HOST, false);
+    JdkTextMeasurer m = new JdkTextMeasurer();
+    FontSpec font = new FontSpec("sans-serif", 14, false, false);
+    String source = "sidecar(provenance=remeasured host=fixture-host)";
+    assertTrue(evidence.contains("expected text=\"Alice\" family=\"sans-serif\" style=plain size=14.0 width="
+        + (m.width("Alice", font) + 1.5) + " expected(reference: " + source + ") height=" + m.lineHeight(font)
+        + " expected(reference: " + source + ") ascent=" + m.ascent(font) + " expected(reference: " + source + ")"),
+        evidence);
+    assertFalse(evidence.contains("advance not recovered"), evidence);
+    assertTrue(evidence.contains(" fontClassification=font-difference measurements=1 referenced=1 unreferenced=0 "
+        + "differing=1 sameFontEnvironment=none referenceHost=fixture-host"), evidence);
+  }
+
+  @Test
+  void aMatchingImageIsADefectOnlyWhenEveryRunHasAReferenceAndNoRasterTierFailed() throws Exception {
+    Path official = directory.resolve("case").resolve("official");
+    Path expected = FontMetricsSidecarFixture.write(official, "a.svg", NO_TEXT_LENGTH.formatted(13), 0,
+        FontMetricsSidecarFixture.OTHER_HOST);
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    SvgFontEvidence.Pair pair = new SvgFontEvidence.Pair("a.svg", actual, expected);
+    String evidence = SvgFontEvidence.describe(pair, new JdkTextMeasurer());
+    assertTrue(evidence.contains(" fontClassification=defect measurements=1 referenced=1 unreferenced=0 differing=0"),
+        evidence);
+    evidence = SvgFontEvidence.describe(pair, new JdkTextMeasurer(), true);
+    assertTrue(evidence.contains(" fontClassification=inconclusive measurements=1 referenced=1 unreferenced=0 "), evidence);
+    assertTrue(evidence.contains("raster scores also depend on glyph shapes"), evidence);
+    Files.writeString(actual, NO_TEXT_LENGTH.formatted(14).replace("</svg>", "<text font-size=\"14\">Zed</text></svg>"));
+    evidence = SvgFontEvidence.describe(pair, new JdkTextMeasurer());
+    assertTrue(evidence.contains(" fontClassification=inconclusive measurements=2 referenced=1 unreferenced=1 "),
+        evidence);
+  }
+
+  @Test
+  void aSidecarOfOtherBytesIsReportedUnusedAndTheEvidenceReadsAsBefore() throws Exception {
+    String evidence = officialEvidence(1.5, FontMetricsSidecarFixture.OTHER_HOST, true);
+    assertTrue(evidence.contains("width=unavailable(reason: SVG omits textLength; advance not recovered)"), evidence);
+    assertTrue(evidence.contains("height=unavailable(reason: stored SVG does not record its measured line height)"),
+        evidence);
+    assertTrue(evidence.contains(" sidecar=unused(reason: \"digest-mismatch: SVG SHA-256 "), evidence);
+    assertFalse(evidence.contains("fontClassification") || evidence.contains("expected(reference:"), evidence);
+  }
+
+  @Test
+  void aSnapshotGetsTheOfficialReferenceBesideItsOwnFields() throws Exception {
+    Path official = directory.resolve("official");
+    FontMetricsSidecarFixture.write(official, "a.svg", NO_TEXT_LENGTH.formatted(13), 1.5,
+        FontMetricsSidecarFixture.OTHER_HOST);
+    Path ours = Files.createDirectory(directory.resolve("ours"));
+    Path snapshot = Files.writeString(ours.resolve("a.svg"), NO_TEXT_LENGTH.formatted(13));
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, snapshot),
+        new JdkTextMeasurer());
+    assertTrue(evidence.contains("height=unavailable(reason: snapshot SVG does not record its measured line height)"),
+        evidence);
+    assertTrue(evidence.contains(" reference width=") && evidence.contains("referenceRun(official image \"a.svg\", "
+        + "same text and font)"), evidence);
+    assertTrue(evidence.contains(" fontClassification=font-difference"), evidence);
+  }
+
+  @Test
+  void aSnapshotIsClassifiedByItsOwnOfficialImageNotTheWholeFolder() throws Exception {
+    // b.svg's label differs on this host, but the snapshot a.svg only shares a.svg's text, which measures alike
+    Path official = directory.resolve("official");
+    java.util.Map<String, String> svgs = new java.util.LinkedHashMap<>();
+    svgs.put("a.svg", NO_TEXT_LENGTH.formatted(13));
+    svgs.put("b.svg", NO_TEXT_LENGTH.formatted(13).replace("Alice", "Carol"));
+    FontMetricsSidecarFixture.writeAll(official, svgs, java.util.Map.of("b.svg", 1.5),
+        FontMetricsSidecarFixture.OTHER_HOST);
+    Path ours = Files.createDirectory(directory.resolve("ours"));
+    Path snapshot = Files.writeString(ours.resolve("a.svg"), NO_TEXT_LENGTH.formatted(13));
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, snapshot),
+        new JdkTextMeasurer());
+    assertTrue(evidence.contains(" fontClassification=defect measurements=1 referenced=1 unreferenced=0 differing=0"),
+        evidence);
+    assertFalse(evidence.contains("Carol"), evidence);
+  }
+
+  @Test
+  void aSnapshotComparisonCountsTheRunsOfBothComparedSvgsAndOnlyThose() throws Exception {
+    Path official = directory.resolve("official");
+    FontMetricsSidecarFixture.write(official, "a.svg", NO_TEXT_LENGTH.formatted(13), 0,
+        FontMetricsSidecarFixture.OTHER_HOST);
+    Path ours = Files.createDirectory(directory.resolve("ours"));
+    // a label only the snapshot has (the current render lost it) is a measurement without a reference
+    Path snapshot = Files.writeString(ours.resolve("a.svg"),
+        NO_TEXT_LENGTH.formatted(13).replace("</svg>", "<text font-size=\"14\">Zed</text></svg>"));
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, snapshot),
+        new JdkTextMeasurer());
+    assertTrue(evidence.contains(" fontClassification=inconclusive measurements=2 referenced=1 unreferenced=1 "),
+        evidence);
+
+    // labels only the same-name official image has decide nothing when neither compared SVG contains them
+    Path other = directory.resolve("other");
+    Path otherOfficial = other.resolve("official");
+    FontMetricsSidecarFixture.write(otherOfficial, "a.svg", NO_TEXT_LENGTH.formatted(13), 1.5,
+        FontMetricsSidecarFixture.OTHER_HOST);
+    Path otherOurs = Files.createDirectory(other.resolve("ours"));
+    String carol = NO_TEXT_LENGTH.formatted(13).replace("Alice", "Carol");
+    snapshot = Files.writeString(otherOurs.resolve("a.svg"), carol);
+    actual = Files.writeString(directory.resolve("actual2.svg"), carol.replace("y=\"13\"", "y=\"14\""));
+    evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, snapshot), new JdkTextMeasurer());
+    assertFalse(evidence.contains("fontClassification"), evidence);
+  }
+
+  @Test
+  void withoutASidecarTheEvidenceReadsAsBefore() throws Exception {
+    Path expected = Files.writeString(directory.resolve("expected.svg"), NO_TEXT_LENGTH.formatted(13));
+    Path actual = Files.writeString(directory.resolve("actual.svg"), NO_TEXT_LENGTH.formatted(14));
+    String evidence = SvgFontEvidence.describe(new SvgFontEvidence.Pair("a.svg", actual, expected),
+        new JdkTextMeasurer());
+    assertTrue(evidence.contains("width=unavailable(reason: SVG omits textLength; advance not recovered)"), evidence);
+    // the expected side and the image verdict read as before; the measured side may cite a committed feature sidecar
+    String expectedSide = evidence.substring(evidence.indexOf(" expected text="));
+    assertFalse(expectedSide.contains("sidecar") || evidence.contains("fontClassification")
+        || evidence.contains("expected(reference:"), evidence);
   }
 
   @Test

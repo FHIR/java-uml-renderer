@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 43, "checked": 32, "agreed": 32, "multiLine": 0, "emFraction": 0, "noTextLength": 11}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-interface.svg", "sha256": "efbc81f728c3fa8cf158480d1f4948616fcc40478dfa367ee06a7f7d26793a45", "runs": [
+      ["I", 0, 4.033203125]
+    ]},
+    {"name": "b-abstract-class.svg", "sha256": "448e0ff59d8f6d75fa8b87d6ecae76f4fa4a99dc3244f0184faaa04b254da157", "runs": [
+      ["Ab", 0, 18.470703125]
+    ]},
+    {"name": "c-abstract-keyword.svg", "sha256": "7af147643cebf6672486815683dc97cbb79fd4823929a5e46e66b1f191d0c3f0", "runs": [
+      ["Ab2", 0, 27.3232421875]
+    ]},
+    {"name": "d-enum.svg", "sha256": "506a8c0cac0cdc718861ec1ece44df76676d83bd185780ebaeafd403623b1750", "runs": [
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["TWO", 1, 31.705078125]
+    ]},
+    {"name": "e-annotation.svg", "sha256": "94b045c305e5d628f63080b053cb5a2c92bced53fdfcb0d350abb99486d964f2", "runs": [
+      ["An", 1, 18.34765625]
+    ]},
+    {"name": "f-struct.svg", "sha256": "fdeb2a575a438928f91906b5e424421d52fed37e7f33a1c73eb0ff4de4623cb9", "runs": [
+      ["S", 1, 7.5400390625],
+      ["x : int", 1, 39.8466796875]
+    ]},
+    {"name": "g-entity.svg", "sha256": "f9bb3a59713cfe0ee926ea1b353a50b07ac4e2a7580750f1787c4f3e4c584632", "runs": [
+      ["En", 1, 16.2763671875],
+      ["id : int", 1, 44.119140625],
+      ["name : string", 1, 90.1455078125]
+    ]},
+    {"name": "h-exception.svg", "sha256": "79a4906043c134bd9f75b7daf8d14c1579bb8e52fb23b980b1dbbfc31f5da35f", "runs": [
+      ["Ex", 1, 16.173828125]
+    ]},
+    {"name": "i-metaclass.svg", "sha256": "4dc77e10ab349bcf821e8c9db7e8bdfe3873adc06cc983b4a3b8d97e9e2cd1e3", "runs": [
+      ["Mc", 1, 19.2294921875]
+    ]},
+    {"name": "j-stereotype-kind.svg", "sha256": "5049b1a07aa309a2826e26a797c8070dbf32d2131546046e83512a89346ab9fe", "runs": [
+      ["St", 1, 12.7763671875]
+    ]},
+    {"name": "k-protocol.svg", "sha256": "4c2475a000205c45a2f31e94debd8086d79d99c775cc728a26b50b8d03d6cfeb", "runs": [
+      ["Pr", 1, 13.466796875]
+    ]},
+    {"name": "l-class-with-members-all-kinds.svg", "sha256": "f6b9988cd27ce3920552ced2d30b0a459216719851f53fee30367067fd501f9c", "runs": [
+      ["I", 0, 4.033203125],
+      ["m()", 1, 22.17578125],
+      ["Ab", 0, 18.470703125],
+      ["f : int", 1, 36.408203125],
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["En", 1, 16.2763671875],
+      ["id", 1, 12.8583984375],
+      ["name", 1, 37.2900390625]
+    ]},
+    {"name": "m-enum-values-markers.svg", "sha256": "6caa50c2c888059bd84b95b8a5de9b02d3cb938d9d53659f4bcb09ee8c7e76fe", "runs": [
+      ["E", 1, 7.587890625],
+      ["ONE", 1, 28.806640625],
+      ["TWO", 1, 31.705078125]
+    ]},
+    {"name": "n-entity-pk.svg", "sha256": "6fa1a8a1f2ecf7af75e83a02b16d04763d8fbe4e0ddd5e36f04958af5a5c50d2", "runs": [
+      ["Order", 1, 38.9443359375],
+      ["id : int «PK»", 1, 80.0966796875],
+      ["number : string", 1, 105.642578125],
+      ["note : string", 1, 83.1796875]
+    ]},
+    {"name": "o-interface-with-fields.svg", "sha256": "2c305faf5700db63495ac8b43101b20fcf610c54c5378890d638e155ba0eea97", "runs": [
+      ["I", 0, 4.033203125],
+      ["C : int", 1, 40.947265625],
+      ["m()", 1, 22.17578125]
+    ]},
+    {"name": "p-abstract-modifier-class.svg", "sha256": "0b70eb7d13c5ce2d76853aa90a86dc65c8dc384d72cd23d72f1511c4a97a33ab", "runs": [
+      ["Ab", 0, 18.470703125],
+      ["m()", 0, 22.17578125]
+    ]},
+    {"name": "q-kinds-colour.svg", "sha256": "436df965cf80b8501cd3708188f3779cf6e740715f4aaf17565bbe3cce2d83fb", "runs": [
+      ["I", 0, 4.033203125],
+      ["E", 1, 7.587890625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "r-enum-empty.svg", "sha256": "5511358b22e59027d53ab41d820356a32970881c6d14665f6b5e8d2531e730ad", "runs": [
+      ["E", 1, 7.587890625]
+    ]},
+    {"name": "s-entity-empty.svg", "sha256": "effa0ab17bfc14292de5cd64035dd44107a45d09893815d3e863a7f7db7b076f", "runs": [
+      ["En", 1, 16.2763671875],
+      ["En", 1, 16.2763671875]
+    ]}
+  ]
+}

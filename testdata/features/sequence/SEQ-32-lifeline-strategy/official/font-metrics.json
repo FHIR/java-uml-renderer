@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 51, "checked": 1, "agreed": 1, "multiLine": 0, "emFraction": 0, "noTextLength": 50}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-default.svg", "sha256": "64755eb1fb95e4fedd48cf9405f3538b6002e9b3fed0a3d97bf70a026cc55e71", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "b-solid.svg", "sha256": "8114875e4af0027386553015283cf8f58df78aa44e3403fc52a404f75211ce21", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "c-nosolid.svg", "sha256": "f953876a904cf4c76cc7130c4311403ab0576d888b246ec6168705cfca03dc1b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "d-solid-activation.svg", "sha256": "cb70229a0fc804f1c4f4917fb0dbda34027053674149ef960d0c73294ee869b8", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "e-solid-delay.svg", "sha256": "1f09f38a49045b42e25a6a443c01819347c274f861d237d1955718693a389440", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "f-solid-actor.svg", "sha256": "25af7cea94e02d5d4dbf5084c0763dffbe410338e69b266e1a5f92169c13c281", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "g-bad-value.svg", "sha256": "2c6b513b15d26b0268d85cfeb72c906333b9afd017fe71e52aa5044aa70bcb2b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "h-solid-hide-footbox.svg", "sha256": "fb945331f82bd8930c54e0a7df28f5b24ea98d8e33a6eeb49fff52534e3e46d5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "i-solid-create-destroy.svg", "sha256": "29fbe9b10320e685ad1be009a4068e6e5b26cec0710a7702113059229cbbc157", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["C", 0, 9.6865234375],
+      ["mk", 1, 19.73486328125]
+    ]}
+  ]
+}

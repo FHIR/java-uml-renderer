@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 54, "checked": 44, "agreed": 44, "multiLine": 0, "emFraction": 0, "noTextLength": 10}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-widths.svg", "sha256": "3daf05030412b857301f2fbb9e492d3c97858776d21f7a992a8c9e1afaf8d915", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["Medium", 0, 54.4755859375],
+      ["Longer label right here", 0, 155.1826171875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875]
+    ]},
+    {"name": "b-shorthand.svg", "sha256": "b66b7cbf88b52c9f662e8311e552f75f4680e3c9e9dc40c33e6302ffe7546250", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["Alone", 0, 38.7939453125],
+      ["Wide Actor Name", 0, 116.8330078125],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875]
+    ]},
+    {"name": "c-style-awesome.svg", "sha256": "418f6fdb74b12865ee10eed3f1bf575fc315f32b6464310ba241b286ec2c6638", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["Medium", 0, 54.4755859375],
+      ["Longer label right here", 0, 155.1826171875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875]
+    ]},
+    {"name": "d-style-hollow.svg", "sha256": "49215c3de4d1e6751eca5b91fc693ad98bde77370c6636c89bede05c4c4c2959", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["Medium", 0, 54.4755859375],
+      ["Longer label right here", 0, 155.1826171875],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["Three", 0, 38.869140625],
+      ["short", 0, 35.3896484375],
+      ["lines", 0, 31.71875]
+    ]},
+    {"name": "e-business.svg", "sha256": "023acef72d61a27958bec615be4b34883a4212c7af2b4d2045ede0f6c22b3c9c", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["Biz", 0, 20.125],
+      ["Biz2", 0, 28.9775390625]
+    ]},
+    {"name": "f-stereotype.svg", "sha256": "8379cc4252b56362cadb9a5a720f31a697d847f065f9c408937a4e11701613ac", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["«svc»", 1, 36.2236328125],
+      ["Two", 0, 28.2392578125],
+      ["Line", 0, 28.0],
+      ["«svc»", 1, 36.2236328125]
+    ]},
+    {"name": "g-colour.svg", "sha256": "32a0d183e09ea7db9b48cc6d88d74cd02114866fa8e60136960baec92f366efa", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "h-actor-first.svg", "sha256": "3f8fb352602a1e05d471978344f557b6e63b6806c1ddbe4a533a94a5d4ab48aa", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "i-usecase-sketch.svg", "sha256": "2e6bed23bc77c8f4e1ee030a431b165abdf03aed451d57b0b6718f73d1eabf80", "runs": [
+      ["User", 0, 30.365234375],
+      ["Do thing", 0, 58.9052734375]
+    ]},
+    {"name": "j-unquoted-vs-quoted.svg", "sha256": "b98b5a4f6e68a0d0afd33b2b827b68b68a9e0c32a30206c505d330ef56af8b73", "runs": [
+      ["Anchor", 0, 48.53515625],
+      ["Plain", 0, 32.251953125],
+      ["Quoted Name", 0, 93.3857421875],
+      ["Short", 0, 35.79296875]
+    ]}
+  ]
+}

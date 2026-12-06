@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 69, "checked": 16, "agreed": 16, "multiLine": 0, "emFraction": 0, "noTextLength": 53}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": true, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 16.0, "bold": false, "italic": false, "lineHeight": 18.84375, "ascent": 15.46875}
+  ],
+  "images": [
+    {"name": "framed-nested-after.svg", "sha256": "7a89bc92ce2e52fddd1176d7e2a87f73baff53a034d30b6114da1666061feada", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["loop", 1, 29.44677734375],
+      ["[L]", 2, 14.55029296875],
+      ["x", 3, 7.97265625],
+      ["a note left of the third lane, rather wide", 3, 249.564453125],
+      ["loop", 1, 29.44677734375],
+      ["[M]", 2, 18.13818359375],
+      ["y", 3, 6.7919921875]
+    ]},
+    {"name": "framed-note-only.svg", "sha256": "f512dc0719f88f25617f632342a1d59ceb8fe9996824ff588339a0f9d3916f0f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["loop", 1, 29.44677734375],
+      ["[L]", 2, 14.55029296875],
+      ["a note left of the third lane, rather wide", 3, 249.564453125]
+    ]},
+    {"name": "framed-size.svg", "sha256": "610c224afba6c8ecb90dec0ab7d13c451a8115f7d11ecc7cad85089b369eb593", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["loop", 1, 29.44677734375],
+      ["[L]", 2, 14.55029296875],
+      ["x", 3, 7.97265625],
+      ["a note left of the third lane", 4, 209.2734375]
+    ]},
+    {"name": "framed.svg", "sha256": "9bc8834917ea20931073c942a4cb12283d7055f1a7782f6217f7c362eba09e7a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["loop", 1, 29.44677734375],
+      ["[L]", 2, 14.55029296875],
+      ["x", 3, 7.97265625],
+      ["a note left of the third lane, rather wide", 3, 249.564453125]
+    ]},
+    {"name": "note-only.svg", "sha256": "9ff5416e2b92dacc29ba8c4313ae346c5e4a49c0112a7be11a5d35d836035392", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["a note left of the third lane, rather wide", 3, 249.564453125]
+    ]},
+    {"name": "unframed.svg", "sha256": "c0f6f8f76961fc6033c700574c15e8312b859c0b67dcb493c44449583a73c2b5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["x", 3, 7.97265625],
+      ["a note left of the third lane, rather wide", 3, 249.564453125]
+    ]}
+  ]
+}

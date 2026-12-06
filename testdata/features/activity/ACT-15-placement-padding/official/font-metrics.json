@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 23, "checked": 21, "agreed": 21, "multiLine": 0, "emFraction": 0, "noTextLength": 2}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625}
+  ],
+  "images": [
+    {"name": "actions.svg", "sha256": "3276986bdfa03e4b60cb93fd3b1bcbe8bd6a9826ab5beb86f7f937cc99a7c809", "runs": [
+      ["Receive request", 0, 91.154296875],
+      ["Check the", 0, 58.013671875],
+      ["request text", 0, 70.705078125]
+    ]},
+    {"name": "center-aligned.svg", "sha256": "575b7e5036299e7333c81dfed47135c3ac2683ff13b7ab1c385f86097e5b07e8", "runs": [
+      ["Patient or representative", 0, 142.67578125],
+      ["finds an issue", 0, 80.501953125],
+      ["Short", 0, 30.6796875],
+      ["much longer second line", 0, 143.390625]
+    ]},
+    {"name": "center-padding.svg", "sha256": "1649073640ad5637c6b11ad254e28d80f196986d036a483781429ece96ff81c9", "runs": [
+      ["One", 0, 23.455078125],
+      ["two three four", 0, 83.056640625],
+      ["Is it", 1, 19.55078125],
+      ["complete?", 1, 53.775390625],
+      ["yes", 1, 17.48291015625],
+      ["no", 1, 13.58349609375],
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375]
+    ]},
+    {"name": "decision-labels.svg", "sha256": "c92accce6babe3219cd59f3989c5de77f4bb27456a72ef027c276b9ae5e7dc0f", "runs": [
+      ["Request is valid", 1, 83.48291015625],
+      ["yes", 1, 17.48291015625],
+      ["no", 1, 13.58349609375],
+      ["Accept", 0, 39.298828125],
+      ["Reject", 0, 35.244140625]
+    ]},
+    {"name": "down-label.svg", "sha256": "7ca768bdc09cc18de4a0b6f0f4c3ba344fc444b7fc8263ca7836fccfc82a639f", "runs": [
+      ["Finish", 0, 34.3828125],
+      ["yes", 1, 17.48291015625],
+      ["Done?", 1, 32.591796875]
+    ]}
+  ]
+}

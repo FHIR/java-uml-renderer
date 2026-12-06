@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 16, "checked": 10, "agreed": 10, "multiLine": 0, "emFraction": 0, "noTextLength": 6}},
+  "fonts": [
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 15.0, "bold": true, "italic": false, "lineHeight": 17.666015625, "ascent": 14.501953125},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": true, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-table.svg", "sha256": "c8a3eb75335b0d9c05d375634d88c555a5f9c70aa4921a4c495dcb3225e45aeb", "runs": [
+      [" ", 0, 4.11328125],
+      ["a", 0, 7.17919921875],
+      ["b", 0, 8.18212890625],
+      [" ", 0, 4.11328125],
+      [" ", 1, 4.28466796875],
+      ["h", 1, 8.53759765625],
+      ["h2", 1, 17.11328125]
+    ]},
+    {"name": "b-list-heading.svg", "sha256": "b883c6b4dc6a88e0570afa6a7abdb464142b39bf1f474a91693ae5893b69a630", "runs": [
+      ["bullet", 0, 35.87060546875],
+      ["1.", 0, 12.33349609375],
+      ["numbered", 0, 64.44140625],
+      ["Heading", 2, 63.87451171875]
+    ]},
+    {"name": "c-mixed-styles.svg", "sha256": "b2f4a085905d787072375a0012bfdb5fccceb9014d288f8a62654841d89b9fa8", "runs": [
+      ["bold", 1, 29.7578125],
+      ["and", 0, 23.42919921875],
+      ["b2", 1, 17.189453125],
+      ["ital", 3, 19.55712890625],
+      ["two spaces", 0, 69.494140625]
+    ]}
+  ]
+}

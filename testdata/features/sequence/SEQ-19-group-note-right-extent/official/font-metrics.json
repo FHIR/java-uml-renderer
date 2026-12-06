@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 93, "checked": 28, "agreed": 28, "multiLine": 0, "emFraction": 0, "noTextLength": 65}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_right_last_w1.svg", "sha256": "7da95765cd5b85515e150fe79ec814768e82cd04695817b88f5269b87151bc76", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["short text here", 2, 93.90087890625]
+    ]},
+    {"name": "b_right_last_w2.svg", "sha256": "b210102b93d72c81fab516c5143ff2727c8bbd5523238b4124472088ebe81b18", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "c_right_last_nested.svg", "sha256": "30ad035ac2e2dc878c54ebe08f51801efeed1b10c9a4e995bdfbd4dd5f276fda", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["outer", 1, 35.6357421875],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "d_over_last.svg", "sha256": "014fd4df7036362c9d18bf235b074973ddb5a7ac6a2abdbb97c2f5d8a30a9673", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "e_right_first.svg", "sha256": "499b9803f163de08390b80e7bdd58f6490329c75024deac8d349d5bf26d74a67", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "f_right_last_twoline.svg", "sha256": "5789ab0d8c8134b2678116ebfbeb954596adbb1e7f0a79f48a9bb3d93e4a200e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375],
+      ["and a second line that is a little shorter", 2, 247.3046875]
+    ]},
+    {"name": "g_right_last_bar.svg", "sha256": "31c8ccec3004722d1bed6e20b03218d7402f9f99f05b2cbfa57e3527c8d9c5a1", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375],
+      ["ok", 2, 15.58349609375]
+    ]},
+    {"name": "h_right_last_noframe.svg", "sha256": "5af66ce7b863694fcd00a7bedc903650e6961eff45d9f4a5d96f0e6bf73ddc3d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "i_left_first.svg", "sha256": "a01f1f3a9005b348755ee72aa0d4333aef12c4f8d8c8f55ddac3d704afeea78d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "j_left_middle.svg", "sha256": "2357329361c1e9d1a2badb3fb4971a68a78f783b5f2f08333532dbc5a31d821f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["x", 2, 7.97265625],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "k_right_middle_wide.svg", "sha256": "dadf3d3b8de0064c24558764d935c2be664a79ef2159d48c512dfc5a788a1e08", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["x", 2, 7.97265625],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]},
+    {"name": "l_self_right_last.svg", "sha256": "5d44dfcd7a28d872c03293edf903cc9884eb77963fbf33b4daa531f938e4ddf2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["g", 1, 8.57568359375],
+      ["hi", 2, 11.82568359375],
+      ["a self message label", 2, 127.20703125],
+      ["a considerably longer note text for the frame", 2, 284.21630859375]
+    ]}
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 56, "checked": 43, "agreed": 43, "multiLine": 0, "emFraction": 0, "noTextLength": 13}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625}
+  ],
+  "images": [
+    {"name": "blocked-no-label.svg", "sha256": "a06cfc429b3e496bacc7023b81ae55f55bc593fb3ffc46ba33aeba4af75249ec", "runs": [
+      ["A", 0, 8.279296875],
+      ["Yes", 1, 18.58935546875],
+      ["Matched?", 1, 49.81689453125],
+      ["BBBBB", 0, 34.51171875],
+      ["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", 0, 821.25]
+    ]},
+    {"name": "blocked.svg", "sha256": "ca593aca475cf4d286c974056d3c0c60a2463badcfbe65ae83295621e82af929", "runs": [
+      ["A", 0, 8.279296875],
+      ["Yes", 1, 18.58935546875],
+      ["Matched?", 1, 49.81689453125],
+      ["nothing", 1, 41.3896484375],
+      ["BBBBBBBBBB", 0, 69.0234375],
+      ["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", 0, 821.25]
+    ]},
+    {"name": "else-long.svg", "sha256": "279511d1f27138fe5fcb8916818a1f5dd848bc279a4bcd549afb0c0cf50b30a5", "runs": [
+      ["A", 0, 8.279296875],
+      ["Yes", 1, 18.58935546875],
+      ["Matched?", 1, 49.81689453125],
+      ["nothing", 1, 41.3896484375],
+      ["BBBBBBBBBBBBBBBBBBBB", 0, 138.046875],
+      ["Z", 0, 7.25390625]
+    ]},
+    {"name": "else-short.svg", "sha256": "aa8410aeca95024509d19daaca18f6b2137b6f3685754b7f1c1fc0adf870abf4", "runs": [
+      ["A", 0, 8.279296875],
+      ["Yes", 1, 18.58935546875],
+      ["Matched?", 1, 49.81689453125],
+      ["nothing", 1, 41.3896484375],
+      ["BBBBBBBBBB", 0, 69.0234375],
+      ["Z", 0, 7.25390625]
+    ]},
+    {"name": "fork-lane-down-wide.svg", "sha256": "9a48ff5a34b01601f5b26f6083e72ee3366d8f1f7d2238e1354e51a9c6757c96", "runs": [
+      ["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", 0, 1539.84375],
+      ["AAAAAAAA", 0, 66.234375],
+      ["yes", 1, 17.48291015625],
+      ["V?", 1, 11.83251953125],
+      ["no", 1, 13.58349609375],
+      ["RRRRRR", 0, 45.52734375],
+      ["Other", 0, 32.853515625]
+    ]},
+    {"name": "fork-lane-hexagon-wide.svg", "sha256": "58ad047c20b36d09bcee15b3fd671b300bedc1761fd29c82c2d6066d18404c4a", "runs": [
+      ["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", 0, 1539.84375],
+      ["A", 0, 8.279296875],
+      ["yes", 1, 17.48291015625],
+      ["Valid request?", 1, 74.89990234375],
+      ["no", 1, 13.58349609375],
+      ["R", 0, 7.587890625],
+      ["Other", 0, 32.853515625]
+    ]},
+    {"name": "padding.svg", "sha256": "348437a4965081db8b8cc31bfbff4f09d8cad8f87d50a0cc5416b117cd3e26f0", "runs": [
+      ["A", 0, 8.279296875],
+      ["Yes", 1, 18.58935546875],
+      ["Matched?", 1, 49.81689453125],
+      ["nothing", 1, 41.3896484375],
+      ["BBBBBBBBBB", 0, 69.0234375],
+      ["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", 0, 821.25]
+    ]},
+    {"name": "stop-not-beside.svg", "sha256": "af9c78aab9a3096363cb9606cc31e65c1a1d03d31841cc8d2d14787ee30f70db", "runs": [
+      ["Matched?", 1, 49.81689453125],
+      ["Yes", 1, 18.58935546875],
+      ["nothing", 1, 41.3896484375],
+      ["A", 0, 8.279296875],
+      ["BBBBBBBBBB", 0, 69.0234375],
+      ["Z", 0, 7.25390625]
+    ]},
+    {"name": "two-actions-not-beside.svg", "sha256": "aeac66860492725658d4a2dc4b0e58160bd3ad826637ef302be085352321a217", "runs": [
+      ["Matched?", 1, 49.81689453125],
+      ["Yes", 1, 18.58935546875],
+      ["nothing", 1, 41.3896484375],
+      ["A", 0, 8.279296875],
+      ["BBBBBBBBBB", 0, 69.0234375],
+      ["CC", 0, 16.60546875],
+      ["Z", 0, 7.25390625]
+    ]}
+  ]
+}

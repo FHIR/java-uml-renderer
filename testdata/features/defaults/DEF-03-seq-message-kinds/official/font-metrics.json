@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 53, "checked": 36, "agreed": 36, "multiLine": 0, "emFraction": 0, "noTextLength": 17}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": true, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "monospace", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.1328125, "ascent": 12.06689453125}
+  ],
+  "images": [
+    {"name": "a-arrows.svg", "sha256": "dc9a69ac0f8613aeb7c17d9f49c26121d20bebd77e88f5db290854538b472868", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["solid", 1, 30.31005859375],
+      ["dotted", 1, 41.31689453125],
+      ["thin", 1, 24.755859375],
+      ["thin dotted", 1, 70.18603515625],
+      ["half upper", 1, 64.89208984375],
+      ["half lower", 1, 62.2197265625],
+      ["lost", 1, 23.232421875],
+      ["circle", 1, 33.39501953125],
+      ["both", 1, 29.09765625],
+      ["reversed", 1, 53.904296875],
+      ["reversed dotted", 1, 99.33447265625],
+      ["self", 1, 22.4072265625],
+      ["self dotted", 1, 67.83740234375],
+      ["red", 1, 20.744140625],
+      ["bold", 1, 28.107421875],
+      ["dashed", 1, 45.48095703125]
+    ]},
+    {"name": "b-inout.svg", "sha256": "8e2bb8f5a5e1afe6c44262ca9b07168953c084b94a67d3c3df738fdccaad8a2f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["from left", 1, 54.97705078125],
+      ["to right", 1, 47.07421875],
+      ["to left", 1, 37.603515625],
+      ["from right", 1, 64.44775390625],
+      ["short", 1, 32.86181640625]
+    ]},
+    {"name": "c-labels.svg", "sha256": "d3ec829a0b35f6c8da42122d63b34ba43dcc810864109a890065faf35927fd02", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["one line", 1, 50.2353515625],
+      ["two", 1, 22.8642578125],
+      ["lines", 1, 29.453125],
+      ["with", 1, 26.70458984375],
+      ["bold", 2, 29.7578125],
+      ["and", 1, 23.42919921875],
+      ["italic", 3, 29.9736328125],
+      ["mono", 4, 31.306640625],
+      ["and", 1, 23.42919921875],
+      ["it", 3, 8.6201171875],
+      ["and", 1, 23.42919921875],
+      ["b", 2, 8.61376953125]
+    ]},
+    {"name": "d-return.svg", "sha256": "9c4f2b7881e49ae11df08e15e586573da082aa9102319bc40684c0538fe3d532", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["call", 1, 21.353515625],
+      ["inner", 1, 32.45556640625],
+      ["done", 1, 31.47802734375],
+      ["finished", 1, 50.48291015625]
+    ]}
+  ]
+}

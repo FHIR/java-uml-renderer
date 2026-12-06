@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 12, "checked": 8, "agreed": 8, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "case.svg", "sha256": "25ee1de12b60856484f72f56f7b8e2f1273f3864f70a7e875c79c8772113367a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["a​b​c zero-width space", 1, 136.54443359375],
+      ["zero‍joiner", 1, 64.3271484375],
+      ["soft­hyphen", 1, 70.6748046875],
+      ["combíined decomposed and composed é", 1, 258.52099609375],
+      ["keycap 1️⃣ and ⚠️ and ❤️", 1, 144.1298828125],
+      ["marks ‎ ‏ ‪ ⁦ ⁩ ⁠", 1, 63.5400390625],
+      ["narrow no-break", 1, 102.984375],
+      ["em en thin ideographic　done", 1, 200.46533203125]
+    ]}
+  ]
+}

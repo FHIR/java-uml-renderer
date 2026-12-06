@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 23, "checked": 19, "agreed": 19, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-multipliers.svg", "sha256": "e29a4b37927a179520ca99b902fac5bfdc3affc4a931cbc2f527d023d7ea1484", "runs": [
+      ["A", 0, 9.6591796875],
+      ["half", 0, 25.6142578125],
+      ["one and a half", 0, 96.9541015625],
+      ["two", 0, 24.623046875],
+      ["two point zero", 0, 99.0185546875],
+      ["three", 0, 35.2529296875],
+      ["point five", 0, 64.052734375],
+      ["two dot", 0, 51.7001953125]
+    ]},
+    {"name": "b-invalid-forms.svg", "sha256": "2e502f5b2e3da1e9c75d82beece2a17645dd9605862ef7ae2d8f608198173dde", "runs": [
+      ["A", 0, 9.6591796875],
+      ["<&plus*> star", 0, 97.712890625],
+      ["<&plus*abc> letters", 0, 138.578125],
+      ["<&plus*-1> negative", 0, 146.111328125],
+      ["<&plus*+2> signed", 0, 137.07421875],
+      ["<&plus*1e1> exponent", 0, 161.5947265625],
+      ["<&plus*2*3> two stars", 0, 158.3544921875]
+    ]},
+    {"name": "c-zero.svg", "sha256": "dcc919938c4c3a95a5071e8e59952a2bd046976bceac204b44ddd61b3edd0b38", "runs": [
+      ["A", 0, 9.6591796875],
+      ["before", 0, 43.88671875],
+      ["zero", 0, 30.1533203125],
+      ["after", 0, 31.6435546875]
+    ]},
+    {"name": "d-large.svg", "sha256": "747eba3f81992708db253823f284eef3da29c6bcb676e0c01f72bbd803f621a2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["plain", 0, 33.3251953125],
+      ["ten", 0, 21.724609375],
+      ["plain", 0, 33.3251953125]
+    ]}
+  ]
+}

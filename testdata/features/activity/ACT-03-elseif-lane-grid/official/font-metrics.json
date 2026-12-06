@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 432, "checked": 180, "agreed": 180, "multiLine": 0, "emFraction": 0, "noTextLength": 252}},
+  "fonts": [
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "grid-llll.svg", "sha256": "844589c6417547543f3ace0bb2683f70398475b75ef4cb092965435f609a2ce6", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lllm.svg", "sha256": "42ac2b1125bffb0482d40db81d7dd1856d5e3fd6fc42b91bdcf2d1b8ba46f859", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llls.svg", "sha256": "614c05d9db0a9f0f9c4119e706d94f897d6498735a70e5cf5da8aef2300aa2f9", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llml.svg", "sha256": "5bb88cde58cfb65d9ee156f06bafd13acefdad8b58936ca30fb1c164b7b2b156", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llmm.svg", "sha256": "f8214a11bad902e116830dba1a5a6e4dd0fcc4356363eb9ed80d6836a941d759", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llms.svg", "sha256": "391dbe62ad37b19cf146406d660fc3ba0e4d454d97e94e79574d9943332fdb18", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llsl.svg", "sha256": "8d7a28640d0b324715741ffc7bbde67215bde876177004e005aeb3ab006a442d", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llsm.svg", "sha256": "11ca99bed98fb735e7cc46eb2d95e420222e9ea3cab7e9a62302994276342726", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-llss.svg", "sha256": "cb76060cf08150e4397ad11a5ed79dfb99da8970da8c1e9ad2839c2dba2393ce", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmll.svg", "sha256": "87f307901a02847636c00519b27760a22cf07e08752195f4c552fe3ca4e8bc04", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmlm.svg", "sha256": "68f7e8973eeb250c099eed04c5bf614addc84e54f8cd600ecd6b486ef9d09ee1", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmls.svg", "sha256": "fb97b88bdf89570b24f1b0c0d571b2963d227db44fdac88d57ee0a6dd17c3f09", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmml.svg", "sha256": "b09afc481e25a992e139b74642de849ef41c7b9aa62730b62fb0fa3feb328890", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmmm.svg", "sha256": "3cc1fe09cd979afb20613c5f25dabcf56923d6ef27cead7c0cb0cd4a80403875", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmms.svg", "sha256": "cb69742fdd19ea1014b87d6bc2c321b365f349f42fa38c7af4b1b6d3d815ec69", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmsl.svg", "sha256": "894baac3820a2fbd958898a071974449e051f3095a135fa8e7dfac6fd2bf088b", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmsm.svg", "sha256": "3d82ff8a47fc92addf03ebd5a75f134d5ad8332c08ddc9772ee7f9b0b4a72455", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lmss.svg", "sha256": "e08d5ae573b64c1c65d69c3a8d9b8f88558880bd8f21b8ed2daf8c22b3e9e9e9", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsll.svg", "sha256": "a3ea6b83b5d3157ba756bb184a38d655331e23a6d700dac34db0331055df463a", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lslm.svg", "sha256": "60a6d4dc1f40d80757b325d62a4e327198fac2d803a2faa86aa38b7c8f13aa93", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsls.svg", "sha256": "1e685a88cf2a57406f3089b8624333cb727c7c5556dc692ea6ad8a6b44bee8d6", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsml.svg", "sha256": "3de5c03bee5d76c202b704edc368f75cf1bac2dfbc2d9dffafc17c161ca9be94", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsmm.svg", "sha256": "a7ed820a14ac0290daa2d612f38d38b9b4827b13bbfd26982c7c5b4c482794e0", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsms.svg", "sha256": "bc49174e08b44e804f3c9e524da02d8108292431291021eea14cdbfde86dbb46", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lssl.svg", "sha256": "335694c94aaf030e00d471d30409a0f25cd1cef879fce4004cea378c856111c4", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lssm.svg", "sha256": "e58fe78edd985226995543a1984ae1f0fe211ac45d93e38168769a4c1e7cd032", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-lsss.svg", "sha256": "b06e5ca97accf8fead7208a56b23fa934f31bf0cce563c0ace03fc0eceffd5a7", "runs": [
+      ["a", 0, 6.07470703125],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slll.svg", "sha256": "88b324bc6c4fd7c710fc13ba6f506f1f560b102b98be1a5821a1fbea3789e246", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-sllm.svg", "sha256": "a70eacc7563122bdd39e5568cca872e2dfd7a65f1f6715e0f75724c762219b05", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slls.svg", "sha256": "72147f4aa847c26d6bb64716b4b7a8ab89e36fabf2a8eba94da2aef58b532b13", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slml.svg", "sha256": "1704d9be295180d4d666819e63449aa61bdb0423f443540ef3f16c651713827b", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slmm.svg", "sha256": "654776af0914130a4e37c8af305929da383397553bd3c14d608ca174a361b8ee", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slms.svg", "sha256": "4d896213e3f25c709308aa63e0213ab10871d00c9cbd55cb69880243b4b9f573", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slsl.svg", "sha256": "58f10bc980f11983f7304fcbaefa3e59d977dd58f6cbee63828059117d7bb7c9", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slsm.svg", "sha256": "21d52168215087bda777de9b14d39a0c526f475e4fced001049a5efb24623aa5", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-slss.svg", "sha256": "07a6a91d2e0a6b66725db4344a43a14576111365db8627f8dd599ef63b53ce2a", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A really quite long condition text here?", 0, 207.603515625],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smll.svg", "sha256": "a436252ae467253feb9bfa45fbfdfe2e0291aa7d63afb15c24cd2e6ee7a884ba", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smlm.svg", "sha256": "f9560fa5043a5421beb434ced92c1c026763a50d1f254ffd836ecbadda99a076", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smls.svg", "sha256": "ed8069ecf1101cd5594c003d61db95c7d6d61b95ab771e6258ec4952ada26677", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smml.svg", "sha256": "35aa4f15a732920acb112e8d23578388c8a538f0678ed718b3a4498122714bce", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smmm.svg", "sha256": "37551ecf8d58dfe4c30d2f835907fb17d23cae46c1b5259551ed530a87baa93b", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smms.svg", "sha256": "95c28ebb686f4762c06cdbf5356907c81f9499a10cf7846217aaa2ec53229e29", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smsl.svg", "sha256": "6f9798aa1c4b4657f1e33dad9a65111bf8cb6dfc3fd72c07b3f2734979f809c9", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smsm.svg", "sha256": "40896db927639e941a3767a5e92e8dd50e35378343c4f962a368aa6d15e3857f", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-smss.svg", "sha256": "00313325b7c72b3414cb7ff47d82f91846cbd5be9ca7dbb995a98e7216558c8a", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["A medium condition?", 0, 112.986328125],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssll.svg", "sha256": "dbf4e55bcad3cc0a9c8475915efb835fbe23bf52000ac06c434f543a14800401", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-sslm.svg", "sha256": "2748cbd9dfae7709b766018b161f7bb0decea6b39c46bf7959b0e03ab2965e87", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssls.svg", "sha256": "9c89b5bfb5eb4b03ee5942e6784b73a0557529070d81231f012c35e10c52d694", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssml.svg", "sha256": "2bff73e20f28dd27927b47f84375a9158cf3e2b3d8cd21cd487089a5e44916c4", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssmm.svg", "sha256": "39cc836607b4ec96f3132c90576ceb50327b086e44a4ba74141b1d7e793a4b63", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssms.svg", "sha256": "8f72bebf61bb5035211741a16a0db42af16ed17a8ae3d71ded8ab82d2050654d", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A medium action text", 1, 125.80078125],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-sssl.svg", "sha256": "82c2324573885ed54c513a0e496f85b27a8f6d3ad725d36e7fafacb147d539d0", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A really quite long action text goes here ok", 1, 251.8359375],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-sssm.svg", "sha256": "303cc0a8bd1b6b9c6ea5e0f551a161564373da8a0f353c8e0f1f3029d6f2a7ce", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A medium action text", 1, 125.80078125],
+      ["E", 1, 6.50390625]
+    ]},
+    {"name": "grid-ssss.svg", "sha256": "8c04dec6564f8abd2fb9bd069887607a4689dcd97b015fc40d6e7d9bc32a75a9", "runs": [
+      ["a", 0, 6.07470703125],
+      ["C?", 0, 12.25146484375],
+      ["A", 1, 8.279296875],
+      ["b", 0, 6.92333984375],
+      ["C?", 0, 12.25146484375],
+      ["c", 0, 5.63427734375],
+      ["A", 1, 8.279296875],
+      ["E", 1, 6.50390625]
+    ]}
+  ]
+}

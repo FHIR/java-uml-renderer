@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import javax.xml.parsers.ParserConfigurationException;
@@ -39,7 +40,10 @@ import org.hl7.fhir.uml.conformance.compare.Scorecard;
 import org.hl7.fhir.uml.conformance.compare.SuiteRunner;
 import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.text.FontEvidence;
+import org.hl7.fhir.uml.text.FontMetricsSidecar;
 import org.hl7.fhir.uml.text.FontSpec;
+import org.hl7.fhir.uml.text.JdkTextMeasurer;
+import org.hl7.fhir.uml.text.SvgTextRuns;
 import org.hl7.fhir.uml.text.TextMeasurer;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -85,7 +89,8 @@ public final class SvgFontEvidence {
         var diagnostics = ratchetImages(run, drops);
         report.details("ratchet suite=" + run.scorecard().suite + host(run) + " droppedImages=" + diagnostics.size(),
             () -> diagnostics.entrySet().stream()
-                .map(entry -> entry.getValue() + " " + describe(entry.getKey(), measurer)).iterator());
+                .map(entry -> entry.getValue() + " " + describe(entry.getKey(), measurer,
+                    entry.getValue().startsWith("tier=T3"))).iterator());
       });
     }
     return regressions;
@@ -151,6 +156,11 @@ public final class SvgFontEvidence {
   }
 
   static String describe(Pair pair, TextMeasurer measurer) {
+    return describe(pair, measurer, false);
+  }
+
+  /** As {@link #describe(Pair, TextMeasurer)}; {@code raster} for a T3 record, whose verdict cannot be {@code defect}. */
+  static String describe(Pair pair, TextMeasurer measurer, boolean raster) {
     String id = "image=" + FontEvidence.quoted(pair.name());
     boolean measuredExists = Files.isRegularFile(pair.measured());
     boolean expectedExists = Files.isRegularFile(pair.expected());
@@ -162,10 +172,12 @@ public final class SvgFontEvidence {
       Element actual = SvgExtractor.parse(now).getDocumentElement();
       Element expected = SvgExtractor.parse(then).getDocumentElement();
       boolean snapshot = pair.expected().getParent().getFileName().toString().equals("ours");
+      Sidecar sidecar = Sidecar.of(pair.expected(), snapshot);
       return id + " canvas measured " + attributes(actual, List.of("width", "height", "viewBox"))
           + " expected " + attributes(expected, List.of("width", "height", "viewBox"))
           + " firstElement=" + firstElement(actual, expected) + " "
-          + firstText(actual, expected, measurer, oracleFontList(pair.expected(), snapshot), snapshot);
+          + firstText(actual, expected, measurer, oracleFontList(pair.expected(), snapshot), snapshot, sidecar)
+          + sidecar.classification(measurer, actual, expected, raster);
     } catch (IOException | SAXException | ParserConfigurationException | RuntimeException e) {
       return id + " unreadable=" + e.getClass().getSimpleName();
     }
@@ -210,46 +222,122 @@ public final class SvgFontEvidence {
     return names;
   }
 
+  /**
+   * The font-metrics sidecar evidence for one expected SVG (decision 1433): for an official SVG, its own sidecar runs
+   * when the sidecar is bound to the SVG's bytes; for an {@code ours/} snapshot, the runs of the official image with
+   * the same name, looked up by text and font. No sidecar adds nothing to the evidence.
+   */
+  record Sidecar(FontMetricsSidecar.Binding binding, boolean snapshot) {
+    static Sidecar of(Path expected, boolean snapshot) {
+      if (snapshot) {
+        Path official = expected.toAbsolutePath().getParent().resolveSibling("official").resolve(expected.getFileName());
+        return new Sidecar(Files.isRegularFile(official) ? FontMetricsSidecar.bind(official)
+            : new FontMetricsSidecar.Binding(FontMetricsSidecar.Status.ABSENT, "no official image", null, null), true);
+      }
+      return new Sidecar(FontMetricsSidecar.bind(expected), false);
+    }
+
+    Optional<FontMetricsSidecar.References.Reference> run(int index, String text, FontSpec font) {
+      Optional<FontMetricsSidecar.Run> run = snapshot ? binding.find(text, font) : binding.run(index, text, font);
+      return run.map(r -> FontMetricsSidecar.References.Reference.of(r, binding));
+    }
+
+    /** One run of a compared SVG: its text and font (null when unreadable). */
+    private record RunKey(String text, FontSpec font) {}
+
+    /**
+     * The verdict over the runs of the two compared SVGs, or why the sidecar is not used; empty without a sidecar.
+     * Each text and font that occurs in the measured or the expected SVG is one measurement, compared with the bound
+     * image's run of the same text and font when there is one (for a snapshot, the official image of the same name)
+     * and counted as a measurement without a reference otherwise, as is a run without a readable font. Runs of the
+     * official image that neither compared SVG contains are not used.
+     */
+    String classification(TextMeasurer measurer, Element actual, Element expected, boolean raster) {
+      if (!binding.bound()) {
+        return binding.status() == FontMetricsSidecar.Status.ABSENT || snapshot ? ""
+            : " sidecar=unused(reason: " + FontEvidence.quoted(binding.unusedReason()) + ")";
+      }
+      if (!(measurer instanceof JdkTextMeasurer jdk)) {
+        return "";
+      }
+      List<FontMetricsSidecar.References.Reference> refs = new ArrayList<>();
+      int unreferenced = 0;
+      Set<RunKey> seen = new java.util.HashSet<>();
+      for (Element side : List.of(expected, actual)) {
+        for (SvgTextRuns.Run r : SvgTextRuns.read(side)) {
+          if (!seen.add(new RunKey(r.text(), r.font()))) {
+            continue;
+          }
+          Optional<FontMetricsSidecar.Run> run = r.font() == null ? Optional.empty() : binding.find(r.text(), r.font());
+          if (run.isPresent()) {
+            refs.add(FontMetricsSidecar.References.Reference.of(run.get(), binding));
+          } else {
+            unreferenced++;
+          }
+        }
+      }
+      FontMetricsSidecar.Comparison c = FontMetricsSidecar.Comparison.of(
+          FontMetricsSidecar.Comparison.measure(refs, jdk), unreferenced, raster);
+      return c == null ? "" : " " + c.describe();
+    }
+  }
+
   private static String firstText(Element actual, Element expected, TextMeasurer measurer, String referenceHash,
-      boolean snapshot) {
-    NodeList a = actual.getElementsByTagName("text");
-    NodeList b = expected.getElementsByTagName("text");
+      boolean snapshot, Sidecar sidecar) {
+    List<Element> a = SvgTextRuns.textElements(actual); // the sidecar's run indexes
+    List<Element> b = SvgTextRuns.textElements(expected);
     List<String> geometry = List.of("x", "y", "font-size");
-    int count = Math.max(a.getLength(), b.getLength());
+    int count = Math.max(a.size(), b.size());
     for (int i = 0; i < count; i++) {
-      Element x = (Element) a.item(i);
-      Element y = (Element) b.item(i);
+      Element x = i < a.size() ? a.get(i) : null;
+      Element y = i < b.size() ? b.get(i) : null;
       if (x == null) {
-        return "firstText=" + i + " measured=missing expected " + textAttributes(y, geometry, referenceHash, snapshot);
+        return "firstText=" + i + " measured=missing expected "
+            + textAttributes(y, i, geometry, referenceHash, snapshot, sidecar);
       }
       if (y == null || !x.getTextContent().equals(y.getTextContent()) || !differences(x, y).isEmpty()) {
-        return "firstText=" + i + " " + textComparison(x, y, geometry, measurer, referenceHash, snapshot);
+        return "firstText=" + i + " " + textComparison(x, y, i, geometry, measurer, referenceHash, snapshot, sidecar);
       }
     }
     return count == 0 ? "firstText=none(reason: SVG has no text elements)"
-        : "firstText=unchanged " + textComparison((Element) a.item(0), (Element) b.item(0), geometry, measurer,
-            referenceHash, snapshot);
+        : "firstText=unchanged " + textComparison(a.get(0), b.get(0), 0, geometry, measurer,
+            referenceHash, snapshot, sidecar);
   }
 
-  private static String textComparison(Element actual, Element expected, List<String> geometry, TextMeasurer measurer,
-      String referenceHash, boolean snapshot) {
+  private static String textComparison(Element actual, Element expected, int index, List<String> geometry,
+      TextMeasurer measurer, String referenceHash, boolean snapshot, Sidecar sidecar) {
     FontSpec font = font(actual);
     String width = actual.hasAttribute("textLength") ? actual.getAttribute("textLength")
         : Double.toString(measurer.width(actual.getTextContent(), font)) + " (remeasured)";
     return FontEvidence.measurement(actual.getTextContent(), font, measurer, width) + " " + attributes(actual, geometry)
-        + " expected " + (expected == null ? "missing" : textAttributes(expected, geometry, referenceHash, snapshot));
+        + " expected " + (expected == null ? "missing"
+            : textAttributes(expected, index, geometry, referenceHash, snapshot, sidecar));
   }
 
-  private static String textAttributes(Element text, List<String> geometry, String referenceHash, boolean snapshot) {
+  private static String textAttributes(Element text, int index, List<String> geometry, String referenceHash,
+      boolean snapshot, Sidecar sidecar) {
     FontSpec font = font(text);
+    Optional<FontMetricsSidecar.References.Reference> ref = sidecar.run(index, text.getTextContent(), font);
+    // An official SVG's own sidecar run is the JDK's measurement of that run on the oracle host. A snapshot's
+    // reference comes from an official run with the same text and font, so it is reported beside the snapshot's
+    // fields rather than as them.
+    Optional<FontMetricsSidecar.References.Reference> own = snapshot ? Optional.empty() : ref;
     String width = text.hasAttribute("textLength")
         ? "width=" + value(text, "textLength") + " expected(derived: SVG textLength)"
-        : "width=unavailable(reason: SVG omits textLength; advance not recovered)";
+        : own.map(r -> "width=" + r.metrics().width() + " expected(reference: " + r.sidecar().label() + ")")
+            .orElse("width=unavailable(reason: SVG omits textLength; advance not recovered)");
     String source = snapshot ? "snapshot SVG" : "stored SVG";
+    String vertical = own.map(r -> " height=" + r.metrics().lineHeight() + " expected(reference: "
+            + r.sidecar().label() + ") ascent=" + r.metrics().ascent() + " expected(reference: " + r.sidecar().label()
+            + ")")
+        .orElse(" height=unavailable(reason: " + source + " does not record its measured line height)"
+            + " ascent=unavailable(reason: " + source + " does not record its measured ascent)");
+    String beside = ref.filter(r -> snapshot || text.hasAttribute("textLength"))
+        .map(r -> " " + FontMetricsSidecar.referenceFields(r, true)
+            + (snapshot ? " referenceRun(official image " + FontEvidence.quoted(r.image()) + ", same text and font)" : ""))
+        .orElse("");
     return "text=" + FontEvidence.quoted(text.getTextContent()) + " " + FontEvidence.font(font) + " " + width
-        + " height=unavailable(reason: " + source + " does not record its measured line height)"
-        + " ascent=unavailable(reason: " + source + " does not record its measured ascent)"
-        + " " + attributes(text, geometry) + " " + nominalVertical(font, referenceHash);
+        + vertical + beside + " " + attributes(text, geometry) + " " + nominalVertical(font, referenceHash);
   }
 
   private record ReferenceMetrics(double heightPerPx, double ascentPerPx, String source) {}
@@ -290,23 +378,7 @@ public final class SvgFontEvidence {
   }
 
   private static FontSpec font(Element text) {
-    String family = firstFontFamily(text.getAttribute("font-family"));
-    String size = text.getAttribute("font-size").replaceFirst("px$", "");
-    return new FontSpec(family.isEmpty() ? "sans-serif" : family, size.isEmpty() ? 13 : Double.parseDouble(size),
-        Set.of("bold", "700").contains(text.getAttribute("font-weight")),
-        text.getAttribute("font-style").equals("italic"));
-  }
-
-  private static String firstFontFamily(String css) {
-    String family = css.strip();
-    if (!family.isEmpty() && (family.charAt(0) == '"' || family.charAt(0) == '\'')) {
-      int close = family.indexOf(family.charAt(0), 1);
-      if (close > 0) {
-        return family.substring(1, close).strip();
-      }
-    }
-    int comma = family.indexOf(',');
-    return comma < 0 ? family : family.substring(0, comma).strip();
+    return SvgTextRuns.font(text);
   }
 
   private static String attributes(Element e, List<String> names) {

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 11, "checked": 6, "agreed": 6, "multiLine": 0, "emFraction": 0, "noTextLength": 5}},
+  "fonts": [
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "label-first-in-branch.svg", "sha256": "75090a1e0a8423520f6719c09b3d5353eeb821f2b03b876f9f1fc773d2588143", "runs": [
+      ["C?", 0, 12.25146484375],
+      ["no", 0, 13.58349609375],
+      ["yes", 0, 17.48291015625],
+      ["X", 1, 7.51171875],
+      ["B", 1, 6.90234375],
+      ["Z", 1, 7.25390625]
+    ]},
+    {"name": "missing-endif.svg", "sha256": "198239c605c935e9aa67e721e3dd1c95d8215087ae37de9199cad2e0a2a83b51", "runs": [
+      ["C?", 0, 12.25146484375],
+      ["no", 0, 13.58349609375],
+      ["yes", 0, 17.48291015625],
+      ["X", 1, 7.51171875],
+      ["B", 1, 6.90234375]
+    ]}
+  ]
+}

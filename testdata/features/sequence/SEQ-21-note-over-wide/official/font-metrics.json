@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 40, "checked": 16, "agreed": 16, "multiLine": 0, "emFraction": 0, "noTextLength": 24}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_actor_left.svg", "sha256": "ae2da6f1744a630129ae16161d72efdf1db819c3e1eaf9c84298c8c8330a99a4", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hi", 1, 11.82568359375],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]},
+    {"name": "b_participant_left.svg", "sha256": "7925bc73863a0924d56ff2aa8157fd4705bf12ae8ac7abff7455a5237f855581", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hi", 1, 11.82568359375],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]},
+    {"name": "c_long_name_left.svg", "sha256": "e1baf81c433387b7b3cbb6126da4cc652ccf7cae178bd5c5adf4c1050bebf194", "runs": [
+      ["A very long participant name here", 0, 230.5078125],
+      ["B", 0, 8.052734375],
+      ["A very long participant name here", 0, 230.5078125],
+      ["B", 0, 8.052734375],
+      ["hi", 1, 11.82568359375],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]},
+    {"name": "d_three.svg", "sha256": "a8a3736b7c2e146486307b2d217597f937d5006c126058c03898cd56fec3b886", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["hi", 1, 11.82568359375],
+      ["hi", 1, 11.82568359375],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]},
+    {"name": "e_note_right_of_last.svg", "sha256": "b3b65c6ddb4c7b1af84382268b742476ad13b3f3baefd51423a111203748f33b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hi", 1, 11.82568359375],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]},
+    {"name": "f_two_notes.svg", "sha256": "b2350e9eb533fc6bd312a9cc71839857ec8b899a0d9d1900cb18ee8ceb1eadad", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hi", 1, 11.82568359375],
+      ["Short note", 1, 65.5078125],
+      ["A wide note over the second participant that is longer than the gap", 1, 423.56005859375]
+    ]}
+  ]
+}

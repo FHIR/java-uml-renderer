@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 33, "checked": 21, "agreed": 21, "multiLine": 0, "emFraction": 0, "noTextLength": 12}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-before-after.svg", "sha256": "5077d4155f547414b20530ebb252cbcaf8789e2099366a3fa62b4556b78dd1e2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["plain", 0, 33.3251953125],
+      ["after", 0, 31.6435546875],
+      ["before", 0, 43.88671875],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["x", 0, 8.5859375],
+      ["y", 0, 7.314453125]
+    ]},
+    {"name": "b-adjacent.svg", "sha256": "0d0f02c3dfc78375a2ca6c87a36ca1c8726d394bcd2ae72e679491f89cd6baef", "runs": [
+      ["A", 0, 9.6591796875],
+      [" ", 0, 4.4296875],
+      [" ", 0, 4.4296875]
+    ]},
+    {"name": "c-icon-only.svg", "sha256": "f257ee6d2b610ecea4df8809054ebf8c296674e86900c9976393a2b9cbaffcf2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["plain", 0, 33.3251953125],
+      ["plain", 0, 33.3251953125]
+    ]},
+    {"name": "d-spaces.svg", "sha256": "c8697a4499e45e45c7275a991e8724be33b39b08c8892e94582e00e97c6a38b5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["one space", 0, 68.16796875],
+      ["two spaces", 0, 74.83984375],
+      ["three spaces", 0, 85.4697265625],
+      ["trailing", 0, 48.2548828125]
+    ]},
+    {"name": "e-corpus-icons.svg", "sha256": "7aff8b1b7302607b8f44696b23e3c9fa8dae0eaf460fecc2a9260e0844cf85cf", "runs": [
+      ["A", 0, 9.6591796875],
+      ["plus", 0, 28.68359375],
+      ["text", 0, 26.8583984375],
+      ["layers", 0, 39.7578125],
+      ["list", 0, 20.466796875],
+      ["ellipses", 0, 50.8251953125],
+      ["person", 0, 46.7646484375],
+      ["link-intact", 0, 71.17578125],
+      ["calendar", 0, 57.708984375],
+      ["check", 0, 39.0126953125],
+      ["clock", 0, 35.1708984375]
+    ]},
+    {"name": "f-hide-circle.svg", "sha256": "a5095f069cb4bec90206de18f6fda25bad5c7ca1a1f0b28b8f8a3d07f91162a4", "runs": [
+      ["A", 0, 9.6591796875],
+      ["who", 0, 28.0751953125],
+      ["when", 0, 35.9638671875]
+    ]}
+  ]
+}

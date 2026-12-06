@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 9, "checked": 8, "agreed": 8, "multiLine": 0, "emFraction": 0, "noTextLength": 1}},
+  "fonts": [
+    {"family": "Verdana", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.583984375, "ascent": 12.064453125}
+  ],
+  "images": [
+    {"name": "block-case.svg", "sha256": "fdb82036f7d7384adbe7ec7a55a0c89fdbb3ae8cedd3a1ceef1433afc0b24057", "runs": [
+      ["case", 0, 26.859375]
+    ]},
+    {"name": "block-extension.svg", "sha256": "9c58adba28438c064cc35baff31ef4a88405b902ba9bd91dfe708ea064d551b9", "runs": [
+      ["extension", 0, 58.142578125]
+    ]},
+    {"name": "block-once.svg", "sha256": "ec4d49b1be78906ceab811cfec3ac99eda220af7541573202fbc2ccbd5ceeb39", "runs": [
+      ["once", 0, 28.27734375]
+    ]},
+    {"name": "block-plain.svg", "sha256": "4292e2525e576ea649c19c2503c96545afb5fac140581159c870e1b434c4dbbd", "runs": [
+      ["plain", 0, 28.86328125]
+    ]},
+    {"name": "block-spaces.svg", "sha256": "0490e2a5e4b9095a13c77d201c84126c85edda58e0fa97b1fdeac3fcf5dae345", "runs": [
+      ["spaces", 0, 40.587890625]
+    ]},
+    {"name": "block-subfile.svg", "sha256": "efd1ab9d8624002e583d843d9c33145a4091d6af7df7a906dda27c907e28edee", "runs": [
+      ["style", 0, 28.5234375],
+      [" ", 0, 4.21875],
+      ["only", 0, 25.271484375]
+    ]},
+    {"name": "block-twice.svg", "sha256": "b83da4db54113a39917ec2d8902d3bf6327c1dcd29c4f19abb6af2ca67177d34", "runs": [
+      ["twice", 0, 31.2421875]
+    ]}
+  ]
+}

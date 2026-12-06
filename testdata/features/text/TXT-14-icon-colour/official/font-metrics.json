@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 22, "checked": 16, "agreed": 16, "multiLine": 0, "emFraction": 0, "noTextLength": 6}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "monospace", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.296875, "ascent": 12.9951171875}
+  ],
+  "images": [
+    {"name": "a-colour-tags.svg", "sha256": "ef4162bfeb7434364626d480f6e7bf2886bd2adf69b0912c8dde8d5bf95e289d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["default", 0, 47.4619140625],
+      ["red tag", 0, 48.466796875],
+      ["green", 0, 38.74609375],
+      ["font colour", 0, 74.935546875],
+      ["text", 0, 26.8583984375],
+      [" ", 0, 4.4296875],
+      ["icon outside", 0, 83.2548828125]
+    ]},
+    {"name": "b-skinparam-font-colour.svg", "sha256": "7c9560dc38746bf5e14dd8581f99c987b24320d3b1f4061ed64746f9ab164e2c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["blue attribute", 0, 92.2919921875],
+      ["red", 0, 22.33984375]
+    ]},
+    {"name": "c-link.svg", "sha256": "4a4750939f68920d6d1aa609f44fda9e4290567727e77e42edff5db6e3c42c4f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["link", 0, 24.96484375],
+      ["link2", 0, 33.8173828125]
+    ]},
+    {"name": "d-styles.svg", "sha256": "f97d0bdb4fb4e39d22e3e323fcc9df9d5cdf71393de513b8015591636e9439b1", "runs": [
+      ["A", 0, 9.6591796875],
+      ["bold", 1, 32.046875],
+      ["italic", 2, 32.279296875],
+      ["underline", 0, 64.298828125],
+      ["strike", 0, 38.130859375],
+      ["mono", 3, 33.71484375]
+    ]},
+    {"name": "e-class-font-colour.svg", "sha256": "d34c32d0b3056941228aeb774be06a864d00040142bf5f4c804194dd5bd3432f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["member icon", 0, 89.2158203125]
+    ]}
+  ]
+}

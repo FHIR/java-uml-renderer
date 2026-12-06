@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 19, "checked": 13, "agreed": 13, "multiLine": 0, "emFraction": 0, "noTextLength": 6}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": true, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "Verdana", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.583984375, "ascent": 12.064453125}
+  ],
+  "images": [
+    {"name": "a-archimate-keyword.svg", "sha256": "00ba47727750fda133318fea8d51a8d58a209a1f0285dbf441183feb5cb3da13", "runs": [
+      ["Business Process", 0, 114.4267578125],
+      ["Node", 0, 35.5537109375]
+    ]},
+    {"name": "b-archimate-colours.svg", "sha256": "ab3f1ee5171e87a579b5f96de81ce5bf78ab8d94090deb3de3ac7b8742de7a3d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["«implementation-work-package»", 1, 227.19921875],
+      ["E", 0, 7.587890625],
+      ["F", 0, 7.505859375]
+    ]},
+    {"name": "c-stdlib-macro.svg", "sha256": "97b6f06e5a67774d7e42a248e4e1742b22e43da635487028d8056ada33854dd4", "runs": [
+      ["Evidence", 2, 53.6015625],
+      ["Treatment", 2, 62.7421875],
+      ["defines", 2, 43.130859375]
+    ]},
+    {"name": "d-colour-names-on-rectangle.svg", "sha256": "70f06a61ee9d7469579ee526078845548738a6036a487d7fb5ba58b3c7e32c5f", "runs": [
+      ["Business", 0, 58.6865234375],
+      ["Application", 0, 76.849609375],
+      ["Technology", 0, 78.490234375],
+      ["Motivation", 0, 71.490234375],
+      ["Strategy", 0, 55.31640625],
+      ["Physical", 0, 53.8740234375],
+      ["Implementation", 0, 106.859375]
+    ]}
+  ]
+}

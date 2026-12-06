@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 47, "checked": 27, "agreed": 27, "multiLine": 0, "emFraction": 0, "noTextLength": 20}},
+  "fonts": [
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "a.svg", "sha256": "3189fbb760c4e5fcee7119c300bb5be1d71fd4a4625b9096fcd4560699973d4c", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["C", 1, 8.302734375],
+      ["one", 0, 19.7119140625],
+      ["three", 0, 27.69873046875],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "b.svg", "sha256": "93fd7c7ee9d8368e7194034e37158c234bbcaa2d67fb3a972f4d721546adb213", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["one", 0, 19.7119140625],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "c.svg", "sha256": "8e90a8cd6c8258850c39aa6d59e5a55896ea95e8d6e40ad5aac68378c5e5ab92", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["Z", 1, 7.25390625],
+      ["one", 0, 19.7119140625],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "d.svg", "sha256": "d1b024fedeac24de30d94a9af68091a6548c25d2915b3ae72aaf467289e369c7", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A1", 1, 15.8671875],
+      ["A2", 1, 15.8671875],
+      ["B", 1, 6.90234375],
+      ["After", 1, 28.775390625],
+      ["one", 0, 19.7119140625],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "e.svg", "sha256": "42251dff8fd9d5d3dc7aa4db3267bc8041dcd8e2e3907cfa51befea9a4d61aee", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["only", 0, 22.51025390625]
+    ]},
+    {"name": "f.svg", "sha256": "e5d60c5baa62543f288d32f3f91f12c5666f9d82ee1d509e7353ad3d9b4bdb1e", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["one", 0, 19.7119140625],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "g.svg", "sha256": "93fd7c7ee9d8368e7194034e37158c234bbcaa2d67fb3a972f4d721546adb213", "runs": [
+      ["Test?", 0, 27.4462890625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["one", 0, 19.7119140625],
+      ["two", 0, 19.3466796875]
+    ]},
+    {"name": "h.svg", "sha256": "c915a5f6d100d57f87e00cb4aee4e9f0fced4e70158de9c76c55c53a2f6cacf7", "runs": [
+      ["A very long test condition?", 0, 142.00634765625],
+      ["A", 1, 8.279296875],
+      ["B", 1, 6.90234375],
+      ["a long case label", 0, 89.06884765625],
+      ["b", 0, 6.92333984375]
+    ]},
+    {"name": "i.svg", "sha256": "7e974e773b683fa1a4f60afe0baf96bcdf70fb52552fa55e7679b96452097f1c", "runs": [
+      ["An error has occurred", 1, 127.265625],
+      ["PlantUML (1.2026.10) has crashed.", 1, 203.091796875]
+    ]},
+    {"name": "j.svg", "sha256": "fefd28e272c4b3c57397e0d26ed8e40c4ca4e3fb0a5557e7d688b285e53c9a57", "runs": [
+      ["T", 0, 6.95556640625],
+      ["x", 0, 6.74609375]
+    ]}
+  ]
+}

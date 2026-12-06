@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 67, "checked": 14, "agreed": 14, "multiLine": 0, "emFraction": 0, "noTextLength": 53}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "monospace", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.640625, "ascent": 9.2822265625}
+  ],
+  "images": [
+    {"name": "a-across.svg", "sha256": "cf18d686e5343b59b945413d11036d668b3987b7767cbc353b662d1702d374ed", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["spans all", 1, 55.4912109375]
+    ]},
+    {"name": "b-hnote.svg", "sha256": "f4ece73514ab33333b4458c44f146be935e59ed6cd648ef79367722602d26402", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["hex note", 1, 55.5546875]
+    ]},
+    {"name": "c-rnote.svg", "sha256": "3398ff919aeb06c3407ca66249ecde482db619b20b5ffe553c38b0d4083b04f2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["rect note", 1, 56.3544921875]
+    ]},
+    {"name": "d-aligned.svg", "sha256": "bdd1ff07d8757a956c9545e29ba92220165658350cf52b3a3430e7db85aef277", "runs": [
+      ["The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.", 2, 577.96875],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["first", 1, 25.34619140625],
+      ["parallel", 1, 46.3759765625]
+    ]},
+    {"name": "e-across-multiline.svg", "sha256": "53bcb675453b8ff7bc5ac7f776a11b3c964d9de1c90354d4990cc422d864fe62", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["line1", 1, 31.04638671875],
+      ["line2", 1, 31.04638671875]
+    ]},
+    {"name": "f-rnote-over.svg", "sha256": "2ba12e80e4ded4d80f59877af0a5640fbef835ea83aae2a55e916c1db5feaa53", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["r over", 1, 36.70849609375]
+    ]},
+    {"name": "g-hnote-multiline.svg", "sha256": "c6a250f522db02f5a1f156e43e3c23be934bb08461345258a8051856b6a65a0d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["first", 1, 25.34619140625],
+      ["second", 1, 44.763671875]
+    ]},
+    {"name": "h-aligned-over.svg", "sha256": "d4e4e7d7d2cf70aa652e85bd1a4a8b44508c2b79eb628001a5ef290d2f6108c7", "runs": [
+      ["The leading '/' note-merge syntax is deprecated; use '&' to place notes on the same row instead.", 2, 577.96875],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["first", 1, 25.34619140625],
+      ["second", 1, 44.763671875]
+    ]},
+    {"name": "i-colour-variants.svg", "sha256": "eda503bf7e7d764d0e76d330200b7a60840665c5909053b10681892555d891b8", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["h", 1, 8.06787109375],
+      ["r", 1, 5.3193359375]
+    ]}
+  ]
+}

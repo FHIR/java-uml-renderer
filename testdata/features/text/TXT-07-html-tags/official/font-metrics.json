@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 20, "checked": 6, "agreed": 6, "multiLine": 0, "emFraction": 0, "noTextLength": 14}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": true, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 20.0, "bold": false, "italic": false, "lineHeight": 23.5546875, "ascent": 19.3359375},
+    {"family": "serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 14.94873046875, "ascent": 11.58447265625}
+  ],
+  "images": [
+    {"name": "case.svg", "sha256": "31e4c14ff639cc6f695516cf42452735f69ea53180af9ace17c2b6cae1430fb6", "runs": [
+      ["Alice", 0, 32.7236328125],
+      ["Bob", 0, 25.4638671875],
+      ["Alice", 0, 32.7236328125],
+      ["Bob", 0, 25.4638671875],
+      ["b", 1, 8.61376953125],
+      [" ", 2, 4.11328125],
+      ["i", 3, 3.7578125],
+      [" ", 2, 4.11328125],
+      ["u", 2, 8.06787109375],
+      [" ", 2, 4.11328125],
+      ["s", 2, 6.626953125],
+      [" ", 2, 4.11328125],
+      ["w", 2, 10.0166015625],
+      ["r", 2, 5.3193359375],
+      [" ", 2, 4.11328125],
+      ["y", 2, 6.7919921875],
+      [" ", 2, 4.11328125],
+      ["big", 4, 30.83984375],
+      [" ", 2, 4.11328125],
+      ["serif", 5, 23.09912109375]
+    ]}
+  ]
+}

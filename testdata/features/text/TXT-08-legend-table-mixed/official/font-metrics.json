@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 55, "checked": 22, "agreed": 22, "multiLine": 0, "emFraction": 0, "noTextLength": 33}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 18.0, "bold": true, "italic": false, "lineHeight": 21.19921875, "ascent": 17.40234375},
+    {"family": "sans-serif", "size": 16.0, "bold": true, "italic": false, "lineHeight": 18.84375, "ascent": 15.46875},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-text-around.svg", "sha256": "5598ab7002f07c804db90b1838c9b5c2f1c3c517c96507e49b2f8704e9e3c5a3", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Title line", 0, 58.994140625],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["trailing line", 0, 77.2666015625]
+    ]},
+    {"name": "b-heading.svg", "sha256": "a203d57fd281bad66613e5dcdec698a6011dc91d48b42c2859a3c3b243861394", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Heading", 1, 76.6494140625],
+      ["Sub", 2, 30.25],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375]
+    ]},
+    {"name": "c-heading-rows.svg", "sha256": "935ec2a1f123ac3078313f0ddc4ce2b9ea7fc6c1e832654bd4c69860a41c475a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Legende", 1, 77.73046875],
+      ["      ", 0, 26.578125],
+      ["Abgeleitet", 0, 69.166015625],
+      ["     ", 0, 22.1484375],
+      ["Modul", 0, 42.205078125]
+    ]},
+    {"name": "d-two-tables.svg", "sha256": "63222b87881053abe32ae3565b1f443156b01a02760f2db4b2bf2c083c293949", "runs": [
+      ["A", 0, 9.6591796875],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["c", 0, 7.1708984375],
+      ["d", 0, 8.8115234375],
+      ["text between", 0, 88.2109375],
+      ["e", 0, 7.7998046875],
+      ["f", 0, 5.1474609375]
+    ]},
+    {"name": "e-adjacent-tables.svg", "sha256": "0cc2d157ab057d036b1d63ae927b55a6de37144a3e0bd58471170721f53d354c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["a", 0, 7.7314453125],
+      ["text", 0, 26.8583984375],
+      ["b", 0, 8.8115234375]
+    ]},
+    {"name": "f-rule-and-list.svg", "sha256": "d87aad8b17a2781c1f1cac01f5a70b5c09556e367d9d33edc15059a1faeb074d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Heading", 1, 76.6494140625],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["item", 0, 30.1533203125]
+    ]},
+    {"name": "g-rule-forms.svg", "sha256": "791a72570feb186ea6274a4b6855a528cc09bd949fe663e0fd2d795d68fbc717", "runs": [
+      ["A", 0, 9.6591796875],
+      ["a", 0, 7.7314453125],
+      ["--", 0, 16.201171875],
+      ["b", 0, 8.8115234375],
+      ["---", 0, 24.3017578125],
+      ["c", 0, 7.1708984375],
+      ["d", 0, 8.8115234375],
+      ["-", 0, 8.1005859375],
+      ["e", 0, 7.7998046875],
+      ["-", 0, 8.1005859375],
+      ["----", 0, 32.40234375],
+      ["f", 0, 5.1474609375],
+      ["g", 0, 8.7294921875],
+      ["h", 0, 8.6884765625]
+    ]},
+    {"name": "h-bold-header-notes.svg", "sha256": "f67120e4381fa1f5f82a1c0e1dfdb538d6f558771001c3210ee239088bcad226", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Notes", 3, 41.494140625],
+      ["- first", 0, 39.826171875],
+      ["Key", 3, 26.3046875],
+      ["colour", 3, 45.4453125],
+      ["meaning", 3, 62.1865234375],
+      [" ", 0, 4.4296875],
+      ["pink", 0, 29.7294921875]
+    ]}
+  ]
+}

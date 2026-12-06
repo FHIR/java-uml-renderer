@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 16, "checked": 9, "agreed": 9, "multiLine": 0, "emFraction": 0, "noTextLength": 7}},
+  "fonts": [
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-title-header-footer-caption.svg", "sha256": "6688e118c0f055dfba89b0fc7c38ef45a3cd313d13c716f1d580721cdd933ae4", "runs": [
+      ["hdr", 0, 16.591796875],
+      ["Title", 1, 32.6416015625],
+      ["A", 2, 9.6591796875],
+      ["cap", 2, 23.7138671875],
+      ["ftr", 0, 11.5087890625]
+    ]},
+    {"name": "b-legend.svg", "sha256": "0953936bfa9292b68618e2a8330788c1ef6e05d14b5975a304e6154302faedf4", "runs": [
+      ["A", 2, 9.6591796875],
+      ["in legend", 2, 63.041015625],
+      ["second line", 2, 77.21875]
+    ]},
+    {"name": "c-note.svg", "sha256": "b666eb0499d12edc9ff188b5e7fa1716a2f32d4a6a877a7f810fb2c90dcbaa00", "runs": [
+      ["A", 2, 9.6591796875],
+      ["note one", 3, 55.5673828125],
+      ["multi", 3, 32.58251953125]
+    ]},
+    {"name": "d-relation-label.svg", "sha256": "218208ac0436a46d5cec5c4c6ccf508fad63afef626638d245a758570453765e", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["label", 3, 30.11962890625],
+      ["(", 3, 4.2275390625],
+      [")", 3, 4.2275390625]
+    ]}
+  ]
+}

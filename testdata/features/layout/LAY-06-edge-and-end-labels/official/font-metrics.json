@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 99, "checked": 26, "agreed": 26, "multiLine": 0, "emFraction": 0, "noTextLength": 73}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 24.0, "bold": false, "italic": false, "lineHeight": 28.265625, "ascent": 23.203125}
+  ],
+  "images": [
+    {"name": "a-none.svg", "sha256": "626e0b9e840be06fc8a305bce3671d2af4b7c82ffc6cc7caf6d14e85e62a8664", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "b-short.svg", "sha256": "95dc86ef521d5c7b3f26c1eae9be8be8746a80058c3feda627c0be0c250e83fb", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "c-long.svg", "sha256": "5082c35f63147d26b73d34d52c27ecb676d0eeef15dbbaa07d590b0b34461806", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["a rather long label to test width", 1, 199.21484375]
+    ]},
+    {"name": "d-two-lines.svg", "sha256": "95d3f41fbd90027f739bf0c68fa2ce66ba5f13680c5dc6228e7ce64bfdf3c24e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["line one", 1, 50.2353515625],
+      ["line two", 1, 49.8037109375]
+    ]},
+    {"name": "e-three-lines.svg", "sha256": "619ba9aba553ca2f76069c96e7416c99fea1c1f79229de4ccc3d45e13837425b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["one", 1, 23.2958984375],
+      ["two", 1, 22.8642578125],
+      ["three", 1, 32.73486328125]
+    ]},
+    {"name": "f-ltr-none.svg", "sha256": "c1de9b6ef58cc1cb0896783386db503e227096edd572682580e27fc35252c3ae", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "g-ltr-short.svg", "sha256": "9fedb5522eb745993207e928f6bb154cd4836a77899c99295524d253fe871542", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "h-ltr-long.svg", "sha256": "a18ff87fa109332d527376480c3e85e42e880794241c3e227e6b0b90d0dc8bf7", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["a rather long label to test width", 1, 199.21484375]
+    ]},
+    {"name": "i-ltr-two-lines.svg", "sha256": "04bca64f28926cabf6feebbca69f7a689f4a337828a62397ec69daecd7bfbb2c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["line one", 1, 50.2353515625],
+      ["line two", 1, 49.8037109375]
+    ]},
+    {"name": "j-fan-labels.svg", "sha256": "f7804828d9441dfa9665e4f76f4d0085bba0c9c00ce370266b58ec4893c39c88", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["l1", 1, 11.97802734375],
+      ["label number two", 1, 110.22705078125],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "k-end-labels.svg", "sha256": "37a6c6c33ad8c1a00b89b17ab8113d9250a34ed137b71beaf16676bd26b27d9f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["0..*", 1, 22.7119140625],
+      ["1", 1, 8.22021484375]
+    ]},
+    {"name": "l-end-labels-wide.svg", "sha256": "eaf78901157e1cf6e3ca0725bc54209a5f84ba610562c8afa57960cdfbcf3281", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["0..*_wide_label", 1, 95.03076171875],
+      ["1..11111", 1, 57.5478515625]
+    ]},
+    {"name": "m-both.svg", "sha256": "ce445f4c98c578f7db95c088bf38d6c96e91b051c7e61ee1d3762bbc0a9246bd", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["label", 1, 30.11962890625],
+      ["*", 1, 6.26513671875],
+      ["1", 1, 8.22021484375]
+    ]},
+    {"name": "n-end-labels-ltr.svg", "sha256": "53de2cc4a1a5e15eee6700e7891d57e95503cc5f1de574c8bcd045ce5ef00f8a", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["0..*", 1, 22.7119140625],
+      ["1", 1, 8.22021484375]
+    ]},
+    {"name": "o-chain.svg", "sha256": "da395d3b9b0324e74d7b3b1e5299401719e94c88eae7235ec4f62a2b5d634a70", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "p-hint-right-label.svg", "sha256": "12127afc564fcc6cc6b161dd4f9211d7736c1ef4509c5c688b7b2b66d679be89", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["label", 1, 30.11962890625]
+    ]},
+    {"name": "q-same-rank-label.svg", "sha256": "7ecf84b6d433bac9a2e036d35534298c07db0c1d20140e826240451bb5c68cac", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["label", 1, 30.11962890625]
+    ]},
+    {"name": "r-direction-arrow.svg", "sha256": "a3fa2a8aaacf2e477e389f443517e826940672261d4c61588ed762e78e4a4033", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["label", 1, 30.11962890625],
+      ["label", 1, 30.11962890625]
+    ]},
+    {"name": "s-arrow-font.svg", "sha256": "6b2ff20bc6a30ae5ea69896dca1dd486c3042e2de2773a5655f65be9ae096501", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 2, 14.71875]
+    ]},
+    {"name": "t-label-skip.svg", "sha256": "218d3e29e7201734562cbf2a3ad38106c81c5c8dbc99df1353ad7a9a7fc066c3", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["skip label", 1, 60.39794921875]
+    ]},
+    {"name": "u-two-labels-same-rank.svg", "sha256": "e7065afcbefcf015b23f5840dcf0e51925d76a8f871c8d526631bb840a624699", "runs": [
+      ["R", 0, 8.8525390625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["first label", 1, 59.5791015625],
+      ["second label", 1, 78.99658203125]
+    ]},
+    {"name": "v-label-length-2.svg", "sha256": "b8e5d0c306f3ab352934164f6c6ec4b2929e016b0d5a2f81f397d545ada3cf9f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "w-label-length-3.svg", "sha256": "ce7cdc20c760e8b03bf6d37ccbc0c2674f50b0985e0080b075b294d5d49e570d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625]
+    ]},
+    {"name": "x-label-and-end.svg", "sha256": "ff64403211ebedf2f7e2b0d08bafad237210bc406448ea31392ae52556ee828f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["relation", 1, 48.17236328125],
+      ["n", 1, 8.06787109375],
+      ["1", 1, 8.22021484375]
+    ]},
+    {"name": "y-end-label-only-source.svg", "sha256": "557c25a70c34a84b42bec517286bb46f178211fdfe44129cc1e7f35aaa862be2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["source", 1, 41.90087890625]
+    ]},
+    {"name": "z-label-up.svg", "sha256": "e6728f138b3c85b5633f1e74c68418ae68ab43801784073dee9c05e62956893e", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["label", 1, 30.11962890625]
+    ]}
+  ]
+}

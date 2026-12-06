@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 17, "checked": 5, "agreed": 5, "multiLine": 0, "emFraction": 0, "noTextLength": 12}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": true, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "a-hide-bare-name-circle.svg", "sha256": "1a3052f4d3d0866c8fe1fbeb3f31562dc5b6f8f7640cc0e22b1f43f5604326fb", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "c-hide-alias-circle.svg", "sha256": "6e5f59c3ff90e07eb4272916088a715e83d8a8c5639c12f90cd8eca0187af77c", "runs": [
+      ["Bee Cee", 0, 53.3681640625],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "e-hide-name-members.svg", "sha256": "a2e1008a9e3dc6aca9cecbe324e56ab0a437548b10b9624ae9d59f8e97c86812", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["y", 0, 7.314453125]
+    ]},
+    {"name": "f-hide-quoted-members-fields.svg", "sha256": "8e75ddd565dab11c163db9c965970eecf12d7d2274419c2a012c6fac17cce94d", "runs": [
+      ["Bee Cee", 0, 53.3681640625],
+      ["foo()", 0, 31.4521484375],
+      ["B", 0, 8.052734375],
+      ["y", 0, 7.314453125]
+    ]},
+    {"name": "g-hide-name-stereotype.svg", "sha256": "563e64d741a848c6fec6b85bfbef87568653382dd60307a9fd27b413c083bff2", "runs": [
+      ["«s1»", 1, 26.279296875],
+      ["A", 0, 9.6591796875],
+      ["«s2»", 1, 26.279296875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "h-show-name-circle-after-hide-all.svg", "sha256": "3ef9a78c504141342c5aa6e782fa8077b685ada0f00dcd1411a0065e435fe060", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]}
+  ]
+}

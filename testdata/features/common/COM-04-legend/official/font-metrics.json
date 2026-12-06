@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 8, "checked": 7, "agreed": 7, "multiLine": 0, "emFraction": 0, "noTextLength": 1}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875}
+  ],
+  "images": [
+    {"name": "a-default.svg", "sha256": "9447707465215ae759db8b8b803abb166b916853acb65054b37a9ef456aaff69", "runs": [
+      ["Key", 0, 24.25390625]
+    ]},
+    {"name": "b-left-sequence.svg", "sha256": "b56938466cae3d26edfb433d8c9ece03737d1f918ad8886c7261ec7e7669d162", "runs": [
+      ["Key", 0, 24.25390625]
+    ]},
+    {"name": "c-top.svg", "sha256": "f1628acb1c1697f23768a19e7bacf86b6292a9da3586515f1ab23f0265da2afb", "runs": [
+      ["Key", 0, 24.25390625]
+    ]},
+    {"name": "d-right-graph.svg", "sha256": "d0582461282945b7a00389617d21b0da8274fd7aeedbb63228678c23d51c9e20", "runs": [
+      ["Key", 0, 24.25390625]
+    ]},
+    {"name": "e-left-graph.svg", "sha256": "00beacdb19d017f1657025d10918f84acec81e7e4f09af329ad8e73bed080270", "runs": [
+      ["Key", 0, 24.25390625]
+    ]},
+    {"name": "f-all-bottom.svg", "sha256": "8b0225358e21f480d8cff8199c1d0ca9ca33290f0b336e5d5b25b5a9e636ce3d", "runs": [
+      ["Key", 0, 24.25390625],
+      ["Fig", 0, 20.2822265625],
+      ["F", 1, 5.361328125]
+    ]}
+  ]
+}

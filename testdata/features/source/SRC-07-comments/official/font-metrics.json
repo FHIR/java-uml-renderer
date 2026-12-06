@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 11, "checked": 2, "agreed": 2, "multiLine": 0, "emFraction": 0, "noTextLength": 9}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "hidden.svg", "sha256": "c3c17ac02a37e8496e01a9e749ac675c8b0d99c3c8d155836be2f7ec7f780b72", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["the block markers sit in a comment", 1, 223.79931640625]
+    ]},
+    {"name": "visible.svg", "sha256": "ce82a83279d9b68b4fcbbd51ae42c5ab9dfb6614f791cb1891a60b302bcaf0cb", "runs": [
+      ["a", 2, 6.626953125],
+      ["b ' this apostrophe is part of the line", 2, 212.958984375],
+      ["c", 2, 6.146484375],
+      ["d", 2, 7.552734375],
+      ["e", 2, 6.685546875],
+      ["f", 2, 4.412109375]
+    ]}
+  ]
+}

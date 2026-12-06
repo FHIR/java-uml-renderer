@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 14, "checked": 1, "agreed": 1, "multiLine": 0, "emFraction": 0, "noTextLength": 13}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-with-allowmixing.svg", "sha256": "870000ecf14ea7665b2c4c503dbea523258d2580525ea3ecaeccc799a0528cf4", "runs": [
+      ["C", 0, 9.6865234375],
+      ["K", 0, 9.1396484375],
+      ["U", 0, 9.7001953125]
+    ]},
+    {"name": "c-allowmixing-actor-class.svg", "sha256": "1e56e263e7c735588ac068c08321a98e5170aa9acef0f7cede812e1b26a0c1ca", "runs": [
+      ["A", 0, 9.6591796875],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "d-allowmixing-state.svg", "sha256": "fb3d40640e24cddcab08ad6b5006f53b6199948a64d03584453298188beb0e2f", "runs": [
+      ["S1", 0, 16.392578125],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "e-allowmixing-object.svg", "sha256": "5bd754a5b04078801f50fff79da95d2fd5234802f2d1fbf08ca1a7b948275faa", "runs": [
+      ["O", 0, 10.8759765625],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "f-allow_mixing-spelling.svg", "sha256": "0bea2d5acfdc4937aa6a65b723f0952fa54a45b166cebe304382f54105590eba", "runs": [
+      ["C", 0, 9.6865234375],
+      ["K", 0, 9.1396484375]
+    ]},
+    {"name": "g-allowmixing-package.svg", "sha256": "dd2d2db2c8c1d6604637d34445bb63a357dca923d55cca25fc48a07b65ddcded", "runs": [
+      ["P", 1, 8.5859375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875]
+    ]}
+  ]
+}

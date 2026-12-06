@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 55, "checked": 22, "agreed": 22, "multiLine": 0, "emFraction": 0, "noTextLength": 33}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-thin.svg", "sha256": "ffd6cf7d0efbddec8362ba35152481a1c2f87cf06a7a92e96d7201727b014789", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["thin", 1, 24.755859375],
+      ["thin rev", 1, 48.15966796875],
+      ["thin dotted", 1, 70.18603515625]
+    ]},
+    {"name": "b-bidirectional.svg", "sha256": "48d835dd0ae5e4461f120f755d03c239d2978fe94bb5602efc6ffe75a27a748c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["both", 1, 29.09765625],
+      ["both dotted", 1, 74.52783203125],
+      ["both thin", 1, 57.966796875]
+    ]},
+    {"name": "c-half.svg", "sha256": "65b3fc2ff41d60c582cdc92c188f915e7d4b4198681ee8b4f2569c3a6ebdf008", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["half up", 1, 44.14794921875],
+      ["half down", 1, 62.14990234375],
+      ["r1", 1, 13.53955078125],
+      ["r2", 1, 13.53955078125],
+      ["thin half up", 1, 73.01708984375]
+    ]},
+    {"name": "d-lost-found.svg", "sha256": "a95f9b645a131f0ee68797a89ca6bcd166f5a68537949d50f758ca12d2b7071d", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["lost", 1, 23.232421875],
+      ["found rev", 1, 60.48681640625],
+      ["lost dotted", 1, 68.66259765625],
+      ["circle", 1, 33.39501953125],
+      ["circle rev", 1, 56.798828125],
+      ["both circles", 1, 73.23291015625],
+      ["thin circle", 1, 62.26416015625]
+    ]},
+    {"name": "e-x-both.svg", "sha256": "227750eddce8a4f684a8560254315e0b8c26b926c3cbdff7404ee3a86fee7222", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["both lost", 1, 56.443359375],
+      ["half", 1, 23.78466796875]
+    ]},
+    {"name": "f-return-arrow.svg", "sha256": "dcf451e86941a185363874ad44307d294927df3039158d90b41b02ff9cd1dcc8", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["req", 1, 20.744140625],
+      ["dotted back", 1, 75.04833984375]
+    ]},
+    {"name": "h-all-reversed.svg", "sha256": "b889a854e2abe886df5f3745aaaca5c9b39105b46f4b4c538be5700f25887196", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["a", 1, 7.17919921875],
+      ["b", 1, 8.18212890625],
+      ["c", 1, 6.65869140625],
+      ["d", 1, 8.18212890625],
+      ["e", 1, 7.24267578125]
+    ]}
+  ]
+}

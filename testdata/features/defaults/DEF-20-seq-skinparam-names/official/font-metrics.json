@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 21, "checked": 4, "agreed": 4, "multiLine": 0, "emFraction": 0, "noTextLength": 17}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 20.0, "bold": false, "italic": false, "lineHeight": 23.5546875, "ascent": 19.3359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-arrowfontsize.svg", "sha256": "5b8d9b800228bcc56f405694faa368b1ceb1c97983b5bceae06b3a80c6d7478c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 1, 47.40234375]
+    ]},
+    {"name": "b-sequence-block.svg", "sha256": "9eb25e82b28f9a450c92f60701c323927ad733b0c3a2334e4e5252eb81e42c6e", "runs": [
+      ["A", 1, 13.798828125],
+      ["B", 1, 11.50390625],
+      ["A", 1, 13.798828125],
+      ["B", 1, 11.50390625],
+      ["hello", 2, 30.8115234375]
+    ]},
+    {"name": "c-roundcorner.svg", "sha256": "36c7dd296d95f3aaa8fd736be9383a7144f259245147c04a505f0f135b5accda", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 2, 30.8115234375],
+      ["n", 2, 8.06787109375]
+    ]},
+    {"name": "d-sequencemessagefontsize.svg", "sha256": "7c811d6f3398bed5f3f7424d372daa2b04d605e05129c35f5d7b1fbd6bb550e1", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["hello", 2, 30.8115234375]
+    ]}
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 70, "checked": 70, "agreed": 70, "multiLine": 0, "emFraction": 0, "noTextLength": 0}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": true, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 11.0, "bold": true, "italic": false, "lineHeight": 13.36865234375, "ascent": 11.05908203125},
+    {"family": "Verdana", "size": 22.0, "bold": true, "italic": false, "lineHeight": 26.7373046875, "ascent": 22.1181640625}
+  ],
+  "images": [
+    {"name": "plain-wide-label.svg", "sha256": "7909a351f33e84f3dafcd1dd0c483c498977c78fb6f05a800c2b0990668f750c", "runs": [
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["A divider label far wider than the lanes", 1, 262.12646484375]
+    ]},
+    {"name": "plain.svg", "sha256": "9ae99869b9a958382c00d345478d53da25ad9a3e2cc2fbafbb186f896e4069dd", "runs": [
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["Part one", 1, 55.53564453125],
+      ["hello there", 2, 67.65966796875]
+    ]},
+    {"name": "theme-actor.svg", "sha256": "39f1842b07d19df91140b93293e121119e98628d60c25a6f5425608eb8b3db86", "runs": [
+      ["Gamma", 3, 54.90625],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Gamma", 3, 54.90625],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["hello there", 5, 69.951171875]
+    ]},
+    {"name": "theme-alt.svg", "sha256": "9624fb051433246f74535e34e526bbfc993f202f1f101e4a3eb3a34a7aadc8d6", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["alt", 4, 19.04931640625],
+      ["[yes]", 6, 32.9462890625],
+      ["hi", 5, 11.7939453125]
+    ]},
+    {"name": "theme-note.svg", "sha256": "285150313cdc29da4481e6c1cf687f12d448412cc7413060c2c4e76d2126f3b4", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["a note that sticks out", 5, 139.29296875]
+    ]},
+    {"name": "theme-round.svg", "sha256": "d07b65ec8e8b0c84b19b463e5abdf4edacb95f245d8e7a480f81d84bf4f2de64", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["hello there", 5, 69.951171875]
+    ]},
+    {"name": "theme-self.svg", "sha256": "9cd08dbbb34393c31ac81d36902143970582b47ab0c835cb9e8fcd06c09fc16d", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["a fairly long self label text", 5, 170.3203125]
+    ]},
+    {"name": "theme-title.svg", "sha256": "d55b239606c0fb7103dad879884880418ec68828e3bc8554c36e68b9c615321c", "runs": [
+      ["A Wide Title For The Page", 7, 318.119140625],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["hello there", 5, 69.951171875]
+    ]},
+    {"name": "theme-two-dividers.svg", "sha256": "d5c7d346eb4565fc5b008c9f697dec951285f0be6b3011a2c84bdf092bffb42a", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["hi", 5, 11.7939453125],
+      ["Part two with a much longer name", 4, 252.9541015625]
+    ]},
+    {"name": "theme-wide-label.svg", "sha256": "a209d5015739a7fac57d770753483419022d1fc0a2a647cd397010d952a129e6", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["A divider label far wider than the lanes", 4, 284.77490234375]
+    ]},
+    {"name": "theme.svg", "sha256": "b270a05f7de77c29e2eea58c02dee1bec159e4dd6864eebf57a15065a27a6b5b", "runs": [
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Alpha", 3, 39.40234375],
+      ["Beta", 3, 31.8623046875],
+      ["Part one", 4, 61.85791015625],
+      ["hello there", 5, 69.951171875]
+    ]}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 43, "checked": 29, "agreed": 29, "multiLine": 0, "emFraction": 0, "noTextLength": 14}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a_actor_last_2line.svg", "sha256": "54c83bf905ee196e8c9512867e7a9764fae9d252d8e5b4080f2a9b5cdee17df9", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["hello there", 1, 67.65966796875]
+    ]},
+    {"name": "b_actor_last_1line.svg", "sha256": "4b627f74be0b67544cf4878ec60bed9056dbe4dc9943f4ddb616b97a67be3bf6", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["hello there", 1, 67.65966796875]
+    ]},
+    {"name": "c_part_last_2line.svg", "sha256": "bd4959cf76162c330c5375c9ae817ae162e34608c76e7b485474d13c02385282", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["hello there", 1, 67.65966796875]
+    ]},
+    {"name": "d_actor_first_2line.svg", "sha256": "88a4b80e6bab6d1ef6b1e2ebc6788fa428cb3ecf4eab632805eecb8629a2099c", "runs": [
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["A", 0, 9.6591796875],
+      ["hello there", 1, 67.65966796875]
+    ]},
+    {"name": "e_actor_mid_2line.svg", "sha256": "890436f3405c3170c2fb3b2d2a2d3d462c537911dc74204ec56ef99fd27b8388", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["B", 0, 8.052734375],
+      ["hello there", 1, 67.65966796875],
+      ["hi", 1, 11.82568359375]
+    ]},
+    {"name": "f_actor_last_2line_wide.svg", "sha256": "7fe4a26020314704428a419ea45f246f2dccb7fe59a7434793d3165182ef2d13", "runs": [
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["A", 0, 9.6591796875],
+      ["Modtager EUA", 0, 96.072265625],
+      ["(OIOXML)", 0, 63.177734375],
+      ["a very long message label here to widen the lane", 1, 307.88671875]
+    ]}
+  ]
+}

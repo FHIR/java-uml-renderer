@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 11, "checked": 10, "agreed": 10, "multiLine": 0, "emFraction": 0, "noTextLength": 1}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-component-usecase.svg", "sha256": "4eaa37e6249d245f9559a2c76dc4cd9889e9d6ae6c35ed165679b25dec33818f", "runs": [
+      ["Comp", 0, 40.16796875],
+      ["UC", 0, 19.38671875],
+      ["R", 0, 8.8525390625],
+      ["second", 0, 48.20703125],
+      ["use", 1, 21.9375]
+    ]},
+    {"name": "b-node-multiline.svg", "sha256": "5f4384bf94405fd0450ef85a56c242ca264334d8e01626f9327b371af434dfa8", "runs": [
+      ["multi", 0, 35.0888671875],
+      ["line2", 0, 33.4345703125]
+    ]},
+    {"name": "c-state.svg", "sha256": "5b82c23a1f383bfbcac1ff23587245ed4464df7c40a359506cf8327d0cdbf9d9", "runs": [
+      ["State One", 0, 65.337890625],
+      ["desc line", 0, 59.9306640625],
+      ["plain", 0, 33.3251953125],
+      ["go", 1, 16.09130859375]
+    ]}
+  ]
+}

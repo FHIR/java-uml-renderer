@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 63, "checked": 33, "agreed": 33, "multiLine": 0, "emFraction": 0, "noTextLength": 30}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-plain.svg", "sha256": "3af343b0cd901aa058245bb5872fa9927cdef1c46beb75fc96013caab6832794", "runs": [
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["Alpha", 0, 38.9375],
+      ["Beta", 0, 28.8203125],
+      ["hi", 1, 11.82568359375]
+    ]},
+    {"name": "b-alias.svg", "sha256": "b713c09783fad8fa55cf9d379de21c1e5ec43ce6d12420738afb227f7e18c49f", "runs": [
+      ["Long Name", 0, 76.8564453125],
+      ["Other Name", 0, 81.703125],
+      ["N", 0, 10.3427734375],
+      ["N", 0, 10.3427734375],
+      ["Long Name", 0, 76.8564453125],
+      ["Other Name", 0, 81.703125],
+      ["N", 0, 10.3427734375],
+      ["N", 0, 10.3427734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875],
+      ["z", 1, 7.4521484375]
+    ]},
+    {"name": "c-order-decl.svg", "sha256": "f98904d7c79e64d6453da2124bd24daa21b92c6c9c3f60ef1f8f2c102c6a15e6", "runs": [
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "d-redeclare.svg", "sha256": "3461483ffddbeeb4c83166061ddf6b0563b73d26599e798f3fd825b07550b7d6", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["A", 0, 9.6591796875],
+      ["x", 1, 7.97265625],
+      ["y", 1, 6.7919921875]
+    ]},
+    {"name": "e-quoted-multiline.svg", "sha256": "ed9874cdfb172fa759f7bf955e8fd6e718d642ddda2678fec275f0cb7a6bef5a", "runs": [
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["x y z", 0, 32.78515625],
+      ["Two", 0, 28.2392578125],
+      ["Lines", 0, 35.13671875],
+      ["x y z", 0, 32.78515625],
+      ["go", 1, 16.09130859375]
+    ]},
+    {"name": "f-quoted-in-message.svg", "sha256": "ed977b3de11ce7a4e5394eb32d43c2c7782b13fb10cb3858c3114c3ad1f3d8e6", "runs": [
+      ["My Svc", 0, 45.759765625],
+      ["Other Svc", 0, 64.7158203125],
+      ["My Svc", 0, 45.759765625],
+      ["Other Svc", 0, 64.7158203125],
+      ["call", 1, 21.353515625],
+      ["ret", 1, 17.42431640625]
+    ]},
+    {"name": "g-keywordlike-names.svg", "sha256": "d7b82582c6b004854aab5785f6de49299d40c22be31732f87a4b627a7bd9ba07", "runs": [
+      ["note1", 0, 39.1767578125],
+      ["end1", 0, 34.15234375],
+      ["Title", 0, 29.982421875],
+      ["note1", 0, 39.1767578125],
+      ["end1", 0, 34.15234375],
+      ["Title", 0, 29.982421875],
+      ["a", 1, 7.17919921875],
+      ["b", 1, 8.18212890625]
+    ]},
+    {"name": "h-unicode-punct.svg", "sha256": "e912e58529eb56ac3320db4e4c1bbb6a90ffb7028b6ac075f1520e53717df4a6", "runs": [
+      ["Q&A <svc>", 0, 78.5380859375],
+      ["a/b-c.d", 0, 52.3974609375],
+      ["Q&A <svc>", 0, 78.5380859375],
+      ["a/b-c.d", 0, 52.3974609375],
+      ["go", 1, 16.09130859375]
+    ]},
+    {"name": "j-dup-alias-error.svg", "sha256": "c6742878b04c3ee923a323a7ed3a9b6542abbdfc6d88d381b1e790ca03d86fd5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["A", 0, 9.6591796875],
+      ["x", 1, 7.97265625]
+    ]}
+  ]
+}

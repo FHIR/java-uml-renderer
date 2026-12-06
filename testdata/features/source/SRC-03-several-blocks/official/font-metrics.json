@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 20, "checked": 4, "agreed": 4, "multiLine": 0, "emFraction": 0, "noTextLength": 16}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "case.svg", "sha256": "f52a88a405e9cf5b31eefed4a88da634509b18ccf8a2094cc8e6b35b46008bf5", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["first", 1, 25.34619140625]
+    ]},
+    {"name": "case_001.svg", "sha256": "9d9701b75e0a68843fb5978c3e08258d52b9f1133f5a9aaae5f8be5c48a37fe5", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["second", 1, 44.763671875]
+    ]},
+    {"name": "case_002.svg", "sha256": "d8bb3d976f348088c02df2fef99f52dc78739598884aed17a723b965a9314996", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["fourth", 1, 39.08251953125]
+    ]},
+    {"name": "named.svg", "sha256": "08a45bb7cedb65841da3fb3642bf919f53ae9ab07b22cbd049031d79d6624eae", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["third", 1, 30.189453125]
+    ]}
+  ]
+}

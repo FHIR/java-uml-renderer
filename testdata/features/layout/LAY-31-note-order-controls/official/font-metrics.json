@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 47, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 35}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-plain-node-two-fans.svg", "sha256": "b1c93c59211ed59c5de450817ae81a1675cd8744c566934088b36d2bbbe44537", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["N", 0, 10.3427734375]
+    ]},
+    {"name": "b-note-two-fans.svg", "sha256": "e734586458eac26de205bad23a67dae6efdc9b1f8b87534ff5cff5250fd4d0bd", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["text", 1, 24.93994140625]
+    ]},
+    {"name": "c-plain-node-first.svg", "sha256": "33640562a9e413eab2ad514f190d638ccd2ae0c606e8677e1693f25961633df4", "runs": [
+      ["N", 0, 10.3427734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "d-note-first.svg", "sha256": "abcdec075c27299f11d0273b4fd943d8c1aa5f3880e5dc08dd52991bb4828b51", "runs": [
+      ["text", 1, 24.93994140625],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "e-x-cross.svg", "sha256": "b489e5a68ddfcc69918b42dc9fe3ad1fa8860f0e96948a1e263e02ee76fac64b", "runs": [
+      ["U1", 0, 18.552734375],
+      ["U2", 0, 18.552734375],
+      ["L1", 0, 16.3173828125],
+      ["L2", 0, 16.3173828125]
+    ]},
+    {"name": "f-x-cross-three-ranks.svg", "sha256": "a3b2cb607bbed1ecb58d91fe67d3ddf4f7c2b37b6b182462e39dbd18f0b48780", "runs": [
+      ["U1", 0, 18.552734375],
+      ["U2", 0, 18.552734375],
+      ["M1", 0, 20.9111328125],
+      ["M2", 0, 20.9111328125],
+      ["L1", 0, 16.3173828125],
+      ["L2", 0, 16.3173828125]
+    ]},
+    {"name": "g-fan-cross-plain-arrow.svg", "sha256": "05ac87b47737112d511985f1a084ae4ea0c0e042baf9bde3375b726a6321d759", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["N", 0, 10.3427734375]
+    ]},
+    {"name": "h-fan-cross-plain-arrow-n-first.svg", "sha256": "c9336a83e77f2cda251c7ad03b553f16a6c8a60f34698e6943392f46e3c94302", "runs": [
+      ["N", 0, 10.3427734375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "i-no-cross-n-to-last-child.svg", "sha256": "a697edeba1eb5510414f672e4dab6a2fd16a841607956cae6c075e5a6ff2936f", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["N", 0, 10.3427734375]
+    ]},
+    {"name": "j-two-parents-one-child-each.svg", "sha256": "552c2c8b3d7528609c4c134959c4c03e6471028e183eb3ed8c73dc7b3f216319", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["N", 0, 10.3427734375],
+      ["M", 0, 12.05859375]
+    ]},
+    {"name": "k-top-note-of-second-chain-child.svg", "sha256": "77609911713161035796d2ff15f22e1be60e4044000d0cd5d4a348582b3231b4", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125],
+      ["n", 1, 8.06787109375]
+    ]}
+  ]
+}

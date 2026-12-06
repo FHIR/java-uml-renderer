@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 23, "checked": 23, "agreed": 23, "multiLine": 0, "emFraction": 0, "noTextLength": 0}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-components.svg", "sha256": "68afe3cd6f9be7141269c6f4e5738688c6ae74d0c65fb8bf3f682329bf4851de", "runs": [
+      ["Comp1", 0, 49.0205078125],
+      ["Comp2", 0, 49.0205078125],
+      ["Iface", 0, 31.8828125],
+      ["Node1", 0, 44.40625],
+      ["Db1", 0, 28.150390625],
+      ["Cl", 0, 13.7333984375],
+      ["Fo", 0, 16.10546875],
+      ["Fr", 0, 13.234375],
+      ["Pk", 1, 17.4453125],
+      ["Rect", 0, 29.0595703125],
+      ["Art", 0, 20.6240234375],
+      ["Qu", 0, 19.564453125],
+      ["St", 0, 12.7763671875]
+    ]},
+    {"name": "b-usecase.svg", "sha256": "0bfdb87b81e102ce9c108d6e736266c56ef5658009f72ce8393bdd2224f78300", "runs": [
+      ["Sys", 1, 24.076171875],
+      ["User", 0, 30.365234375],
+      ["Do thing", 0, 58.9052734375],
+      ["Other", 0, 38.3291015625],
+      ["UC3", 0, 28.2392578125],
+      ["include", 2, 45.73486328125]
+    ]},
+    {"name": "c-nested.svg", "sha256": "61888d2d2c4fabbee8b7dd526d6544b90424d32cde854b16694685913f1b8a2f", "runs": [
+      ["Outer", 1, 40.9609375],
+      ["DB", 1, 19.919921875],
+      ["Inner", 0, 34.9384765625],
+      ["Tbl", 0, 21.7109375]
+    ]}
+  ]
+}

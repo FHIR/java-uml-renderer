@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 51, "checked": 46, "agreed": 46, "multiLine": 0, "emFraction": 0, "noTextLength": 5}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-two-anchors-slicer.svg", "sha256": "8e356e6b2b8f5fe8e2add395a167edebd8e15b1d47e920b4d6dc9ee16974572f", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375]
+    ]},
+    {"name": "b-two-anchors-class.svg", "sha256": "6bd37c329d13bd34947341f0db82f24150844e855cb9e796f9434f8c4c1e41ee", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["A3", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375],
+      ["B3", 1, 16.9052734375]
+    ]},
+    {"name": "c-one-anchor-chain-outside.svg", "sha256": "ae171d45bd6983b7c02de6a587106222a1fb63b0204ce040a32bc62c6d0f738a", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["X", 1, 8.763671875],
+      ["Y", 1, 8.72265625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["A3", 1, 18.51171875]
+    ]},
+    {"name": "d-outside-chain-shifts-cluster.svg", "sha256": "a411a4406ee8bcabb65c311f4678070db94d98e3ba9f9b8b87e61bf3f21a98c6", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["X", 1, 8.763671875],
+      ["Y", 1, 8.72265625],
+      ["Z", 1, 8.462890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875]
+    ]},
+    {"name": "e-two-clusters-cross-diagonal.svg", "sha256": "abdf961006f9c255e4f9eebd7645f0e6d999c6cad3c31e03c69b09e2b8ad0f47", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375]
+    ]},
+    {"name": "f-cluster-edge-vertical-two-clusters.svg", "sha256": "cb7f4f76d676e4dac6be5901b0e1f913c0c8c86a18f2620e72e61c3a6b22d768", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375]
+    ]},
+    {"name": "g-cluster-internal-long-cross-flat.svg", "sha256": "d15a9d4597a25ee797c437100cea94bf0be0866afb04ebc3967534203710ad61", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["A3", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375]
+    ]},
+    {"name": "h-cross-both-first.svg", "sha256": "11629867c3ea8b31fd334f114392e2249c16a4525df2a7c4c7633c875ad562f3", "runs": [
+      ["P1", 0, 17.8212890625],
+      ["P2", 0, 17.8212890625],
+      ["A1", 1, 18.51171875],
+      ["A2", 1, 18.51171875],
+      ["B1", 1, 16.9052734375],
+      ["B2", 1, 16.9052734375]
+    ]}
+  ]
+}

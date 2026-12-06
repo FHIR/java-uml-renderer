@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oracle_common as oc  # noqa: E402
+import font_metrics as fm  # noqa: E402
 
 TESTDATA = os.path.join(oc.ROOT, "testdata")
 CORPUS = os.path.join(TESTDATA, "corpus")
@@ -110,8 +111,38 @@ def write_json(path, data):
         f.write("\n")
 
 
+def sidecar(job, meta, probe, provenance, force=False, host_check=None, keep_bound=False):
+    """Write the folder's font-metrics sidecar (decision 1433). Never raises, so a sidecar problem can never reach the
+    runner's error path, which writes oracle.json. Returns the sidecar state: written, up-to-date, kept, no-images,
+    off, or "refused: <reason>"."""
+    if probe is None:
+        return "off"
+    try:
+        return fm.write_sidecar(job.official, meta, probe, provenance, force, host_check, keep_bound)
+    except Exception as e:  # noqa: BLE001 - every sidecar failure is a refusal, never an oracle error
+        return "refused: %s" % (e if isinstance(e, (fm.Refused, fm.ProbeError)) else "%s: %s" % (type(e).__name__, e))
+
+
+def render_one(job, env, timeout, force, cmd, probe, references):
+    """The oracle step (process), then, separately, the sidecar step. Returns (job, status, state, sidecar state).
+    Only the oracle step can raise."""
+    job, status, state, todo = process(job, env, timeout, force, cmd)
+    side = "off"
+    if todo is not None:
+        meta, provenance = todo
+        if provenance == fm.CAPTURED:
+            side = sidecar(job, meta, probe, fm.CAPTURED, force=True)
+        else:
+            # Up-to-date output: a valid sidecar bound to the stored bytes is kept (a captured one is never replaced
+            # here); a missing or stale one is remeasured with the same checks as --font-metrics-only.
+            side = sidecar(job, meta, probe, fm.REMEASURED, keep_bound=True,
+                           host_check=lambda m, host: fm.check_reference(m, host, references))
+    return job, status, state, side
+
+
 def process(job, env, timeout, force, cmd):
-    """Returns (job, status, state) with state in rendered / skipped-fresh."""
+    """The oracle step. Returns (job, status, state, sidecar to do) with state in rendered / skipped-fresh and the
+    sidecar to do None or (oracle.json content, provenance)."""
     os.makedirs(job.official, exist_ok=True)
     meta_path = os.path.join(job.official, "oracle.json")
     meta = dict(env)
@@ -123,9 +154,9 @@ def process(job, env, timeout, force, cmd):
         old = read_json(meta_path)
         if not force and old and old.get("duplicate_of") == meta["duplicate_of"] \
                 and old.get("version") == env["version"]:
-            return job, "duplicate", "skipped-fresh"
+            return job, "duplicate", "skipped-fresh", None
         write_json(meta_path, meta)
-        return job, "duplicate", "rendered"
+        return job, "duplicate", "rendered", None
     try:
         exp = oc.expand(job.source, job.allowed)
         expanded_hash = oc.sha256("\n".join(exp.lines) + "\n")
@@ -141,9 +172,10 @@ def process(job, env, timeout, force, cmd):
             and old.get("expanded_sha256") == expanded_hash \
             and all(old.get(k) == env[k] for k in ("version", "font_list_hash", "layout_engine", "security_profile")) \
             and (err is None or old.get("status") == "error"):
-        return job, old.get("status"), "skipped-fresh"
-    for fn in os.listdir(job.official):       # stale images of an earlier run
-        if fn.lower().endswith(".svg"):
+        # up to date: the stored images are this host's oracle output, so measuring them now is equivalent
+        return job, old.get("status"), "skipped-fresh", (old, fm.REMEASURED)
+    for fn in os.listdir(job.official):       # stale images (and their sidecar) of an earlier run
+        if fn.lower().endswith(".svg") or fn == fm.FILE_NAME:
             os.remove(os.path.join(job.official, fn))
     t0 = time.time()
     if err is not None:
@@ -158,7 +190,20 @@ def process(job, env, timeout, force, cmd):
     meta.update({"status": res["status"], "images": images, "errors": res["errors"],
                  "seconds": round(time.time() - t0, 2)})
     write_json(meta_path, meta)
-    return job, res["status"], "rendered"
+    return job, res["status"], "rendered", (meta, fm.CAPTURED)
+
+
+def measure_only(job, references, probe, force):
+    """--font-metrics-only: write the sidecar of stored output without running PlantUML. Never writes an SVG or
+    oracle.json. The measuring host must have the JDK font fingerprints that a committed baseline records for the
+    output's oracle font list. Returns (job, status, sidecar state)."""
+    meta = read_json(os.path.join(job.official, "oracle.json"))
+    if not isinstance(meta, dict):
+        return job, "missing", "no-oracle-output"
+    if not fm.has_images(meta):
+        return job, meta.get("status"), "no-images"
+    return job, meta.get("status"), sidecar(job, meta, probe, fm.REMEASURED, force,
+                                            lambda m, host: fm.check_reference(m, host, references))
 
 
 def category(message):
@@ -191,7 +236,12 @@ def main():
     ap.add_argument("--force", action="store_true", help="re-render even if up to date")
     ap.add_argument("--only", help="corpus: limit to a repo (owner/name), file id or repo/path")
     ap.add_argument("--limit", type=int, help="render at most N files (testing)")
+    ap.add_argument("--font-metrics-only", action="store_true",
+                    help="write font-metrics sidecars for the stored output only; render nothing (decision 1433)")
+    ap.add_argument("--no-font-metrics", action="store_true", help="do not write font-metrics sidecars")
     a = ap.parse_args()
+    if a.font_metrics_only and a.no_font_metrics:
+        sys.exit("oracle: --font-metrics-only and --no-font-metrics exclude each other")
 
     skipped = Counter()
     if a.target == "corpus":
@@ -210,26 +260,76 @@ def main():
     if not jobs:
         sys.exit("oracle: nothing to render")
 
+    if a.font_metrics_only:     # PlantUML is not run at all
+        references = fm.reference_hosts(oc.ROOT)
+        probe = fm.Probe(fm.probe_command(oc.ROOT))
+        print("oracle: font metrics only, %d folders, %d baseline hosts, %d workers"
+              % (len(jobs), len(references), a.jobs), flush=True)
+        try:
+            return measure_all(jobs, references, probe, a)
+        finally:
+            probe.close()
     env = oc.probe_oracle()
     cmd = oc.plantuml_command()
+    probe = None if a.no_font_metrics else fm.Probe(fm.probe_command(oc.ROOT))
+    references = fm.reference_hosts(oc.ROOT)
     print("oracle: PlantUML %s, %s, Java %s, fonts %s (%d), %d files, %d workers"
           % (env["version"], env["os"], env["java"], env["font_list_hash"][:12], env["font_count"],
              len(jobs), a.jobs), flush=True)
+    try:
+        return render_all(jobs, env, cmd, probe, references, a, skipped)
+    finally:
+        if probe is not None:
+            probe.close()
 
-    counts, lock, done, t0 = Counter(), threading.Lock(), [0], time.time()
+
+def report_sidecars(sidecars):
+    if sidecars:
+        print("font metrics: " + ", ".join("%s=%d" % kv for kv in sorted(sidecars.items())))
+
+
+def measure_all(jobs, references, probe, a):
+    sidecars, lock, t0 = Counter(), threading.Lock(), time.time()
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = {ex.submit(process, j, env, a.timeout, a.force, cmd): j for j in jobs}
+        futs = {ex.submit(measure_only, j, references, probe, a.force): j for j in jobs}
         for fut in as_completed(futs):
             j = futs[fut]
             try:
-                _, st, state = fut.result()
-            except Exception as e:  # never let one file stop the run
+                _, _, state = fut.result()
+            except Exception as e:  # never let one folder stop the run; nothing is written for it
+                state = "refused: runner: %s: %s" % (type(e).__name__, e)
+            with lock:
+                if state.startswith("refused"):
+                    print("  font metrics %s: %s" % (state, j.label), flush=True)
+                    state = "refused"
+                sidecars[state] += 1
+    print("\nfont metrics only, %.0fs" % (time.time() - t0))
+    report_sidecars(sidecars)
+    return 1 if sidecars["refused"] else 0
+
+
+def render_all(jobs, env, cmd, probe, references, a, skipped):
+    sidecars = Counter()
+    counts, lock, done, t0 = Counter(), threading.Lock(), [0], time.time()
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        futs = {ex.submit(render_one, j, env, a.timeout, a.force, cmd, probe, references): j for j in jobs}
+        for fut in as_completed(futs):
+            j = futs[fut]
+            side = "off"
+            try:
+                _, st, state, side = fut.result()
+            except Exception as e:  # never let one file stop the run; only the oracle step raises
                 st, state = "error", "rendered"
                 os.makedirs(j.official, exist_ok=True)
                 write_json(os.path.join(j.official, "oracle.json"), {
                     **env, "schema": oc.SCHEMA, "status": "error", "images": [],
                     "errors": [{"line": 0, "message": "runner: %s: %s" % (type(e).__name__, e)}]})
             with lock:
+                if side.startswith("refused"):
+                    print("  font metrics %s: %s" % (side, j.label), flush=True)
+                    side = "refused"
+                if side != "off":
+                    sidecars[side] += 1
                 counts[state] += 1
                 done[0] += 1
                 if state == "rendered" and st in ("error", "timeout"):
@@ -244,6 +344,7 @@ def main():
         print("not rendered: " + ", ".join("%s=%d" % kv for kv in sorted(skipped.items())))
     for k, v in cats.most_common(15):
         print("  %5d  %s" % (v, k))
+    report_sidecars(sidecars)
     return 0
 
 

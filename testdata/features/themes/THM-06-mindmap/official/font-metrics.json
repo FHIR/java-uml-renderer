@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 25, "checked": 10, "agreed": 10, "multiLine": 0, "emFraction": 0, "noTextLength": 15}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875}
+  ],
+  "images": [
+    {"name": "default.svg", "sha256": "48323850c0fdcfd28be061577db92b86fd0a2f1d64f1897c68f2cee44c0b5b74", "runs": [
+      ["Root", 0, 31.2880859375],
+      ["A", 0, 9.6591796875],
+      ["A1", 0, 18.51171875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "plain.svg", "sha256": "e5b8b8568f320295363f608d673aef9e9491a46f3842109be997b2638e885706", "runs": [
+      ["Root", 1, 32.2451171875],
+      ["A", 1, 9.5703125],
+      ["A1", 1, 18.470703125],
+      ["B", 1, 9.59765625],
+      ["C", 1, 9.775390625]
+    ]},
+    {"name": "spacelab.svg", "sha256": "7c4c37a0639d111c76fd4f9922f6f920ff2d43ed07b91d3ef7dddec5c61ac490", "runs": [
+      ["Root", 2, 28.790283203125],
+      ["A", 2, 8.544921875],
+      ["A1", 2, 16.49169921875],
+      ["B", 2, 8.5693359375],
+      ["C", 2, 8.72802734375]
+    ]},
+    {"name": "toy.svg", "sha256": "e54e02269fae4cd7704450b6e2b408b35fe04acd016a806cf98261e47bea1096", "runs": [
+      ["Root", 0, 31.2880859375],
+      ["A", 0, 9.6591796875],
+      ["A1", 0, 18.51171875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "vibrant.svg", "sha256": "ad921556f25429ca9f6e2ef8d56c0779b31dd43bf892f4c5082f4d66af19899a", "runs": [
+      ["Root", 0, 31.2880859375],
+      ["A", 0, 9.6591796875],
+      ["A1", 0, 18.51171875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]}
+  ]
+}

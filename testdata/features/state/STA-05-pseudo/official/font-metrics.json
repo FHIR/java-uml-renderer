@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 45, "checked": 12, "agreed": 12, "multiLine": 0, "emFraction": 0, "noTextLength": 33}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375}
+  ],
+  "images": [
+    {"name": "a-choice.svg", "sha256": "d2f60a527894ae09f6ffa6f072a9eef5308ddf191be499cc1c4a1b2d40ca50c1", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["[x>0]", 1, 34.98193359375]
+    ]},
+    {"name": "b-fork-join.svg", "sha256": "0c297419a9b907021966f095b2c9b302ee8bbb2677936d0c68d4e77916eb328c", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375]
+    ]},
+    {"name": "c-fork-join-ltr.svg", "sha256": "346e0f6c9d5e21c7748889511f837ba60caa7daa4e55d32935f95eaaa24da3a2", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "d-history.svg", "sha256": "283417af6902825452b78ee24645b727d6197dfe1e851f207f096eb3d9127e14", "runs": [
+      ["C", 0, 9.6865234375],
+      ["X", 0, 8.763671875],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["H", 0, 10.2880859375],
+      ["H*", 0, 17.03515625]
+    ]},
+    {"name": "e-history-inside.svg", "sha256": "d3ced9babbc59b49fa059e3205e54b6e013f565cc814899c60bf6289b8188cf1", "runs": [
+      ["C", 0, 9.6865234375],
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["H", 0, 10.2880859375],
+      ["H*", 0, 17.03515625]
+    ]},
+    {"name": "f-entry-exit.svg", "sha256": "ac65dc81e974ae646f683906c9ab468a26f795d7de736106d99fcd4f5db23abd", "runs": [
+      ["C", 0, 9.6865234375],
+      ["In", 0, 12.7216796875],
+      ["Out", 0, 24.80078125],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "g-end-start-stereo.svg", "sha256": "f348d508427fe88ef8079f6603aee1e239a01bc8742afc9bb1a1476ac01a3eae", "runs": [
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "h-choice-labels.svg", "sha256": "f948b5cb0ae80c06f937fd965bdd1420b074ad6966e07dd857ffe69484e83a4b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["D", 0, 10.486328125],
+      ["yes", 1, 20.66162109375],
+      ["no", 1, 16.05322265625]
+    ]},
+    {"name": "i-fork-labels.svg", "sha256": "cf66ff332687274a33e91a096d24ef5f02d3cb9aba7cdbae84ac640cabda0ef5", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["go", 1, 16.09130859375],
+      ["left", 1, 20.642578125],
+      ["right", 1, 30.11328125]
+    ]},
+    {"name": "k-sdl.svg", "sha256": "4ef58ff474031a19cea86c9d682dde9bea6e81ed30ef65b89bcc945ab00b5167", "runs": [
+      ["s1", 0, 15.9892578125],
+      ["s2", 0, 15.9892578125],
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "l-fork-colour.svg", "sha256": "33ca96a1dc4ff410455fdaa54f1b27aa1cb0f91b4c7840128bf200e916686638", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375]
+    ]},
+    {"name": "m-choice-alias.svg", "sha256": "c6c58556b05b9bce6396282e6c96882b12c2ec3ee0043ab4f8b24f27032006a0", "runs": [
+      ["A", 0, 9.6591796875]
+    ]},
+    {"name": "n-fork-with-several.svg", "sha256": "822a0d28ee443db4731d81d58fe88a66e16df7e8af7711c1bb5bf03691f7645b", "runs": [
+      ["A", 0, 9.6591796875],
+      ["B", 0, 8.052734375],
+      ["C", 0, 9.6865234375],
+      ["D", 0, 10.486328125]
+    ]}
+  ]
+}

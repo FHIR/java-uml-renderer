@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 39, "checked": 23, "agreed": 23, "multiLine": 0, "emFraction": 0, "noTextLength": 16}},
+  "fonts": [
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625}
+  ],
+  "images": [
+    {"name": "a.svg", "sha256": "8352f0c5e1c816a35507707e2553d48fc999642d54dffc9aa17d8f02c56c1b10", "runs": [
+      ["A", 0, 8.279296875],
+      ["more?", 1, 32.29638671875],
+      ["yes", 1, 17.48291015625]
+    ]},
+    {"name": "b.svg", "sha256": "9d41190c9f1bc75c04fe48ba604f9385b32de473438058855aa427711c082ec9", "runs": [
+      ["A", 0, 8.279296875],
+      ["no", 1, 13.58349609375],
+      ["more?", 1, 32.29638671875],
+      ["yes", 1, 17.48291015625]
+    ]},
+    {"name": "c.svg", "sha256": "d4aa06ce5ba33da5e9bf9446764e10b1152844075e388331e723d0c480648689", "runs": [
+      ["A", 0, 8.279296875],
+      ["Start action", 0, 66.322265625],
+      ["more?", 1, 32.29638671875]
+    ]},
+    {"name": "d.svg", "sha256": "5e6b8d0dbb9171630cd52809393e35e070d5b0da82d77aabbc694e2e12ed31e6", "runs": [
+      ["A", 0, 8.279296875],
+      ["more?", 1, 32.29638671875],
+      ["yes", 1, 17.48291015625],
+      ["Back", 0, 26.689453125]
+    ]},
+    {"name": "e.svg", "sha256": "4c6a11ae08f7a18468ddb43650743ea5d685708ecb3ebb265f202fd2e77ec7d8", "runs": [
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["more?", 1, 32.29638671875]
+    ]},
+    {"name": "f.svg", "sha256": "6746743fb5cb589c74da718b2e640e5f1cfd86273f0b044f65d3f31999df8baa", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "g.svg", "sha256": "88ded110e38553abd1da29533295eb79e227b7f869d5a36bc338032e3cdddac8", "runs": [
+      ["A", 0, 8.279296875]
+    ]},
+    {"name": "h.svg", "sha256": "ca6cf25a88afd3402603e927476dc0708ddb8461fd8bbcf8770ad8bd70780410", "runs": [
+      ["A", 0, 8.279296875],
+      ["inner?", 1, 32.10302734375],
+      ["outer?", 1, 32.9677734375]
+    ]},
+    {"name": "i.svg", "sha256": "aab33b1f2ffaf5cd2c1c41eb1f71f0b8d80a13a31c6734c8d74ac6667a307ab1", "runs": [
+      ["A", 0, 8.279296875],
+      ["no", 1, 13.58349609375],
+      ["A much longer condition text?", 1, 161.26171875],
+      ["yes", 1, 17.48291015625]
+    ]},
+    {"name": "j.svg", "sha256": "ce9551d11ec68e6abcc5f316a4f31e452fecdd1b3178d3f6dc15a7f6e2614e1a", "runs": [
+      ["C?", 1, 12.25146484375],
+      ["y", 1, 5.7470703125],
+      ["n", 1, 6.82666015625],
+      ["A", 0, 8.279296875],
+      ["B", 0, 6.90234375],
+      ["more?", 1, 32.29638671875]
+    ]},
+    {"name": "k.svg", "sha256": "9818ead7595b52671432e583804b71021fb8ba7b979de922207d9ab88a4c4f97", "runs": [
+      ["A", 0, 8.279296875],
+      ["more?", 1, 32.29638671875],
+      ["After", 0, 28.775390625]
+    ]},
+    {"name": "l.svg", "sha256": "469eb4a6d5bf93ff0f3e9f8375001471a74ae029d3f13c178b49f15aa250983f", "runs": [
+      ["more?", 1, 32.29638671875]
+    ]},
+    {"name": "m.svg", "sha256": "1e30ebcf401ad675e6df05341f6981cbd7ecd6f9fe5b80a1c1c270cb1e96fe65", "runs": [
+      ["A", 0, 8.279296875],
+      ["more?", 1, 32.29638671875],
+      ["Back two", 0, 51.591796875]
+    ]}
+  ]
+}

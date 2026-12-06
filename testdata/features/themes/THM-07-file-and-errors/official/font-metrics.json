@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 15, "checked": 3, "agreed": 3, "multiLine": 0, "emFraction": 0, "noTextLength": 12}},
+  "fonts": [
+    {"family": "Verdana", "size": 14.0, "bold": false, "italic": false, "lineHeight": 17.0146484375, "ascent": 14.0751953125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875}
+  ],
+  "images": [
+    {"name": "plainthenskin.svg", "sha256": "e8fb985bd4089c96c787074d5bb77b1a5a827d10f4971930ed803ae9a085cdd9", "runs": [
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["hi", 1, 11.7939453125]
+    ]},
+    {"name": "plainthenstyle.svg", "sha256": "d7898b672e9c0c5534ded532f0b3677a0e3c0080849d1f7ffb503ca565633405", "runs": [
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["hi", 1, 11.7939453125]
+    ]},
+    {"name": "skinthenplain.svg", "sha256": "3acba4786f506a6891fc86b91e73c21dd58f38971afe05c97fd85914aee1cc3e", "runs": [
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["A", 0, 9.5703125],
+      ["B", 0, 9.59765625],
+      ["hi", 1, 11.7939453125]
+    ]}
+  ]
+}

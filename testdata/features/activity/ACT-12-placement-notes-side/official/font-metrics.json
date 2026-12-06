@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 29, "checked": 25, "agreed": 25, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625}
+  ],
+  "images": [
+    {"name": "nbr.svg", "sha256": "4d87162e85b8d99c5c1ab0813d2ac96d32c4e3fd47fb779019a0b27df97d88e3", "runs": [
+      ["C?", 0, 12.25146484375],
+      ["yes", 0, 17.48291015625],
+      ["no", 0, 13.58349609375],
+      ["Beside the branch", 1, 112.404296875],
+      ["Alpha", 2, 33.375],
+      ["Beta", 2, 24.703125]
+    ]},
+    {"name": "nd.svg", "sha256": "43d274ca7de2ff8d1e83edca931c386067e1e4308cb48f1468b033398f59c76b", "runs": [
+      ["Side", 1, 26.18408203125],
+      ["Short", 2, 30.6796875],
+      ["Next", 2, 27.3984375]
+    ]},
+    {"name": "nfl.svg", "sha256": "6cd344548a911fa50e90cd1c03393afd5ce3d93571fe64737cfbdd6ad62eefd8", "runs": [
+      ["A rather wide action", 2, 117.240234375],
+      ["Floats", 1, 37.38134765625],
+      ["B", 2, 6.90234375],
+      ["C", 2, 8.302734375]
+    ]},
+    {"name": "nl.svg", "sha256": "43d274ca7de2ff8d1e83edca931c386067e1e4308cb48f1468b033398f59c76b", "runs": [
+      ["Side", 1, 26.18408203125],
+      ["Short", 2, 30.6796875],
+      ["Next", 2, 27.3984375]
+    ]},
+    {"name": "nr.svg", "sha256": "1da8bd2ffa4772cd2bf3f49c4961c8716888c932f444cd5f1335ac2b660fd5b2", "runs": [
+      ["Side", 1, 26.18408203125],
+      ["Short", 2, 30.6796875],
+      ["Next", 2, 27.3984375]
+    ]},
+    {"name": "ntall.svg", "sha256": "8345bea20f37af810b47deb37118a02ba431e6fe41df048121d2fe95d705427c", "runs": [
+      ["One", 1, 25.40966796875],
+      ["Two", 1, 26.22216796875],
+      ["Three", 1, 36.0927734375],
+      ["Four", 1, 28.34228515625],
+      ["Short", 2, 30.6796875],
+      ["Next", 2, 27.3984375]
+    ]},
+    {"name": "nwide.svg", "sha256": "5d6729cb578c9fc354074d3307a1cb0a741485d60a8852aaa832b2f1aebad860", "runs": [
+      ["A much longer note text than the action", 1, 253.1318359375],
+      ["A", 2, 8.279296875],
+      ["Left one", 1, 51.2255859375],
+      ["B", 2, 6.90234375]
+    ]}
+  ]
+}

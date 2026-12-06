@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 18, "checked": 11, "agreed": 11, "multiLine": 0, "emFraction": 0, "noTextLength": 7}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-ports.svg", "sha256": "a4e9588abae1ba80900344725ad583f82845e9f8b7c6c4fd4c8174ec5ea51a57", "runs": [
+      ["C", 0, 9.9736328125],
+      ["p1", 1, 17.6640625],
+      ["p2", 1, 17.6640625]
+    ]},
+    {"name": "b-portin-portout.svg", "sha256": "c83b5e1eede6d020128947d396559cfd924fbaa2d6d367d419cf9edffabab158", "runs": [
+      ["C", 0, 9.9736328125],
+      ["pi", 1, 12.8583984375],
+      ["po", 1, 17.4111328125]
+    ]},
+    {"name": "c-link-to-port.svg", "sha256": "ed599dd4a46b5035db5652f051426df6aac312625f9a07383703cb0cf0d7dbcf", "runs": [
+      ["C", 0, 9.9736328125],
+      ["D", 1, 10.486328125],
+      ["p1", 1, 17.6640625],
+      ["p2", 1, 17.6640625]
+    ]},
+    {"name": "d-port-labels.svg", "sha256": "349ebecc6aa189c714772299e5ba6906b31eb814e07862cd366dc4b1c154fec8", "runs": [
+      ["C", 0, 9.9736328125],
+      ["Other", 1, 38.3291015625],
+      ["In Port", 1, 44.4541015625],
+      ["Out Port long", 1, 91.02734375],
+      ["Mid", 1, 24.9169921875]
+    ]},
+    {"name": "f-port-in-node.svg", "sha256": "5c8fe296380eb1a6540f1d73e1eb8d8d53892434dca9ddcdbdc1b85cf4e1daff", "runs": [
+      ["N", 0, 10.759765625],
+      ["p1", 1, 17.6640625],
+      ["X", 1, 8.763671875]
+    ]}
+  ]
+}

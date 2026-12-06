@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 15, "checked": 11, "agreed": 11, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-unknown-name.svg", "sha256": "95cbfe12a1752f700fb24e83cc4ef987ea865a2301cdd38ebefc5c98897f5d58", "runs": [
+      ["A", 0, 9.6591796875],
+      ["after", 0, 31.6435546875],
+      ["before", 0, 43.88671875],
+      ["after", 0, 31.6435546875],
+      [" ", 0, 4.4296875],
+      ["plain", 0, 33.3251953125]
+    ]},
+    {"name": "b-case-sensitive.svg", "sha256": "f31b876b0968de418aa0bd47b17f0e393efcde511bead8446ec10aebc8ecfdcf", "runs": [
+      ["A", 0, 9.6591796875],
+      ["lower", 0, 36.9619140625],
+      ["upper", 0, 39.83984375],
+      ["mixed", 0, 42.314453125]
+    ]},
+    {"name": "c-malformed.svg", "sha256": "c9987fb7a297cf1405341cc0bdcf667bf613fafd7fbb7eb5da642b8149e2d677", "runs": [
+      ["A", 0, 9.6591796875],
+      ["<& plus> space after amp", 0, 178.3291015625],
+      ["<&plus > space before gt", 0, 174.9248046875],
+      ["<&> empty name", 0, 120.4013671875],
+      ["<&plus*> star only", 0, 130.7919921875]
+    ]}
+  ]
+}

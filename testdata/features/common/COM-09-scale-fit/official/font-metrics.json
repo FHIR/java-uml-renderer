@@ -1,0 +1,650 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 326, "checked": 192, "agreed": 192, "multiLine": 0, "emFraction": 0, "noTextLength": 134}},
+  "fonts": [
+    {"family": "sans-serif", "size": 9.735, "bold": false, "italic": false, "lineHeight": 11.465243339538574, "ascent": 9.41176700592041},
+    {"family": "sans-serif", "size": 14.603, "bold": false, "italic": false, "lineHeight": 17.198455810546875, "ascent": 14.118134498596191},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 5.492, "bold": false, "italic": false, "lineHeight": 6.4681172370910645, "ascent": 5.309648513793945},
+    {"family": "sans-serif", "size": 16.475, "bold": false, "italic": false, "lineHeight": 19.403173446655273, "ascent": 15.927978515625},
+    {"family": "sans-serif", "size": 8.845, "bold": false, "italic": false, "lineHeight": 10.417060852050781, "ascent": 8.551318168640137},
+    {"family": "sans-serif", "size": 48.0, "bold": false, "italic": false, "lineHeight": 56.53125, "ascent": 46.40625},
+    {"family": "sans-serif", "size": 17.691, "bold": false, "italic": false, "lineHeight": 20.835298538208008, "ascent": 17.10360336303711},
+    {"family": "sans-serif", "size": 26.536, "bold": false, "italic": false, "lineHeight": 31.252357482910156, "ascent": 25.65492057800293},
+    {"family": "sans-serif", "size": 8.805, "bold": false, "italic": false, "lineHeight": 10.369951248168945, "ascent": 8.512646675109863},
+    {"family": "sans-serif", "size": 13.208, "bold": false, "italic": false, "lineHeight": 15.55551528930664, "ascent": 12.769453048706055},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 56.0, "bold": false, "italic": false, "lineHeight": 65.953125, "ascent": 54.140625},
+    {"family": "sans-serif", "size": 9.302, "bold": false, "italic": false, "lineHeight": 10.955286026000977, "ascent": 8.993144989013672},
+    {"family": "sans-serif", "size": 27.907, "bold": false, "italic": false, "lineHeight": 32.867034912109375, "ascent": 26.98040008544922},
+    {"family": "sans-serif", "size": 17.949, "bold": false, "italic": false, "lineHeight": 21.1391544342041, "ascent": 17.353036880493164},
+    {"family": "sans-serif", "size": 35.897, "bold": false, "italic": false, "lineHeight": 42.277130126953125, "ascent": 34.705108642578125},
+    {"family": "sans-serif", "size": 53.846, "bold": false, "italic": false, "lineHeight": 63.416282653808594, "ascent": 52.058143615722656},
+    {"family": "sans-serif", "size": 14.737, "bold": true, "italic": false, "lineHeight": 17.356271743774414, "ascent": 14.247686386108398},
+    {"family": "sans-serif", "size": 14.737, "bold": false, "italic": false, "lineHeight": 17.356271743774414, "ascent": 14.247686386108398},
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 30.108, "bold": true, "italic": false, "lineHeight": 35.459228515625, "ascent": 29.108320236206055},
+    {"family": "sans-serif", "size": 30.108, "bold": false, "italic": false, "lineHeight": 35.459228515625, "ascent": 29.108320236206055},
+    {"family": "sans-serif", "size": 15.054, "bold": true, "italic": false, "lineHeight": 17.7296142578125, "ascent": 14.554160118103027},
+    {"family": "sans-serif", "size": 15.054, "bold": false, "italic": false, "lineHeight": 17.7296142578125, "ascent": 14.554160118103027},
+    {"family": "sans-serif", "size": 27.723, "bold": true, "italic": false, "lineHeight": 32.65032958984375, "ascent": 26.802509307861328},
+    {"family": "sans-serif", "size": 27.723, "bold": false, "italic": false, "lineHeight": 32.65032958984375, "ascent": 26.802509307861328},
+    {"family": "sans-serif", "size": 9.032, "bold": false, "italic": false, "lineHeight": 10.637296676635742, "ascent": 8.732109069824219},
+    {"family": "sans-serif", "size": 13.548, "bold": false, "italic": false, "lineHeight": 15.95594596862793, "ascent": 13.098164558410645},
+    {"family": "sans-serif", "size": 28.0, "bold": false, "italic": false, "lineHeight": 32.9765625, "ascent": 27.0703125},
+    {"family": "sans-serif", "size": 42.0, "bold": false, "italic": false, "lineHeight": 49.46484375, "ascent": 40.60546875},
+    {"family": "sans-serif", "size": 10.745, "bold": false, "italic": false, "lineHeight": 12.654755592346191, "ascent": 10.388232231140137},
+    {"family": "sans-serif", "size": 9.978, "bold": false, "italic": false, "lineHeight": 11.751433372497559, "ascent": 9.646698951721191},
+    {"family": "sans-serif", "size": 16.118, "bold": false, "italic": false, "lineHeight": 18.982723236083984, "ascent": 15.582832336425781},
+    {"family": "sans-serif", "size": 14.967, "bold": false, "italic": false, "lineHeight": 17.627151489257812, "ascent": 14.470048904418945},
+    {"family": "sans-serif", "size": 12.049, "bold": false, "italic": false, "lineHeight": 14.190521240234375, "ascent": 11.648935317993164},
+    {"family": "sans-serif", "size": 11.189, "bold": false, "italic": false, "lineHeight": 13.1776704788208, "ascent": 10.817490577697754},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 52.0, "bold": false, "italic": false, "lineHeight": 61.2421875, "ascent": 50.2734375},
+    {"family": "sans-serif", "size": 4.829, "bold": false, "italic": false, "lineHeight": 5.687279224395752, "ascent": 4.668662071228027},
+    {"family": "sans-serif", "size": 4.484, "bold": false, "italic": false, "lineHeight": 5.280961036682129, "ascent": 4.335117340087891},
+    {"family": "sans-serif", "size": 14.487, "bold": false, "italic": false, "lineHeight": 17.061838150024414, "ascent": 14.005987167358398},
+    {"family": "sans-serif", "size": 13.452, "bold": false, "italic": false, "lineHeight": 15.84288215637207, "ascent": 13.005351066589355},
+    {"family": "sans-serif", "size": 24.099, "bold": false, "italic": false, "lineHeight": 28.38222312927246, "ascent": 23.298839569091797},
+    {"family": "sans-serif", "size": 22.378, "bold": false, "italic": false, "lineHeight": 26.3553409576416, "ascent": 21.634981155395508},
+    {"family": "sans-serif", "size": 36.148, "bold": false, "italic": false, "lineHeight": 42.5727424621582, "ascent": 34.94777297973633},
+    {"family": "sans-serif", "size": 33.566, "bold": false, "italic": false, "lineHeight": 39.531837463378906, "ascent": 32.451507568359375},
+    {"family": "sans-serif", "size": 14.433, "bold": false, "italic": false, "lineHeight": 16.998239517211914, "ascent": 13.953779220581055},
+    {"family": "sans-serif", "size": 27.184, "bold": false, "italic": false, "lineHeight": 32.015533447265625, "ascent": 26.28140640258789},
+    {"family": "sans-serif", "size": 13.592, "bold": false, "italic": false, "lineHeight": 16.007766723632812, "ascent": 13.140703201293945},
+    {"family": "sans-serif", "size": 20.588, "bold": false, "italic": false, "lineHeight": 24.247194290161133, "ascent": 19.9044132232666},
+    {"family": "sans-serif", "size": 16.568, "bold": false, "italic": false, "lineHeight": 19.51270294189453, "ascent": 16.01789093017578},
+    {"family": "sans-serif", "size": 16.667, "bold": false, "italic": false, "lineHeight": 19.62929916381836, "ascent": 16.113603591918945},
+    {"family": "sans-serif", "size": 16.374, "bold": false, "italic": false, "lineHeight": 19.284223556518555, "ascent": 15.83033275604248},
+    {"family": "sans-serif", "size": 10.487, "bold": false, "italic": false, "lineHeight": 12.35090160369873, "ascent": 10.138799667358398},
+    {"family": "sans-serif", "size": 14.815, "bold": false, "italic": false, "lineHeight": 17.44813346862793, "ascent": 14.323095321655273},
+    {"family": "sans-serif", "size": 10.606, "bold": false, "italic": false, "lineHeight": 12.491050720214844, "ascent": 10.2538480758667},
+    {"family": "sans-serif", "size": 10.566, "bold": false, "italic": false, "lineHeight": 12.443941116333008, "ascent": 10.21517562866211},
+    {"family": "sans-serif", "size": 13.023, "bold": false, "italic": false, "lineHeight": 15.337634086608887, "ascent": 12.590595245361328},
+    {"family": "sans-serif", "size": 29.167, "bold": false, "italic": false, "lineHeight": 34.35097885131836, "ascent": 28.198564529418945},
+    {"family": "sans-serif", "size": 8.589, "bold": false, "italic": false, "lineHeight": 10.115559577941895, "ascent": 8.303817749023438},
+    {"family": "sans-serif", "size": 51.534, "bold": false, "italic": false, "lineHeight": 60.693363189697266, "ascent": 49.82291030883789},
+    {"family": "sans-serif", "size": 23.529, "bold": false, "italic": false, "lineHeight": 27.71091079711914, "ascent": 22.74776268005371},
+    {"family": "sans-serif", "size": 112.0, "bold": false, "italic": false, "lineHeight": 131.90625, "ascent": 108.28125},
+    {"family": "sans-serif", "size": 47.059, "bold": false, "italic": false, "lineHeight": 55.422996520996094, "ascent": 45.496490478515625},
+    {"family": "sans-serif", "size": 12.883, "bold": false, "italic": false, "lineHeight": 15.172752380371094, "ascent": 12.455244064331055},
+    {"family": "sans-serif", "size": 10.0, "bold": false, "italic": false, "lineHeight": 11.77734375, "ascent": 9.66796875},
+    {"family": "sans-serif", "size": 16.807, "bold": false, "italic": false, "lineHeight": 19.79418182373047, "ascent": 16.24895477294922},
+    {"family": "sans-serif", "size": 11.765, "bold": false, "italic": false, "lineHeight": 13.856045722961426, "ascent": 11.37436580657959},
+    {"family": "sans-serif", "size": 21.993, "bold": false, "italic": false, "lineHeight": 25.901912689208984, "ascent": 21.26276397705078},
+    {"family": "sans-serif", "size": 7.0, "bold": false, "italic": false, "lineHeight": 8.244140625, "ascent": 6.767578125},
+    {"family": "sans-serif", "size": 55.86, "bold": false, "italic": false, "lineHeight": 65.78824615478516, "ascent": 54.00527572631836},
+    {"family": "sans-serif", "size": 21.0, "bold": false, "italic": false, "lineHeight": 24.732421875, "ascent": 20.302734375},
+    {"family": "sans-serif", "size": 23.529, "bold": true, "italic": false, "lineHeight": 27.71091079711914, "ascent": 22.74776268005371},
+    {"family": "sans-serif", "size": 3.915, "bold": true, "italic": false, "lineHeight": 4.610829830169678, "ascent": 3.7850096225738525},
+    {"family": "sans-serif", "size": 3.915, "bold": false, "italic": false, "lineHeight": 4.610829830169678, "ascent": 3.7850096225738525},
+    {"family": "sans-serif", "size": 13.882, "bold": false, "italic": false, "lineHeight": 16.349308013916016, "ascent": 13.421073913574219},
+    {"family": "sans-serif", "size": 14.118, "bold": false, "italic": false, "lineHeight": 16.627254486083984, "ascent": 13.649238586425781}
+  ],
+  "images": [
+    {"name": "act-box-200x100.svg", "sha256": "8105ec31b06079dc2d7174743ac9c7eba898b33ceb43aaedb382b74e8f758eb4", "runs": [
+      ["Hello", 0, 24.185388565063477],
+      ["There is more", 0, 65.44029998779297]
+    ]},
+    {"name": "act-h150.svg", "sha256": "eeb04cdb5e693ab00f082d349ab42dea48752467e531ee61f1015dd65f1ed8cf", "runs": [
+      ["Hello", 1, 36.279327392578125],
+      ["There is more", 1, 98.163818359375]
+    ]},
+    {"name": "act-long-natural.svg", "sha256": "411849e5ac8bdb2624f2e34fa67f9052610400ef0b6541d8c458dc5664072574", "runs": [
+      ["A very long text that is wide", 2, 163.517578125]
+    ]},
+    {"name": "act-long-w100.svg", "sha256": "1109920764daa1935519b0fea77c908e3304e4f2e544c857029dca6b09ff8c22", "runs": [
+      ["A very long text that is wide", 3, 74.83655548095703]
+    ]},
+    {"name": "act-long-w300.svg", "sha256": "61c49a9c0347906da84ae3f5b1529b78f685838c062d32e9609e6630adefcc46", "runs": [
+      ["A very long text that is wide", 4, 224.49598693847656]
+    ]},
+    {"name": "act-max-w100.svg", "sha256": "443d011ac86ed0dda6cbc55ccae5d59f63194e2f5e980cc5bdb990563ae63435", "runs": [
+      ["Hello", 5, 21.97429847717285],
+      ["There is more", 5, 59.457576751708984]
+    ]},
+    {"name": "act-natural.svg", "sha256": "91b435c035f08639a4afe03bfe3da2753fd227d9895179e612dcf94b1a73227a", "runs": [
+      ["Hello", 2, 29.8125],
+      ["There is more", 2, 80.666015625]
+    ]},
+    {"name": "act-plain-5.svg", "sha256": "b4fab13b57c76d51d0be4e3004bfbf2047ff41647f35c053000df57f65285ec1", "runs": [
+      ["Hello", 6, 119.25],
+      ["There is more", 6, 322.6640625]
+    ]},
+    {"name": "act-w100.svg", "sha256": "443d011ac86ed0dda6cbc55ccae5d59f63194e2f5e980cc5bdb990563ae63435", "runs": [
+      ["Hello", 5, 21.97429847717285],
+      ["There is more", 5, 59.457576751708984]
+    ]},
+    {"name": "act-w1000.svg", "sha256": "b4fab13b57c76d51d0be4e3004bfbf2047ff41647f35c053000df57f65285ec1", "runs": [
+      ["Hello", 6, 119.25],
+      ["There is more", 6, 322.6640625]
+    ]},
+    {"name": "act-w200.svg", "sha256": "8b0072dd2cc246051ba06c3a658104609a54d0a161bc1cea0e3f290ef37bbaae", "runs": [
+      ["Hello", 7, 43.951080322265625],
+      ["There is more", 7, 118.921875]
+    ]},
+    {"name": "act-w300.svg", "sha256": "1965ea1a69680d95272c37a9fe48b4605d0f8cde4aebca2ebc8afeb7116ee99f", "runs": [
+      ["Hello", 8, 65.92537689208984],
+      ["There is more", 8, 178.3794403076172]
+    ]},
+    {"name": "class-box-200x100.svg", "sha256": "2a78253f44d2d703bab7c5ab0f94bc2886868698f8489ecbd2591b4266525aff", "runs": [
+      ["Foo", 9, 15.537731170654297],
+      ["Bar", 9, 13.529949188232422]
+    ]},
+    {"name": "class-h150.svg", "sha256": "ea404c4c20987120c96a27395b3c049391782802161c91447c6740e156f7b850", "runs": [
+      ["Foo", 10, 23.307476043701172],
+      ["Bar", 10, 20.295692443847656]
+    ]},
+    {"name": "class-max-w100.svg", "sha256": "ec2a86114de3bdcdf3de0814015f2008f7ccb556d92a26288defad68db4eabcb", "runs": [
+      ["Foo", 11, 24.705078125],
+      ["Bar", 11, 21.5126953125]
+    ]},
+    {"name": "class-natural.svg", "sha256": "8f56e5626679017299d7fdd12b3c4d02be61100f183b12a7ae1c5b128d6ab3ea", "runs": [
+      ["Foo", 11, 24.705078125],
+      ["Bar", 11, 21.5126953125]
+    ]},
+    {"name": "class-plain-5.svg", "sha256": "310bf3cf80ab8b81b0a81ac8366ff90f68f4cef02a66a74dd18af03d07765e0a", "runs": [
+      ["Foo", 12, 98.8203125],
+      ["Bar", 12, 86.05078125]
+    ]},
+    {"name": "class-two-natural.svg", "sha256": "69712115eda694a6bcc7540eef5b2da6558af5c96721a28170a5a28e992b44a9", "runs": [
+      ["Foo", 11, 24.705078125],
+      ["Bar", 11, 21.5126953125]
+    ]},
+    {"name": "class-two-w100.svg", "sha256": "d132c83f20f65781ab1317ccfee18aab133b88463ea8efbcf75934cb0bdf54c8", "runs": [
+      ["Foo", 13, 16.41476058959961],
+      ["Bar", 13, 14.293649673461914]
+    ]},
+    {"name": "class-two-w300.svg", "sha256": "6a2d6d01cec80a7b266af4c03f27c3989c1550d59ee6a106212d31479cb5914d", "runs": [
+      ["Foo", 14, 49.24604034423828],
+      ["Bar", 14, 42.882484436035156]
+    ]},
+    {"name": "class-w100.svg", "sha256": "759978a05d8c0466465778d32750fc49924abf9fbbfa9ad048f83049e4251724", "runs": [
+      ["Foo", 15, 31.673675537109375],
+      ["Bar", 15, 27.580812454223633]
+    ]},
+    {"name": "class-w1000.svg", "sha256": "22085f0cc2620d6e4587903c96bdbd347fae6c7e53647b0d81d6a67c56282b61", "runs": [
+      ["Foo", 12, 98.8203125],
+      ["Bar", 12, 86.05078125]
+    ]},
+    {"name": "class-w200.svg", "sha256": "523803013cb77c39336d61f00bd499a28fb62191db63ff3622f667ef05560a61", "runs": [
+      ["Foo", 16, 63.3455810546875],
+      ["Bar", 16, 55.16008758544922]
+    ]},
+    {"name": "class-w300.svg", "sha256": "1b85e50346c7d7ef5a82e5b235a2a635b8f4717ed93bd7bee5deb922fb0de2ed", "runs": [
+      ["Foo", 17, 95.01925659179688],
+      ["Bar", 17, 82.74090576171875]
+    ]},
+    {"name": "cls-pkg-cross-h200.svg", "sha256": "2ace19d6d8df97b595bdb5f45c1ab9b0a91e3ee06f99572ed20582869c3b0abf", "runs": [
+      ["P", 18, 9.037925720214844],
+      ["x", 19, 9.037925720214844],
+      ["a", 19, 8.138450622558594]
+    ]},
+    {"name": "cls-pkg-cross-natural.svg", "sha256": "4a0221846f4ae0367a15c1f49697e784996517eae0c310bd7774bfb2cbd45724", "runs": [
+      ["P", 20, 8.5859375],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "cls-pkg-cross-w200.svg", "sha256": "89bf62b2f04caa34d04b1af0200ce269b17f07e87f20fa72e1cdf239e3210791", "runs": [
+      ["P", 21, 18.464672088623047],
+      ["x", 22, 18.464672088623047],
+      ["a", 22, 16.627025604248047]
+    ]},
+    {"name": "cmp-pkg-cross-h200.svg", "sha256": "642f9ce470483b2237de995a19e2f9025039e3aabb49cf112c49d74e2744c933", "runs": [
+      ["P", 23, 9.232336044311523],
+      ["x", 24, 9.232336044311523],
+      ["a", 24, 8.313512802124023]
+    ]},
+    {"name": "cmp-pkg-cross-natural.svg", "sha256": "cc8f56092ffd94382d083faf779af24e54d3bcf646bac0ab6eb078a4bf0199a2", "runs": [
+      ["P", 20, 8.5859375],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "cmp-pkg-cross-w200.svg", "sha256": "364803d3f3604561c72306cccab3a64d76cc0604154376e45a88945baad81636", "runs": [
+      ["P", 25, 17.001995086669922],
+      ["x", 26, 17.001995086669922],
+      ["a", 26, 15.309918403625488]
+    ]},
+    {"name": "comp-box-200x100.svg", "sha256": "45752521a9abf70dbd5073e60ab6e5851fa061bbc4c180b616bbfae134bdf5fa", "runs": [
+      ["Hello", 27, 22.438873291015625],
+      ["World", 27, 25.265785217285156]
+    ]},
+    {"name": "comp-h150.svg", "sha256": "a3c7b650272e961ada9270813d011c2f8584ec81bd26dd0c26b6813507499bf6", "runs": [
+      ["Hello", 28, 33.65830993652344],
+      ["World", 28, 37.898677825927734]
+    ]},
+    {"name": "comp-max-w100.svg", "sha256": "586ef135485de82a691c8bdfe507bfedd1477530277f3d9f0b050a91fcb300bb", "runs": [
+      ["Hello", 11, 34.78125],
+      ["World", 11, 39.1630859375]
+    ]},
+    {"name": "comp-natural.svg", "sha256": "31651234b96a3b18f4a14b4ff1d05ea18528b65c05a8eb0d51660a98eea98796", "runs": [
+      ["Hello", 11, 34.78125],
+      ["World", 11, 39.1630859375]
+    ]},
+    {"name": "comp-plain-5.svg", "sha256": "7edc416b4c98060faee6e34f00eb0d04a15f604bf8abd45eb3178649a44e8fa6", "runs": [
+      ["Hello", 12, 139.125],
+      ["World", 12, 156.65234375]
+    ]},
+    {"name": "comp-w100.svg", "sha256": "3ba49590534eb02aecb670e8dc89a92304ece8ab5c33a487b4d15aebce1c8e58", "runs": [
+      ["Hello", 11, 34.78125],
+      ["World", 11, 39.1630859375]
+    ]},
+    {"name": "comp-w1000.svg", "sha256": "51c623ab2d69dc5b53958ba27decf20966362a222ced7621a656e9e549f9db54", "runs": [
+      ["Hello", 12, 139.125],
+      ["World", 12, 156.65234375]
+    ]},
+    {"name": "comp-w200.svg", "sha256": "43e43c2a674217514e0ad133f8fb772993f4ebf7549d7957bf75d8dbbe229804", "runs": [
+      ["Hello", 29, 69.5625],
+      ["World", 29, 78.326171875]
+    ]},
+    {"name": "comp-w300.svg", "sha256": "f4803d7d3d1e52f410fef7f1761fc566c2a88282846bed94f25f0d1bd40c8246", "runs": [
+      ["Hello", 30, 104.34375],
+      ["World", 30, 117.4892578125]
+    ]},
+    {"name": "seq-box-200x100.svg", "sha256": "e77710360b3d9a763cb85799a7ba4e61ab955a26f2dc9055b2a12ad9c10fbe40", "runs": [
+      ["Alice", 31, 25.115386962890625],
+      ["Bob", 31, 19.54351806640625],
+      ["Alice", 31, 25.115386962890625],
+      ["Bob", 31, 19.54351806640625],
+      ["hi", 32, 9.076666831970215]
+    ]},
+    {"name": "seq-h150.svg", "sha256": "a352247ee2bd4bc623f68d6677bfedf60495fbbd8126b9526ce8af864a10852c", "runs": [
+      ["Alice", 33, 37.674251556396484],
+      ["Bob", 33, 29.316184997558594],
+      ["Alice", 33, 37.674251556396484],
+      ["Bob", 33, 29.316184997558594],
+      ["hi", 34, 13.614999771118164]
+    ]},
+    {"name": "seq-max-w100.svg", "sha256": "ba429f2b9e0fc9cf63a37081ff1067d88313d540a10fb4860a7ca155beb53210", "runs": [
+      ["Alice", 35, 28.163360595703125],
+      ["Bob", 35, 21.915294647216797],
+      ["Alice", 35, 28.163360595703125],
+      ["Bob", 35, 21.915294647216797],
+      ["hi", 36, 10.178275108337402]
+    ]},
+    {"name": "seq-natural.svg", "sha256": "0aa895eaa9ad435597e6149617bdf7f52fda4d94322ba9c35877497698f24e88", "runs": [
+      ["Alice", 11, 32.7236328125],
+      ["Bob", 11, 25.4638671875],
+      ["Alice", 11, 32.7236328125],
+      ["Bob", 11, 25.4638671875],
+      ["hi", 37, 11.82568359375]
+    ]},
+    {"name": "seq-plain-5.svg", "sha256": "e4255c418f719849698f5316706db6814204f4fbff3711f5f1135f5df5057938", "runs": [
+      ["Alice", 12, 130.89453125],
+      ["Bob", 12, 101.85546875],
+      ["Alice", 12, 130.89453125],
+      ["Bob", 12, 101.85546875],
+      ["hi", 38, 47.302734375]
+    ]},
+    {"name": "seq-three-natural.svg", "sha256": "650b5a5a8bfdd74156c7cea2d0ad877d260368b04ec16e6686f03d0283d0ef33", "runs": [
+      ["Alice", 11, 32.7236328125],
+      ["Bob", 11, 25.4638671875],
+      ["Carol", 11, 35.79296875],
+      ["Alice", 11, 32.7236328125],
+      ["Bob", 11, 25.4638671875],
+      ["Carol", 11, 35.79296875],
+      ["a longer message here", 37, 143.03173828125],
+      ["x", 37, 7.97265625]
+    ]},
+    {"name": "seq-three-w100.svg", "sha256": "693f251b79e52d25c81629f6de963b3add63803b8fe1becfb51cf6c61cb7f3e1", "runs": [
+      ["Alice", 39, 11.287315368652344],
+      ["Bob", 39, 8.783214569091797],
+      ["Carol", 39, 12.346016883850098],
+      ["Alice", 39, 11.287315368652344],
+      ["Bob", 39, 8.783214569091797],
+      ["Carol", 39, 12.346016883850098],
+      ["a longer message here", 40, 49.3349494934082],
+      ["x", 40, 2.749953269958496]
+    ]},
+    {"name": "seq-three-w300.svg", "sha256": "d30b906ca7f0c845dea57cdf0242ae3a0ee477ccc0989e75425f686f9f00753d", "runs": [
+      ["Alice", 41, 33.8619499206543],
+      ["Bob", 41, 26.349647521972656],
+      ["Carol", 41, 37.03805160522461],
+      ["Alice", 41, 33.8619499206543],
+      ["Bob", 41, 26.349647521972656],
+      ["Carol", 41, 37.03805160522461],
+      ["a longer message here", 42, 148.0048370361328],
+      ["x", 42, 8.249858856201172]
+    ]},
+    {"name": "seq-w100.svg", "sha256": "051a2f723d00a350e9c1eab102f91d69b592e0d28a9b8e8616e61f9559c638c4", "runs": [
+      ["Alice", 35, 28.163360595703125],
+      ["Bob", 35, 21.915294647216797],
+      ["Alice", 35, 28.163360595703125],
+      ["Bob", 35, 21.915294647216797],
+      ["hi", 36, 10.178275108337402]
+    ]},
+    {"name": "seq-w1000.svg", "sha256": "471735fe580f842339bb090f323854e0ba9783496bcbd743cbbc7dca48c5ba71", "runs": [
+      ["Alice", 12, 130.89453125],
+      ["Bob", 12, 101.85546875],
+      ["Alice", 12, 130.89453125],
+      ["Bob", 12, 101.85546875],
+      ["hi", 38, 47.302734375]
+    ]},
+    {"name": "seq-w200.svg", "sha256": "5651e8f6da6b986f4d26953753bdfa44a3e615c55513668cbcee2f44ed1d4667", "runs": [
+      ["Alice", 43, 56.32905960083008],
+      ["Bob", 43, 43.8324089050293],
+      ["Alice", 43, 56.32905960083008],
+      ["Bob", 43, 43.8324089050293],
+      ["hi", 44, 20.356550216674805]
+    ]},
+    {"name": "seq-w300.svg", "sha256": "cd811434b11e0344568fb24adb65b9d9e3bf2bbe70c8be686a8614cdde674519", "runs": [
+      ["Alice", 45, 84.49241638183594],
+      ["Bob", 45, 65.7477035522461],
+      ["Alice", 45, 84.49241638183594],
+      ["Bob", 45, 65.7477035522461],
+      ["hi", 46, 30.533916473388672]
+    ]},
+    {"name": "st-cross-in-h200.svg", "sha256": "1cc4ecd23444c8dbcf8b4495b55fdadf46b424967893bbebbc034c8ca68dbc8a", "runs": [
+      ["S", 47, 7.7732415199279785],
+      ["x", 47, 8.85148811340332],
+      ["a", 47, 7.97056770324707]
+    ]},
+    {"name": "st-cross-in-natural.svg", "sha256": "58844c3001b81c1f783156f6b89b7b36965702049f5783010dac781b559492e2", "runs": [
+      ["S", 11, 7.5400390625],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "st-cross-in-w200.svg", "sha256": "f7f825746f593ca87d4302e133704b6b9e1bf85d80c8713e6160701f712f3de2", "runs": [
+      ["S", 48, 14.64060115814209],
+      ["x", 48, 16.671438217163086],
+      ["a", 48, 15.01225757598877]
+    ]},
+    {"name": "st-cross-out-h200.svg", "sha256": "1f3ca5f542c278279bed85cf96d6be96a7e6d76770a86eec721979f0d456d7be", "runs": [
+      ["S", 49, 7.320300579071045],
+      ["x", 49, 8.335719108581543],
+      ["a", 49, 7.506128787994385]
+    ]},
+    {"name": "st-cross-out-natural.svg", "sha256": "d49d3047b104c515fee2dad01b8115dd9415bad69ba9a535cf4f4871bb5f394c", "runs": [
+      ["S", 11, 7.5400390625],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "st-cross-out-w200.svg", "sha256": "353146d66848da263a6df7930d45f65daeb6d6168149449b373dc6a987cfafef", "runs": [
+      ["S", 48, 14.64060115814209],
+      ["x", 48, 16.671438217163086],
+      ["a", 48, 15.01225757598877]
+    ]},
+    {"name": "st-cross-side-h200.svg", "sha256": "13e20c044dc6962b1c84f48299705825e508a845ad94e66ec28473c4864d92c0", "runs": [
+      ["S", 50, 11.088165283203125],
+      ["x", 50, 12.62623405456543],
+      ["a", 50, 11.36964225769043]
+    ]},
+    {"name": "st-cross-side-natural.svg", "sha256": "aaac9ed3e90529c8d40cc302fa67b9ef334c38646db9e775faf72d4cb9770947", "runs": [
+      ["S", 11, 7.5400390625],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "st-cross-side-w200.svg", "sha256": "0a3b3841727ec4db14ce43aa033293ad44c7608f7e984fb143bcd2bb51b4eed3", "runs": [
+      ["S", 51, 8.923097610473633],
+      ["x", 51, 10.160843849182129],
+      ["a", 51, 9.149613380432129]
+    ]},
+    {"name": "st-cross-start-h200.svg", "sha256": "3347a75a4fb0a7afc79640547d64ac2883bb0b7f085379093ed0c9a30d749511", "runs": [
+      ["S", 52, 8.97641658782959],
+      ["a", 52, 9.204285621643066]
+    ]},
+    {"name": "st-cross-start-natural.svg", "sha256": "b37bb4f1e8f8deb24f68b05f0e9aec1ffcb01ba9c6e0c6c28459fa83c34de6f5", "runs": [
+      ["S", 11, 7.5400390625],
+      ["a", 11, 7.7314453125]
+    ]},
+    {"name": "st-cross-start-w200.svg", "sha256": "720c5026c11ed14e743884c911ff6ed9f182d117c2704efc8b76fccc493fe35f", "runs": [
+      ["S", 48, 14.64060115814209],
+      ["a", 48, 15.01225757598877]
+    ]},
+    {"name": "st-cross-two-h200.svg", "sha256": "9fb1fd89272557490c8022459a73b58cc65c5d06b78cd3ef3c75ff5fb53c7bb3", "runs": [
+      ["S", 47, 7.7732415199279785],
+      ["x", 47, 8.85148811340332],
+      ["a", 47, 7.97056770324707],
+      ["b", 47, 9.084051132202148]
+    ]},
+    {"name": "st-cross-two-natural.svg", "sha256": "3dd64e3b125ac6e0abfc7de34ca7fda36c77f37f9d8c7a3dfecfe8a9f9213b49", "runs": [
+      ["S", 11, 7.5400390625],
+      ["x", 11, 8.5859375],
+      ["a", 11, 7.7314453125],
+      ["b", 11, 8.8115234375]
+    ]},
+    {"name": "st-cross-two-w200.svg", "sha256": "b60f5947f7755aad9fdc1e061ae1a82116a3e30234954492626b8ccc4c73f25a", "runs": [
+      ["S", 53, 8.818614959716797],
+      ["x", 53, 10.04186725616455],
+      ["a", 53, 9.04247760772705],
+      ["b", 53, 10.305706024169922]
+    ]},
+    {"name": "st-inner-link-h200.svg", "sha256": "3fc0930f43e3e0c4fefc594d597ccdad3f1a4ae15f1648afbb378898f70a50d5", "runs": [
+      ["S", 54, 5.6480278968811035],
+      ["a", 54, 5.791405200958252],
+      ["e", 54, 5.842611312866211],
+      ["s1", 54, 11.977096557617188],
+      ["s2", 54, 11.977096557617188]
+    ]},
+    {"name": "st-inner-link-natural.svg", "sha256": "43265222774d334419c7eb5a3d5330e752ee298389e2334f7b5d8ce0597b03d7", "runs": [
+      ["S", 11, 7.5400390625],
+      ["a", 11, 7.7314453125],
+      ["e", 11, 7.7998046875],
+      ["s1", 11, 15.9892578125],
+      ["s2", 11, 15.9892578125]
+    ]},
+    {"name": "st-inner-link-w200.svg", "sha256": "a6a31a662905591db8bb958d9d2eb5612b4c9fd963bc446cf533e521eecac939", "runs": [
+      ["S", 55, 7.978976726531982],
+      ["a", 55, 8.181525230407715],
+      ["e", 55, 8.253864288330078],
+      ["s1", 55, 16.920059204101562],
+      ["s2", 55, 16.920059204101562]
+    ]},
+    {"name": "st-nested-start-h200.svg", "sha256": "47cf6dfa55d51269ca160053cf3da93f87c12a41c7ac4731682bb7a55935a308", "runs": [
+      ["S", 56, 5.712118148803711],
+      ["a", 56, 5.85712194442749],
+      ["e", 56, 5.908909320831299],
+      ["s1", 56, 12.113004684448242],
+      ["s2", 56, 12.113004684448242]
+    ]},
+    {"name": "st-nested-start-natural.svg", "sha256": "4ce47a0407debadb0dfdffe1b8db4edc266052a255d948b459bdb953110cd1c6", "runs": [
+      ["S", 11, 7.5400390625],
+      ["a", 11, 7.7314453125],
+      ["e", 11, 7.7998046875],
+      ["s1", 11, 15.9892578125],
+      ["s2", 11, 15.9892578125]
+    ]},
+    {"name": "st-nested-start-w200.svg", "sha256": "c350d84426fdc071e47f131a49e336d499ff13430e516aaf6a75bf4697850baf", "runs": [
+      ["S", 57, 5.690575122833252],
+      ["a", 57, 5.835031986236572],
+      ["e", 57, 5.886623859405518],
+      ["s1", 57, 12.06732177734375],
+      ["s2", 57, 12.06732177734375]
+    ]},
+    {"name": "st-to-cluster-h200.svg", "sha256": "bbb21f2183096135428de5c1f4ef1eb141897ebc081e0c7750ae25d02eddc8e0", "runs": [
+      ["S", 58, 7.013852119445801],
+      ["a", 58, 7.191900730133057],
+      ["x", 58, 7.986761569976807]
+    ]},
+    {"name": "st-to-cluster-natural.svg", "sha256": "e2814968b93b17c9c9236d61d8d4be43315af0405bbdca1a83a816deac8eb3f6", "runs": [
+      ["S", 11, 7.5400390625],
+      ["a", 11, 7.7314453125],
+      ["x", 11, 8.5859375]
+    ]},
+    {"name": "st-to-cluster-w200.svg", "sha256": "b839de755dbea38f7a1d9b9b6cc5cc173f6dd80414d6a9fea36a4d3a253a05fd", "runs": [
+      ["S", 59, 15.70859432220459],
+      ["a", 59, 16.10736083984375],
+      ["x", 59, 17.8875732421875]
+    ]},
+    {"name": "state-box-200x100.svg", "sha256": "4e9ccc67a644f2367e6efe24706717ae90d085b2e109ea0c9f0f3503b9cb73fd", "runs": [
+      ["Hello World", 60, 48.08245849609375],
+      ["B", 60, 4.940352439880371]
+    ]},
+    {"name": "state-box-600x600.svg", "sha256": "f0265d86ba72115d29ac222ebdf4d4bb56968e8cc5796d9b3a5f8c9a2d774e72", "runs": [
+      ["Hello World", 61, 288.4947814941406],
+      ["B", 61, 29.642114639282227]
+    ]},
+    {"name": "state-dimension-style-w200.svg", "sha256": "c5070a365e5f8b067915795a8ad8dd04a9384229b75125ebff2e0ffbddc826c9", "runs": [
+      ["Hello World", 62, 131.71875],
+      ["B", 62, 13.533770561218262]
+    ]},
+    {"name": "state-dpi-max-w100.svg", "sha256": "b3256e1b918bcc33dd6d244db0cdcc5be1ac47f302c75733e9143423898a4a9d", "runs": [
+      ["Hello World", 62, 131.71875],
+      ["B", 62, 13.533770561218262]
+    ]},
+    {"name": "state-dpi-natural.svg", "sha256": "50b21996ce32b4a07461daa01532689844474085bd9965a03a2e505f13cad64a", "runs": [
+      ["Hello World", 29, 156.748046875],
+      ["B", 29, 16.10546875]
+    ]},
+    {"name": "state-dpi-plain-2.svg", "sha256": "7afaf2de2e75e312ec3ae28e7331b98d1c5c909446de32a5e884c7f7a6f20428", "runs": [
+      ["Hello World", 12, 313.49609375],
+      ["B", 12, 32.2109375]
+    ]},
+    {"name": "state-dpi-plain-5.svg", "sha256": "dfec49ba72dceee57034ba37f9649e5ef159d7620a4b3f90584c6ccad7060385", "runs": [
+      ["Hello World", 63, 626.9921875],
+      ["B", 63, 64.421875]
+    ]},
+    {"name": "state-dpi-w1000.svg", "sha256": "cca5f99ef088f96b82641724d5e091158c2454c95277b94c340d25a802687025", "runs": [
+      ["Hello World", 63, 626.9921875],
+      ["B", 63, 64.421875]
+    ]},
+    {"name": "state-dpi-w200.svg", "sha256": "1c23e5c5c1bccb15c8645a77676b1515c5a9a2005a1d793d231067672f3c3f2b", "runs": [
+      ["Hello World", 64, 263.4430847167969],
+      ["B", 64, 27.068115234375]
+    ]},
+    {"name": "state-h150.svg", "sha256": "bc2291ebd1f589dcef03053ccd1b7fb449b9db5879de85656ab9b676f7e727ca", "runs": [
+      ["Hello World", 65, 72.12089538574219],
+      ["B", 65, 7.410241603851318]
+    ]},
+    {"name": "state-h163.svg", "sha256": "205768217f644db352c5a95e79b0d1ce58df391815fc2af28ea4d263c960713e", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-header-footer-natural.svg", "sha256": "ac01f814c8394cb96919a55671df68b108a3f9cbd9fd1c1766808d676eb19e1d", "runs": [
+      ["the header", 66, 51.9384765625],
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375],
+      ["the footer", 66, 48.046875]
+    ]},
+    {"name": "state-header-footer-w200.svg", "sha256": "9719defc3f8cf1b5cd7556f6ef5c0cefb2d6c2cf0602c2d6394526d54841e835", "runs": [
+      ["the header", 67, 87.2929916381836],
+      ["Hello World", 62, 131.71875],
+      ["B", 62, 13.533770561218262],
+      ["the footer", 67, 80.75237274169922]
+    ]},
+    {"name": "state-last-wins-box-factor.svg", "sha256": "5c9d1f0536a0b6f94f203a8db9181bf2b89209c98d3ec948d3890e9c987f6249", "runs": [
+      ["Hello World", 29, 156.748046875],
+      ["B", 29, 16.10546875]
+    ]},
+    {"name": "state-last-wins-hw.svg", "sha256": "3981cf743737d152a821c9ec6e9fa8ac09f50338fda4a02e580ff82a2dd71261", "runs": [
+      ["Hello World", 68, 65.86216735839844],
+      ["B", 68, 6.767172813415527]
+    ]},
+    {"name": "state-last-wins-wh.svg", "sha256": "d499d4fe6a5c90e546d99768062b9f0f830058d17585450b136ad91d9173ac38", "runs": [
+      ["Hello World", 65, 72.12089538574219],
+      ["B", 65, 7.410241603851318]
+    ]},
+    {"name": "state-legend-natural.svg", "sha256": "214f8f5cf09c24561e63b4c1bb6e3c6ce808ba5196423e7a2846c3c2dcf1d851", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375],
+      ["Some legend", 11, 87.3154296875]
+    ]},
+    {"name": "state-legend-w200.svg", "sha256": "51a9ca6067c21869aac983ee86e439c0a82c75a15f3b9e95c1291b16be76d144", "runs": [
+      ["Hello World", 69, 123.1199951171875],
+      ["B", 69, 12.650270462036133],
+      ["Some legend", 69, 137.16632080078125]
+    ]},
+    {"name": "state-max-box-100x300.svg", "sha256": "50a0c30206bac35b6d6043116a73e9ee16b3b606b504cf6dd67bd96b1d5cbb6b", "runs": [
+      ["Hello World", 68, 65.86216735839844],
+      ["B", 68, 6.767172813415527]
+    ]},
+    {"name": "state-max-box-300x100.svg", "sha256": "00309203220e6c764818d85c03a71edeff4df52fcfd046b2b97e0065b2842436", "runs": [
+      ["Hello World", 60, 48.08245849609375],
+      ["B", 60, 4.940352439880371]
+    ]},
+    {"name": "state-max-h100.svg", "sha256": "4893d2c1580b5e55ce393f1816719d1be5521384e25d1cca9971fc83a4581769", "runs": [
+      ["Hello World", 60, 48.08245849609375],
+      ["B", 60, 4.940352439880371]
+    ]},
+    {"name": "state-max-h163.svg", "sha256": "6868a23e322a9662f8aafb33d32f68e99cf0d95eff15d30f177d8a2bbfe70a90", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-max-w100.svg", "sha256": "94856f097f57dd333d509be041e1570277f05f77fd7ee33d7f7471a2b7e1dbd0", "runs": [
+      ["Hello World", 68, 65.86216735839844],
+      ["B", 68, 6.767172813415527]
+    ]},
+    {"name": "state-max-w500.svg", "sha256": "11e185995f1c7e49c98f0324e32e42d0edd05084d99e2cff34319dbe54a26578", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-natural.svg", "sha256": "22c6792e2b96f64b62c961b10af9dc795575484230f1c1963e78c2408bf74461", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-plain-0p5.svg", "sha256": "d74bbae540d17d1d5f22f44fde73841e6b293ff47dc72e4b1ec8bab5e3d535a9", "runs": [
+      ["Hello World", 70, 39.18701171875],
+      ["B", 70, 4.0263671875]
+    ]},
+    {"name": "state-plain-3p99.svg", "sha256": "61127315aabfbabb95e65d01fa8005d4417e6a6eedade709360fa8f95abe07d1", "runs": [
+      ["Hello World", 71, 312.7123718261719],
+      ["B", 71, 32.130409240722656]
+    ]},
+    {"name": "state-plain-4.svg", "sha256": "5f4ebbfa82fcfffcd29a4eb61a63129ad5d5f74f5f30866022378267d414019c", "runs": [
+      ["Hello World", 12, 313.49609375],
+      ["B", 12, 32.2109375]
+    ]},
+    {"name": "state-plain-5.svg", "sha256": "112c1a13509134d07c2dfcf11ce6e99e0398c0eb3c86b045916d960621c56700", "runs": [
+      ["Hello World", 12, 313.49609375],
+      ["B", 12, 32.2109375]
+    ]},
+    {"name": "state-ratio-3-2.svg", "sha256": "920733740863a197d36d61a9d3abf3e04c5a21cdd633f2b7ad8233edd13bad36", "runs": [
+      ["Hello World", 72, 117.56103515625],
+      ["B", 72, 12.0791015625]
+    ]},
+    {"name": "state-ratio-8-2.svg", "sha256": "68e0c001c6dd34841c450de304f1d0c80ad0f0de0fb5809e2cfba3a5a8ab5156", "runs": [
+      ["Hello World", 12, 313.49609375],
+      ["B", 12, 32.2109375]
+    ]},
+    {"name": "state-title-natural.svg", "sha256": "6bee6152833465c05082d425697fe4be5b4f3309b719e16ef452e6c52b12689b", "runs": [
+      ["Hello there", 20, 79.4267578125],
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-title-w200.svg", "sha256": "e5c9a0d2dc88db46c86a7ccf68d2d891b73df87a20784561ff134f101ac1b972", "runs": [
+      ["Hello there", 73, 133.48800659179688],
+      ["Hello World", 62, 131.71875],
+      ["B", 62, 13.533770561218262]
+    ]},
+    {"name": "state-title-wide-natural.svg", "sha256": "372fa37168e5afffed0e8512995bf44fff757d948cf76a80835537026d784acb", "runs": [
+      ["A title that is considerably wider than the box", 20, 331.5703125],
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-title-wide-w100.svg", "sha256": "839a9c67fcc2dde3671d9ee71e481e62b69b36d4300165197a6e869a71a871c2", "runs": [
+      ["A title that is considerably wider than the box", 74, 92.72126770019531],
+      ["Hello World", 75, 21.91673469543457],
+      ["B", 75, 2.251889705657959]
+    ]},
+    {"name": "state-w100.svg", "sha256": "ce4181240c46780ebc26670fa74b0f92aaada8de3de7de64c0af2b2796fe240e", "runs": [
+      ["Hello World", 68, 65.86216735839844],
+      ["B", 68, 6.767172813415527]
+    ]},
+    {"name": "state-w1000.svg", "sha256": "559d3ba7214bab601d5d8622772f58cdf6f27731bd17c3cdb476d63bd60c4c56", "runs": [
+      ["Hello World", 12, 313.49609375],
+      ["B", 12, 32.2109375]
+    ]},
+    {"name": "state-w118.svg", "sha256": "959c3aab21f5d6a2d8b5c858071dd22b206c24fefd8e17051a92b65e77e1d566", "runs": [
+      ["Hello World", 76, 77.71343994140625],
+      ["B", 76, 7.984861373901367]
+    ]},
+    {"name": "state-w119.svg", "sha256": "0a03a44c74fbf41b9d828c128f294d5bf7ff5b380393765d6eb0a59d827e9e7a", "runs": [
+      ["Hello World", 11, 78.3740234375],
+      ["B", 11, 8.052734375]
+    ]},
+    {"name": "state-w120.svg", "sha256": "aaf2bfa21ba02c337083d1200e1521835e180daea8f107a2b87bd59a053cfd27", "runs": [
+      ["Hello World", 77, 79.03460693359375],
+      ["B", 77, 8.120607376098633]
+    ]},
+    {"name": "state-w200.svg", "sha256": "848de4e889828c882fb608efd613132da84151466b202e7df5c80d8b831c5ef1", "runs": [
+      ["Hello World", 62, 131.71875],
+      ["B", 62, 13.533770561218262]
+    ]}
+  ]
+}

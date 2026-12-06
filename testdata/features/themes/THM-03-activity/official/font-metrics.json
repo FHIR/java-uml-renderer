@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 40, "checked": 30, "agreed": 30, "multiLine": 0, "emFraction": 0, "noTextLength": 10}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": true, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.310546875, "ascent": 12.568359375},
+    {"family": "sans-serif", "size": 11.0, "bold": false, "italic": false, "lineHeight": 12.955078125, "ascent": 10.634765625},
+    {"family": "Verdana", "size": 22.0, "bold": true, "italic": false, "lineHeight": 26.7373046875, "ascent": 22.1181640625},
+    {"family": "Verdana", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.583984375, "ascent": 12.064453125},
+    {"family": "Verdana", "size": 13.0, "bold": false, "italic": false, "lineHeight": 15.79931640625, "ascent": 13.06982421875},
+    {"family": "Verdana", "size": 11.0, "bold": false, "italic": false, "lineHeight": 13.36865234375, "ascent": 11.05908203125},
+    {"family": "Verdana", "size": 20.833, "bold": true, "italic": false, "lineHeight": 25.319013595581055, "ascent": 20.944896697998047},
+    {"family": "Verdana", "size": 12.5, "bold": false, "italic": false, "lineHeight": 15.191650390625, "ascent": 12.567138671875}
+  ],
+  "images": [
+    {"name": "default.svg", "sha256": "d72442624bda09e1f96c936931f13176ac3459bccdbcdd61ecd6e39bffbda977", "runs": [
+      ["T", 0, 9.6591796875],
+      ["one", 1, 21.50390625],
+      ["n", 2, 8.06787109375],
+      ["c?", 3, 10.27490234375],
+      ["yes", 3, 17.48291015625],
+      ["no", 3, 13.58349609375],
+      ["two", 1, 21.10546875],
+      ["three", 1, 30.216796875]
+    ]},
+    {"name": "plain.svg", "sha256": "ad9f88c08baaa4f07dbf161d562631fc71513018d9a7b7084301fc88222f10ac", "runs": [
+      ["T", 4, 14.99609375],
+      ["one", 5, 22.025390625],
+      ["n", 6, 8.2265625],
+      ["c?", 7, 11.73046875],
+      ["yes", 7, 18.79345703125],
+      ["no", 7, 13.63720703125],
+      ["two", 5, 21.83203125],
+      ["three", 5, 31.740234375]
+    ]},
+    {"name": "spacelab.svg", "sha256": "b8b587f7499c4a42f18b21ed6082cd0b6a35e738d54f6e699983ecf19cb5777a", "runs": [
+      ["T", 8, 14.2006196975708],
+      ["one", 9, 22.943115234375],
+      ["n", 9, 7.91015625],
+      ["c?", 9, 13.330078125],
+      ["yes", 9, 21.356201171875],
+      ["no", 9, 15.496826171875],
+      ["two", 9, 22.74169921875],
+      ["three", 9, 33.062744140625]
+    ]},
+    {"name": "toy.svg", "sha256": "d489e1eb9602ca1910629537423d92cc23a8e904d8c8e41b5a5456c926c67377", "runs": [
+      ["T", 0, 9.6591796875],
+      ["one", 1, 21.50390625],
+      ["n", 2, 8.06787109375],
+      ["c?", 3, 10.27490234375],
+      ["yes", 3, 17.48291015625],
+      ["no", 3, 13.58349609375],
+      ["two", 1, 21.10546875],
+      ["three", 1, 30.216796875]
+    ]},
+    {"name": "vibrant.svg", "sha256": "018bc2b69003aaea79642461eb965e4069f81db30e294fdf83d36108847192f9", "runs": [
+      ["T", 0, 9.6591796875],
+      ["one", 1, 21.50390625],
+      ["n", 2, 8.06787109375],
+      ["c?", 3, 10.27490234375],
+      ["yes", 3, 17.48291015625],
+      ["no", 3, 13.58349609375],
+      ["two", 1, 21.10546875],
+      ["three", 1, 30.216796875]
+    ]}
+  ]
+}

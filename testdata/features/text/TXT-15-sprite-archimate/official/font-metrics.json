@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 32, "checked": 28, "agreed": 28, "multiLine": 0, "emFraction": 0, "noTextLength": 4}},
+  "fonts": [
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625}
+  ],
+  "images": [
+    {"name": "a-defined-unused.svg", "sha256": "dad061debcdc26a8cb42dd950a6e78476542cf867424d96e635806154e66ac7e", "runs": [
+      ["Business", 0, 58.6865234375],
+      ["Application", 0, 76.849609375]
+    ]},
+    {"name": "b-stereotype.svg", "sha256": "b870d08af1e76eeafb3fa4ad1d4ef7e7f76005883ca83c54b62dc6956bb31f5c", "runs": [
+      ["business-process", 0, 119.9296875],
+      ["application-service", 0, 129.951171875],
+      ["business-service", 0, 114.474609375],
+      ["application-component", 0, 159.6875],
+      ["technology-service", 0, 129.9033203125],
+      ["technology-system-software", 0, 196.9365234375],
+      ["application-process", 0, 135.40625],
+      ["technology-artifact", 0, 131.00390625]
+    ]},
+    {"name": "c-label.svg", "sha256": "0ab0cb5769b598a87d1e37d9b5c51038f9d59e8dd3dd647b08237e8e87426079", "runs": [
+      ["business-process", 0, 119.9296875],
+      ["application-service", 0, 129.951171875],
+      ["business-service", 0, 114.474609375],
+      ["application-component", 0, 159.6875],
+      ["technology-service", 0, 129.9033203125],
+      ["technology-system-software", 0, 196.9365234375],
+      ["application-process", 0, 135.40625],
+      ["technology-artifact", 0, 131.00390625]
+    ]},
+    {"name": "d-alias-stereotype.svg", "sha256": "be7eb2f06355099ebad4a48a622f16b477e6d63ffc964cbc0bb9c4e3dae8331c", "runs": [
+      ["application-data-object", 0, 162.5107421875],
+      ["physical-equipment", 0, 136.0009765625],
+      ["physical-facility", 0, 107.7890625],
+      ["physical-material", 0, 118.439453125],
+      ["strategy-course-of-action", 0, 179.5595703125],
+      ["technology-communication-network", 0, 250.90625],
+      ["technology-distribution-network", 0, 225.17578125]
+    ]},
+    {"name": "e-size-scale.svg", "sha256": "a6e9a660cdf39fc18956c0758e99609854ba0c7fe407674b55cf5b17fb10ab4d", "runs": [
+      ["plain", 0, 33.3251953125],
+      ["two", 0, 24.623046875],
+      ["red", 0, 22.33984375],
+      ["R", 0, 8.8525390625]
+    ]},
+    {"name": "f-redefine-and-alias.svg", "sha256": "b4ad3205a76cb8907abc198641f0e1037ce35c223c1b02cc312ad64ab77de079", "runs": [
+      ["a", 0, 7.7314453125],
+      ["b", 0, 8.8115234375],
+      ["c", 0, 7.1708984375]
+    ]}
+  ]
+}

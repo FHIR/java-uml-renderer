@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "format": "font-metrics-sidecar",
+  "provenance": "remeasured",
+  "measurer": "jdk",
+  "units": "px",
+  "oracle": {"version": "1.2026.10", "os": "Darwin 27.2.0 (arm64)", "java": "21.0.6", "font_list_hash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2"},
+  "host": {"id": "macosx-aarch64-bb6b15a7138c", "os": "Mac OS X", "osVersion": "27.2.1", "arch": "aarch64", "javaVendor": "Microsoft", "javaVersion": "21.0.6+7-LTS", "fontFamiliesHash": "52986d89-ec2f-3df5-b6ca-ff160145c691", "fontMetrics": "jdk", "fontMetricsHash": "7a515ffc69cd594a45806335caedba1e234865deeb65ddf237153f960381f6b8", "oracleVersion": "1.2026.10", "oracleOs": "Darwin", "oracleOsDetail": "Darwin 27.2.0 (arm64)", "oracleJava": "21.0.6", "oracleFontListHash": "76c0e3e3ac95d3f139f532bbfc4cfae8e5009d07c306bd536bbfc715afd709c2", "awtFontMetricsHash": "164c0c5907090882baa4a3060ef9db905cf8a8f99905457fa7447d3f576a32f9"},
+  "checks": {"textLength": {"tolerance": 0.01, "runs": 46, "checked": 4, "agreed": 4, "multiLine": 0, "emFraction": 0, "noTextLength": 42}},
+  "fonts": [
+    {"family": "sans-serif", "size": 0.19, "bold": false, "italic": false, "lineHeight": 0.22376951575279236, "ascent": 0.18369139730930328},
+    {"family": "sans-serif", "size": 12.0, "bold": false, "italic": false, "lineHeight": 14.1328125, "ascent": 11.6015625},
+    {"family": "sans-serif", "size": 14.0, "bold": false, "italic": false, "lineHeight": 16.48828125, "ascent": 13.53515625},
+    {"family": "sans-serif", "size": 0.222, "bold": false, "italic": false, "lineHeight": 0.26145702600479126, "ascent": 0.2146289050579071},
+    {"family": "sans-serif", "size": 0.197, "bold": false, "italic": false, "lineHeight": 0.23201367259025574, "ascent": 0.1904589831829071},
+    {"family": "sans-serif", "size": 0.161, "bold": false, "italic": false, "lineHeight": 0.18961523473262787, "ascent": 0.15565429627895355},
+    {"family": "sans-serif", "size": 0.311, "bold": false, "italic": false, "lineHeight": 0.3662753701210022, "ascent": 0.30067381262779236},
+    {"family": "sans-serif", "size": 0.185, "bold": false, "italic": false, "lineHeight": 0.21788087487220764, "ascent": 0.17885743081569672}
+  ],
+  "images": [
+    {"name": "act-one-width.svg", "sha256": "29a76112a07b2ada4d06e1a905fa65e0a5a5852cc454929372d250b61e40820f", "runs": [
+      ["a", 0, 0.10492675751447678]
+    ]},
+    {"name": "act-zero-width.svg", "sha256": "48c15eb64a48e56c30d722721d548764ab0ab7bfc25204631e61f872d1a1d10c", "runs": [
+      ["a", 1, 6.626953125]
+    ]},
+    {"name": "class-neg.svg", "sha256": "3252cceffe5bca1965aee134f4d263c752e3b6163f3de466f665ec7c32cafe08", "runs": [
+      ["scale", 2, 33.8857421875],
+      ["3", 2, 8.8525390625],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "class-one-width.svg", "sha256": "5177e4cbc1643bc5c1b35430b69f2dc686cdbf35c0023d62755f1ffa72657367", "runs": [
+      ["A", 3, 0.1531669944524765],
+      ["B", 3, 0.12769335508346558]
+    ]},
+    {"name": "class-zero-width.svg", "sha256": "7a7589cea756bb1337662754cf59be1db8d7deceac198d12a1a07fb4a1953068", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "comp-neg.svg", "sha256": "dfe4a349408d91cdc2dfd70f0c97df94e03f006384f917fb2a73c6c454756f32", "runs": [
+      ["scale", 2, 33.8857421875],
+      ["3", 2, 8.8525390625],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "comp-one-width.svg", "sha256": "3e51747677fa5556a25ed807c658dbe8bcc4c1fe744b5d8db113ad598c94aff7", "runs": [
+      ["A", 4, 0.13591845333576202],
+      ["B", 4, 0.1133134737610817]
+    ]},
+    {"name": "comp-zero-width.svg", "sha256": "74f55421d84abefa755fef000eb65aa1a3c39e34f4758293759c2131c76427c4", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "mind-one-width.svg", "sha256": "1dc74b1f8e32b19cd8add8feb0c6f3e18e3b90ac821faddf6e72dfc51855b7d8", "runs": [
+      ["a", 5, 0.08891162276268005],
+      ["b", 5, 0.10133251547813416]
+    ]},
+    {"name": "mind-zero-width.svg", "sha256": "4edb8bf5ae3134a4d2c1f075c409b5daa565d611fb087102efe95d5bb4f5cbbd", "runs": [
+      ["a", 1, 6.626953125],
+      ["b", 1, 7.552734375]
+    ]},
+    {"name": "object-neg.svg", "sha256": "0aed1e537b0b798192e5e9e36eefd8ca2b3680693635e242d3f726665ee7934c", "runs": [
+      ["scale", 2, 33.8857421875],
+      ["3", 2, 8.8525390625],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "object-one-width.svg", "sha256": "ae8f771d4679bac624095b17721722e266525f8aa682ec02caabc9ace6ddaa34", "runs": [
+      ["A", 6, 0.2145717740058899],
+      ["B", 6, 0.17888574302196503]
+    ]},
+    {"name": "object-zero-width.svg", "sha256": "4ca61ce89b06fe8812d55df7894bf5d9dc2ca85c836119cd6ffee95d7221fc96", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "seq-neg.svg", "sha256": "71c1ceb82b15d956a7a2ecb4ae29e9103524bb7378959366886e9741ef1bd5a6", "runs": [
+      ["scale", 2, 33.8857421875],
+      ["3", 2, 8.8525390625],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "seq-one-width.svg", "sha256": "6cfff32d69b216d45359496885df48fefec68a3bb4a84aa49b25067ea3ba2bb5", "runs": [
+      ["A", 7, 0.12763915956020355],
+      ["B", 7, 0.10641113668680191],
+      ["A", 7, 0.12763915956020355],
+      ["B", 7, 0.10641113668680191]
+    ]},
+    {"name": "seq-zero-width.svg", "sha256": "74fe1822c4503e1850cdfc70c97ba0e8bf8b0f77916f012df91c45e2c2301d74", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375],
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]},
+    {"name": "state-one-width.svg", "sha256": "3650246b75f645c271d6a0cfa58206bb2ee40ac4b91cc5a3143719b256b1cebe", "runs": [
+      ["A", 4, 0.13591845333576202],
+      ["B", 4, 0.1133134737610817]
+    ]},
+    {"name": "state-zero-width.svg", "sha256": "0717bc3e3bdbbf2153e944d2676dc2c736009b9ad36400d10d2e7bd5c62b272c", "runs": [
+      ["A", 2, 9.6591796875],
+      ["B", 2, 8.052734375]
+    ]}
+  ]
+}
