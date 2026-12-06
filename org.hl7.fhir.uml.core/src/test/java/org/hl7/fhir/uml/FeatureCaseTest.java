@@ -176,6 +176,6 @@ class FeatureCaseTest {
   }
 
   static String issue(Issue i) {
-    return "issue " + i.severity().name().toLowerCase() + " " + i.file() + ":" + i.line() + " | " + i.message();
+    return "issue " + i.severity().name().toLowerCase(java.util.Locale.ROOT) + " " + i.file() + ":" + i.line() + " | " + i.message();
   }
 }

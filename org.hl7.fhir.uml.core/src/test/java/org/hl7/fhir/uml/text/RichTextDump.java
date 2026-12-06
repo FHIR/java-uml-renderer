@@ -45,7 +45,7 @@ final class RichTextDump {
     StringBuilder sb = new StringBuilder();
     for (RichText.Block b : t.blocks()) {
       if (b instanceof RichText.Line l) {
-        sb.append("line ").append(l.align().name().toLowerCase()).append(runs(l.runs()));
+        sb.append("line ").append(l.align().name().toLowerCase(java.util.Locale.ROOT)).append(runs(l.runs()));
       } else if (b instanceof RichText.ListItem li) {
         sb.append("item level=").append(li.level()).append(" ordered=").append(li.ordered()).append(runs(li.runs()));
       } else if (b instanceof RichText.Rule r) {

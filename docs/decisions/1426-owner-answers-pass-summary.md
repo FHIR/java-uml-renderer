@@ -100,12 +100,11 @@ image outcomes: 1,680 scored, 1 raster error.
   skipped).
 - `python3 tools/corpus/test_compare_hosts.py` 63 tests OK; `python3 tools/oracle/test_oracle_common.py` 3 OK;
   `cd tools/review && python3 -m unittest` 39 OK.
-- `python3 tools/corpus/test_merge_scorecards.py`: 94 tests, **1 error**.
-  `test_platform_field_lists_agree_with_the_java_host_identity` (decision 1421's parity check) reads `HostIdentity.java`
+- `python3 tools/corpus/test_merge_scorecards.py`: 94 tests, 1 error at `f0d703f3`.
+  `test_platform_field_lists_agree_with_the_java_host_identity` (decision 1421's parity check) read `HostIdentity.java`
   under `org.hl7.fhir.uml.conformance/src/main/java/`, where decision 1419 moved it out to
-  `tools/java-test-support/src/main/java/`. The two packages were merged separately and the Maven build does not run
-  this Python suite, so the integration did not see it. The fix is one path in the test (follow-up below); this
-  package changes no test.
+  `tools/java-test-support/src/main/java/`. The Maven build does not run this Python suite, so the integration did not
+  see it. Fixed by the orchestrator in `d22e8c67` (94 tests OK).
 
 **Links**, checked with a link checker kept outside the repository (the checks of decision 1409: relative links,
 `#L` line anchors within the file, the method name on the anchored line where the link text is `Class.method` or
@@ -205,12 +204,10 @@ the SEQ, CLS, MM and LAY rows, COM-11, COM-12, TXT-17, SRC-10).
 
 **Follow-ups for the agents, not owner decisions:**
 
-- Fix the path in `test_platform_field_lists_agree_with_the_java_host_identity` (`tools/corpus/test_merge_scorecards.py`)
-  to read `HostIdentity.java` from `tools/java-test-support/src/main/java/org/hl7/fhir/uml/conformance/compare/`
-  (measurements above).
-- Two core test helpers lower-case with `toLowerCase()` instead of `toLowerCase(Locale.ROOT)` (`FeatureCaseTest` and
-  `RichTextDump`), so `./mvnw verify` fails under a Turkish default locale (1422); fix if the owners want the build to
-  be locale-independent.
+- The two core test helpers that lower-cased without a locale (`FeatureCaseTest`, `RichTextDump`) now use
+  `Locale.ROOT` (orchestrator, after 1426), so the build no longer depends on the default locale for them.
+- `d22e8c67` also lets a digest image name hold consecutive dots or colons (`@startuml report..draft`), found by the
+  final review; the separator checks stay.
 - The oracle runner documentation could say that a forced re-run of ACT-04 writes the crash page again, which must
   then be reduced (1418).
 
