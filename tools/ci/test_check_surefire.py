@@ -172,7 +172,20 @@ class GateTest(unittest.TestCase):
         self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", None)])[:150])
         code, out = self.run_gate()
         self.assertEqual(code, 1)
-        self.assertIn("::error::Unreadable Surefire report mod.core/target/surefire-reports/TEST-a.CoreTest.xml", out)
+        self.assertIn("::error::mod.core: 1 Surefire reports are unreadable (listed in the log).", out)
+        self.assertIn("Unreadable Surefire reports:\n    mod.core/target/surefire-reports/TEST-a.CoreTest.xml: not "
+                      "well-formed XML", out)
+        self.assertNotIn("do not match", out)
+
+    def test_unreadable_reports_of_a_module_share_one_annotation(self):
+        self.passing()
+        for i in range(12):
+            self.put("mod.core", "a.Broken%d" % i, "<testsuite")
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("::error::"), 1, out)
+        self.assertIn("::error::mod.core: 12 Surefire reports are unreadable", out)
+        self.assertEqual(sum(1 for line in out.splitlines() if "TEST-a.Broken" in line), 12)
 
     def test_wrong_root_or_bad_counts_fail(self):
         for text in ('<testsuites tests="1" failures="0" errors="0" skipped="0"/>',
@@ -293,6 +306,8 @@ class GateTest(unittest.TestCase):
 
     def test_fork_problems_fail(self):
         for diagnostic in ("[ERROR] There was a timeout in the fork",
+                           "[WARNING] The forked VM terminated without saying properly goodbye. VM crash or "
+                           "System.exit called?",
                            "[ERROR] ExecutionException The forked VM terminated without properly saying goodbye. "
                            "VM crash or System.exit called?",
                            "[ERROR] Crashed tests:",
@@ -305,10 +320,30 @@ class GateTest(unittest.TestCase):
                 self.write_log(summary_block("mod.core", 2), block[:cut] + diagnostic + "\n" + block[cut:])
                 code, out = self.run_gate()
                 self.assertEqual(code, 1)
-                self.assertIn("::error::mod.cli (surefire execution default-test): Surefire reported a fork problem: "
-                              + diagnostic.replace("%", "%25"), out)
+                self.assertIn("::error::mod.cli: Surefire reported a fork timeout or crash (1 diagnostic lines, "
+                              "listed in the log).", out)
+                self.assertIn("Fork problems reported by Surefire:\n    mod.cli (surefire execution default-test): "
+                              + diagnostic, out)
 
-    def test_fork_problem_text_without_a_maven_level_is_test_output(self):
+    def test_unprefixed_fork_lines_after_results_fail_and_share_one_annotation(self):
+        """Surefire prints continuation lines without a level after "There are test failures."."""
+        self.passing()
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", "failure")]))
+        tail = ("[ERROR] There are test failures.\n\nSee /w/mod.core/target/surefire-reports for the individual test "
+                "results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n"
+                "ExecutionException The forked VM terminated without properly saying goodbye. VM crash or "
+                "System.exit called?\nCommand was /bin/sh -c cd /w/mod.core && java -jar surefirebooter.jar\n"
+                "Crashed tests:\na.CoreTest\n")
+        block = summary_block("mod.core", 2, failures=1)
+        cut = block.index("[INFO] --- jar")
+        self.write_log(block[:cut] + tail + block[cut:], summary_block("mod.cli", 1))
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("::error::mod.core: Surefire reported a fork timeout or crash (2 diagnostic lines", out)
+        self.assertIn("    mod.core (surefire execution default-test): Crashed tests:", out)
+        self.assertNotIn("dumpstream", out.split("Fork problems reported by Surefire:")[1].split("Failing")[0])
+
+    def test_unprefixed_fork_text_before_results_is_not_a_diagnostic(self):
         self.passing()
         self.write_log(summary_block("mod.core", 2, output="There was a timeout in the fork\n"),
                        summary_block("mod.cli", 1))

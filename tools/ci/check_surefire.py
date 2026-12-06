@@ -14,22 +14,34 @@ the gate from two independent sources:
   that follows its last ``Results:`` line; count lines anywhere else are ignored. A module's result is the sum over
   its executions.
 
+The log is trusted only because CI runs Maven with -Dmaven.test.redirectTestOutputToFile=true: Surefire then writes
+test output to ``target/surefire-reports/*-output.txt`` instead of the console, so a test cannot print lookalike
+plugin lines, ``Results:`` blocks or fork diagnostics into it.
+
 It fails when:
 
 - no report exists, a report is unreadable, or a report records a failure or error;
 - a Surefire execution that ran tests (it printed the ``T E S T S`` banner or a ``Running`` line) has no result after
-  ``Results:``, or its section has a fork timeout or fork crash diagnostic;
+  ``Results:``;
+- an execution's section has a fork timeout or fork crash diagnostic: on an ``[ERROR]`` or ``[WARNING]`` line
+  anywhere in the section, or on any line after its last ``Results:`` line (Surefire prints some continuation lines
+  without a level);
 - a module with tests has no report or no result, a result records a failure or error, or the module's report totals
   differ from its result (a report Surefire could not write).
 
-Module-level errors are printed first, as GitHub Actions annotations (GitHub shows only the first ten of a step), and
-the failing test cases follow as plain log lines. When ``--build-outcome`` says the Maven step did not succeed, the
+GitHub Actions shows only the first ten error annotations of a step, so ``::error::`` annotations are kept for
+module-level errors, one per module and kind, and printed first; the individual fork diagnostics, unreadable reports
+and failing test cases follow as plain log lines. When ``--build-outcome`` says the Maven step did not succeed, the
 gate says so once and reports missing results (and a missing log) as warnings; the exit code is still 1.
 
-Limits: the build must run every test of every module (no -Dtest, no -DskipTests, no -T) from a clean ``target/``,
-as CI does; stale reports or filtered runs fail the reconciliation. Flaky-test reruns (rerunFailingTestsCount) are
-not enabled in this build; with them the XML header can count only the rerun while the console counts both, and the
-reconciliation would fail.
+Limits:
+
+- the build must run every test of every module (no -Dtest, no -DskipTests, no -T) from a clean ``target/``, as CI
+  does; stale reports or filtered runs fail the reconciliation;
+- several Surefire executions that run the same class must give their reports distinct file names (for example
+  with ``reportNameSuffix``), or one report replaces the other and the reconciliation fails;
+- flaky-test reruns (rerunFailingTestsCount) are not enabled in this build; with them the XML header can count only
+  the rerun while the console counts both, and the reconciliation would fail.
 
 Python 3 standard library only.
 """
@@ -48,10 +60,14 @@ RESULTS_LINE = re.compile(r"^\[INFO\] Results:\s*$")
 AGGREGATE_LINE = re.compile(r"^\[(?:INFO|WARNING|ERROR)\] Tests run: (?P<tests>\d+), Failures: (?P<failures>\d+), "
                             r"Errors: (?P<errors>\d+), Skipped: (?P<skipped>\d+)(?:, Flakes: \d+)?\s*$")
 RAN_TESTS_LINE = re.compile(r"^\[INFO\] (?: T E S T S\s*$|Running \S)")
-FORK_PROBLEM_LINE = re.compile(r"^\[(?:ERROR|WARNING)\] .*(?:There was a timeout|timeout in the fork|"
-                               r"forked VM terminated|forked process timed out|Crashed tests:|"
-                               r"SurefireBooterForkException|Error occurred in starting fork)", re.IGNORECASE)
+FORK_PHRASE = re.compile(r"There was a timeout|timeout in the fork|forked VM terminated|forked process timed out|"
+                         r"Crashed tests:|SurefireBooterForkException|Error occurred in starting fork", re.IGNORECASE)
+LEVEL_PREFIX = re.compile(r"^\[(?:ERROR|WARNING)\] ")
 POM_NS = re.compile(r"^\{[^}]*\}")
+
+FORK_SECTION = "Fork problems reported by Surefire:"
+UNREADABLE_SECTION = "Unreadable Surefire reports:"
+FAILING_SECTION = "Failing test classes and cases:"
 
 
 class Gate:
@@ -63,7 +79,7 @@ class Gate:
         self.first = []   # build-step error
         self.errors = []
         self.warnings = []
-        self.details = []
+        self.details: Dict[str, List[str]] = {}
 
     @staticmethod
     def _escape(message):
@@ -76,16 +92,17 @@ class Gate:
     def warning(self, message):
         self.warnings.append("::warning::" + self._escape(message))
 
-    def detail(self, message):
-        self.details.append(message)
+    def detail(self, section, message):
+        self.details.setdefault(section, []).append(message)
 
     def flush(self, closing):
         for line in self.first + self.errors + self.warnings:
             print(line, file=self.out)
-        if self.details:
-            print("Failing test classes and cases:", file=self.out)
-            for line in self.details:
-                print(line, file=self.out)
+        for section in (FORK_SECTION, UNREADABLE_SECTION, FAILING_SECTION):
+            if section in self.details:
+                print(section, file=self.out)
+                for line in self.details[section]:
+                    print(line, file=self.out)
         print(closing, file=self.out)
 
 
@@ -97,8 +114,15 @@ class Execution:
         self.execution = execution or "?"
         self.ran_tests = False
         self.after_results = False
+        self.seen_results = False
         self.result: Optional[Dict[str, int]] = None
         self.fork_problems: List[str] = []
+        self.tail: List[str] = []   # unprefixed lines after the last Results: line
+
+    def close(self):
+        """Add the fork phrases found on unprefixed lines after the execution's last Results: line."""
+        self.fork_problems.extend(line for line in self.tail if FORK_PHRASE.search(line))
+        self.tail = []
 
 
 def artifact_id(pom):
@@ -159,20 +183,20 @@ def read_log(log):
         for line in f:
             line = line.rstrip("\r\n")
             m = PLUGIN_LINE.match(line)
-            if m:
+            if m or SECTION_END.match(line):
+                if current is not None:
+                    current.close()
                 current = None
-                if "surefire" in m.group("goal") and m.group("goal").endswith(":test"):
+                if m and "surefire" in m.group("goal") and m.group("goal").endswith(":test"):
                     current = Execution(m.group("artifact"), m.group("execution"))
                     executions.append(current)
-                continue
-            if SECTION_END.match(line):
-                current = None
                 continue
             if current is None:
                 continue
             if RESULTS_LINE.match(line):
                 # The last Results block of the execution is Surefire's own summary.
-                current.after_results, current.result = True, None
+                current.after_results, current.result, current.seen_results = True, None, True
+                current.tail = []
                 continue
             if current.after_results and current.result is None:
                 m = AGGREGATE_LINE.match(line)
@@ -182,8 +206,13 @@ def read_log(log):
                     continue
             if RAN_TESTS_LINE.match(line):
                 current.ran_tests = True
-            if FORK_PROBLEM_LINE.match(line):
-                current.fork_problems.append(line)
+            if LEVEL_PREFIX.match(line):
+                if FORK_PHRASE.search(line):
+                    current.fork_problems.append(line)
+            elif current.seen_results:
+                current.tail.append(line)
+    if current is not None:
+        current.close()
     return executions
 
 
@@ -206,10 +235,12 @@ def check(root, log, build_outcome, out):
         executions = read_log(log)
 
     summaries = {}
+    fork_lines = {}
     for ex in executions:
         where = "%s (surefire execution %s)" % (ex.artifact, ex.execution)
-        for problem in ex.fork_problems[:3]:
-            gate.error("%s: Surefire reported a fork problem: %s" % (where, problem))
+        for problem in ex.fork_problems:
+            fork_lines[ex.artifact] = fork_lines.get(ex.artifact, 0) + 1
+            gate.detail(FORK_SECTION, "    %s: %s" % (where, problem))
         if ex.result is None:
             if ex.ran_tests:
                 gate.error("%s ran tests but the Maven log has no result line after its Results: block." % where)
@@ -217,6 +248,9 @@ def check(root, log, build_outcome, out):
         total = summaries.setdefault(ex.artifact, dict.fromkeys(COUNT_KEYS, 0))
         for key in COUNT_KEYS:
             total[key] += ex.result[key]
+    for artifact, count in sorted(fork_lines.items()):
+        gate.error("%s: Surefire reported a fork timeout or crash (%d diagnostic lines, listed in the log)."
+                   % (artifact, count))
 
     modules = modules_with_tests(root)
     report_count = 0
@@ -226,23 +260,26 @@ def check(root, log, build_outcome, out):
         reports = sorted((directory / "target" / "surefire-reports").glob("TEST-*.xml"))
         report_count += len(reports)
         totals = dict.fromkeys(COUNT_KEYS, 0)
-        readable = True
+        unreadable = 0
         failing_classes = 0
         for report in reports:
             shown = report.relative_to(root)
             try:
                 counts, failing, suite = read_report(report)
             except ValueError as e:
-                gate.error("Unreadable Surefire report %s: %s" % (shown, e))
-                readable = False
+                gate.detail(UNREADABLE_SECTION, "    %s: %s" % (shown, e))
+                unreadable += 1
                 continue
             for key in COUNT_KEYS:
                 totals[key] += counts[key]
             if counts["failures"] or counts["errors"] or failing:
                 failing_classes += 1
-                gate.detail("%s: %d failed, %d in error (%s)" % (suite, counts["failures"], counts["errors"], shown))
+                gate.detail(FAILING_SECTION, "%s: %d failed, %d in error (%s)"
+                            % (suite, counts["failures"], counts["errors"], shown))
                 for label, kind in failing:
-                    gate.detail("    %s (%s)" % (label, kind))
+                    gate.detail(FAILING_SECTION, "    %s (%s)" % (label, kind))
+        if unreadable:
+            gate.error("%s: %d Surefire reports are unreadable (listed in the log)." % (name, unreadable))
         if failing_classes:
             gate.error("%s: %d test classes record failures or errors in their XML reports (listed in the log)."
                        % (name, failing_classes))
@@ -256,7 +293,7 @@ def check(root, log, build_outcome, out):
         if summary["failures"] or summary["errors"]:
             gate.error("%s: Surefire's result reports %d failed and %d in error." % (name, summary["failures"],
                                                                                     summary["errors"]))
-        if reports and readable and totals != summary:
+        if reports and not unreadable and totals != summary:
             gate.error("%s: the XML reports (%s) do not match Surefire's result (%s); a report is missing, stale or "
                        "incomplete." % (name, describe(totals), describe(summary)))
 
