@@ -244,6 +244,11 @@ the SEQ, CLS, MM and LAY rows, COM-11, COM-12, TXT-17, SRC-10).
 
 ## Owner commands for the Linux and Windows runs
 
+> **Superseded (2026-12-06) by [1435](1435-host-run-scripts-in-the-repository.md):** run
+> `tools/corpus/host-runs/run-host.sh` (macOS, Linux) or `run-host.ps1` (Windows) from a clone, then
+> `compare.sh`. The scripts below clone the repository themselves and predate 1433: their oracle step needs
+> `--no-font-metrics` to start.
+
 These scripts carry out the runs of [decision 1397](1397-cross-platform-readiness.md#owner-action-the-single-unblock-step),
 with the built-in run of [decision 1415](1415-comparator-and-merge-gap-fixes.md#owner-cross-host-runs) and the font
 evidence of [decision 1419](1419-font-dependent-test-evidence.md). They replace the archive commands of 1397, which

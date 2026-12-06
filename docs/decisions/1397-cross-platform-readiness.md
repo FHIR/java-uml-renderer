@@ -233,7 +233,7 @@ test checks the JDK against the oracle. Option 2 is the only one with no test ch
 
 ## Owner action (the single unblock step)
 
-Current scripts for the Linux and Windows runs, with the font evidence of 1419: [1426](1426-owner-answers-pass-summary.md#owner-commands-for-the-linux-and-windows-runs).
+Current scripts for the macOS, Linux and Windows runs: `tools/corpus/host-runs/`, [1435](1435-host-run-scripts-in-the-repository.md) (they replace the scripts of [1426](1426-owner-answers-pass-summary.md#owner-commands-for-the-linux-and-windows-runs)).
 
 **Run the corpus in both font metrics modes on one Linux and one Windows machine at the same commit as a macOS
 reference run, and bring back the result folders.** Use dev at or after the merge of this decision
