@@ -131,7 +131,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1208 tests in `core`, 48 in `cli` and 155 in
+`FONT-EVIDENCE ` line, and shows 1208 tests in `core`, 48 in `cli` and 156 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 

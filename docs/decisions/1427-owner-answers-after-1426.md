@@ -3,7 +3,9 @@
 Date: 2026-12-06. Owner answers to items 1 to 9 and 11 to 14 of
 [decision 1426](1426-owner-answers-pass-summary.md#owner-confirmation--decisions-still-open). Item 10 (the Linux and
 Windows corpus runs) and items 15 and 16 (the clean-room analysis and the licence questions) are owner actions, not
-questions, and stay open. None of the answers below is implemented yet; each names what the implementing work must do.
+questions, and stay open. Each answer names what the implementing work must do.
+
+**Implementation status:** item 13 by [1428](1428-t3-near-miss-band-0001.md); the others are in progress.
 
 Context: answered on dev `ad8c241e` ("Render Creole backgrounds and improve class member ranking"), after a macOS
 corpus run of that commit with unchanged tiers (T0 1,699, T1 1,696, T2 1,658 plus 40 accepted, T3 1,014).
