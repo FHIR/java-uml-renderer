@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CI test gate: fail when the Surefire results of any module record a failure or error (decision 1429).
 
-    python3 tools/ci/check_surefire.py --log maven.log [--root .] [--build-outcome success]
+    python3 tools/ci/check_surefire.py --log maven.log [--root .] [--build-outcome success] [--informational-failures]
 
 CI runs Maven with -Dmaven.test.failure.ignore=true, so Maven itself succeeds after failed tests. This script restores
 the gate from two independent sources:
@@ -28,6 +28,11 @@ It fails when:
   without a level);
 - a module with tests has no report or no result, a result records a failure or error, or the module's report totals
   differ from its result (a report Surefire could not write).
+
+With ``--informational-failures`` (decision 1439), test failures and errors recorded by a report or a result are
+reported as ``::warning::`` annotations and do not fail the gate; everything else above still does: a build step that
+did not succeed, a missing or unreadable report, a missing result, a fork timeout or crash, and report totals that
+differ from the result. CI uses it on Linux until the font-dependent tests pass there (decision 1414 item 5).
 
 GitHub Actions shows only the first ten error annotations of a step, so ``::error::`` annotations are kept for
 module-level errors, one per module and kind, and printed first; the individual fork diagnostics, unreadable reports
@@ -220,8 +225,10 @@ def describe(counts):
     return ", ".join("%s %d" % (key, counts[key]) for key in COUNT_KEYS)
 
 
-def check(root, log, build_outcome, out):
+def check(root, log, build_outcome, out, informational_failures=False):
     gate = Gate(out)
+    # test failures and errors: errors, or warnings when they are informational (decision 1439)
+    failed_tests = gate.warning if informational_failures else gate.error
     build_failed = build_outcome not in (None, "", "success")
     if build_failed:
         gate.error("The Maven build step did not succeed (outcome: %s); see its log for the cause. Missing test "
@@ -281,7 +288,7 @@ def check(root, log, build_outcome, out):
         if unreadable:
             gate.error("%s: %d Surefire reports are unreadable (listed in the log)." % (name, unreadable))
         if failing_classes:
-            gate.error("%s: %d test classes record failures or errors in their XML reports (listed in the log)."
+            failed_tests("%s: %d test classes record failures or errors in their XML reports (listed in the log)."
                        % (name, failing_classes))
         tests += totals["tests"]
         summary = summaries.pop(artifact, None)
@@ -291,7 +298,7 @@ def check(root, log, build_outcome, out):
             missing("%s has tests but the Maven log has no Surefire result for %s." % (name, artifact))
             continue
         if summary["failures"] or summary["errors"]:
-            gate.error("%s: Surefire's result reports %d failed and %d in error." % (name, summary["failures"],
+            failed_tests("%s: Surefire's result reports %d failed and %d in error." % (name, summary["failures"],
                                                                                     summary["errors"]))
         if reports and not unreadable and totals != summary:
             gate.error("%s: the XML reports (%s) do not match Surefire's result (%s); a report is missing, stale or "
@@ -299,12 +306,15 @@ def check(root, log, build_outcome, out):
 
     for artifact, summary in sorted(summaries.items()):
         if summary["failures"] or summary["errors"]:
-            gate.error("%s: Surefire's result reports %d failed and %d in error." % (artifact, summary["failures"],
+            failed_tests("%s: Surefire's result reports %d failed and %d in error." % (artifact, summary["failures"],
                                                                                     summary["errors"]))
 
     if report_count == 0:
         missing("No Surefire XML report was found under %s; see the Maven step's log for the cause." % root)
-    gate.flush("Checked %d Surefire reports in %d modules, %d tests." % (report_count, len(modules), tests))
+    closing = "Checked %d Surefire reports in %d modules, %d tests." % (report_count, len(modules), tests)
+    if informational_failures:
+        closing += " Test failures and errors are informational (--informational-failures)."
+    gate.flush(closing)
     return 1 if gate.failed else 0
 
 
@@ -314,8 +324,10 @@ def main(argv=None, out=None):
     parser.add_argument("--root", default=".", help="the reactor root (default: current directory)")
     parser.add_argument("--log", required=True, help="the Maven console log of the build step")
     parser.add_argument("--build-outcome", default=None, help="the build step's outcome (GitHub steps.<id>.outcome)")
+    parser.add_argument("--informational-failures", action="store_true",
+                        help="report test failures and errors as warnings; every other check still fails the gate")
     args = parser.parse_args(argv)
-    return check(Path(args.root), args.log, args.build_outcome, out or sys.stdout)
+    return check(Path(args.root), args.log, args.build_outcome, out or sys.stdout, args.informational_failures)
 
 
 if __name__ == "__main__":

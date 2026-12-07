@@ -36,9 +36,14 @@ No version has been released yet. The current development version is `0.1.0-SNAP
 ### Changed
 
 - The repository moved from a personal account to the [FHIR organisation](https://github.com/FHIR/java-uml-renderer).
+- CI uses the current GitHub Actions releases, pinned to commit SHAs, with Dependabot proposing updates. Test failures
+  on the Linux CI runner are reported as warnings until the cross-platform work makes the font-dependent tests pass
+  there; build errors and missing or inconsistent test results still fail the job.
 
 ### Not yet done
 
+- Font-dependent tests pass only on the macOS reference host; making them pass on Linux, so CI can gate on test
+  failures again, is open (decision 1439).
 - The owners' clean-room analysis of the hand-over package (WP-7.5) and the 1.0 release (WP-7.7).
 - Integration into `org.hl7.fhir.core` and the FHIR IG publisher (M6), deferred until the owners socialise a complete
   pass.

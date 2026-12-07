@@ -90,9 +90,9 @@ class GateTest(unittest.TestCase):
         self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", None)]))
         self.write_log(summary_block("mod.core", 2), summary_block("mod.cli", 1))
 
-    def run_gate(self, outcome="success", log=True):
+    def run_gate(self, outcome="success", log=True, informational=False):
         out = io.StringIO()
-        code = c.check(self.root, str(self.log) if log else None, outcome, out)
+        code = c.check(self.root, str(self.log) if log else None, outcome, out, informational)
         return code, out.getvalue()
 
     # Passing and failing results
@@ -423,6 +423,46 @@ class GateTest(unittest.TestCase):
         self.assertIn("::error::mod.core: Surefire's result reports 1 failed", out)
         self.assertIn("    a.CoreTest#two (failure)", out)
         self.assertIn("::warning::mod.cli has tests but wrote no Surefire XML report.", out)
+
+    # Informational test failures (decision 1439)
+
+    def test_informational_failures_are_warnings_and_pass(self):
+        self.passing()
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", "failure")]))
+        self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", "error")]))
+        self.write_log(summary_block("mod.core", 2, failures=1), summary_block("mod.cli", 1, errors=1))
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("::error::", out)
+        self.assertIn("::warning::mod.core: 1 test classes record failures or errors", out)
+        self.assertIn("::warning::mod.cli: Surefire's result reports 0 failed and 1 in error.", out)
+        self.assertIn("    a.CoreTest#two (failure)", out)
+        self.assertIn("Test failures and errors are informational", out)
+
+    def test_informational_failures_still_fail_on_everything_else(self):
+        self.passing()
+        self.write_log(summary_block("mod.core", 3), summary_block("mod.cli", 1))
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::mod.core: the XML reports", out)
+        self.write_log(summary_block("mod.core", 2))
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::mod.cli has tests but the Maven log has no Surefire result", out)
+        self.passing()
+        code, out = self.run_gate(outcome="failure", informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::The Maven build step did not succeed", out)
+
+    def test_informational_failures_on_the_command_line(self):
+        self.passing()
+        self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", "failure")]))
+        self.write_log(summary_block("mod.core", 2), summary_block("mod.cli", 1, failures=1))
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_surefire.py")
+        run = subprocess.run([sys.executable, script, "--root", str(self.root), "--log", str(self.log),
+                              "--informational-failures"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("::warning::mod.cli: Surefire's result reports 1 failed", run.stdout)
 
     # Output
 

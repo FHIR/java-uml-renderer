@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+# Third-party actions are pinned to full commit SHAs (the release tag in the comment beside each);
+# .github/dependabot.yml proposes updates (decision 1439).
+
 concurrency:
   group: corpus-host-runs-${{ github.ref }}
   cancel-in-progress: true
@@ -31,13 +34,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Download PlantUML
@@ -54,7 +59,7 @@ jobs:
         run: bash tools/corpus/host-runs/run-host.sh
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-linux
           path: scratch/1206-99/results-linux.tgz
@@ -65,15 +70,16 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 355
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       # The deepest corpus paths are about 250 characters below the repository root, so the run uses a clone at
@@ -105,7 +111,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-windows
           path: C:\jur\scratch\1206-99\results-windows.tgz
