@@ -129,7 +129,7 @@ applies on top, so T3 stays comparable only on the same OS version, JDK version 
 | Mode | `VERDICT: FAIL` when | Byte differences between two hosts |
 |-|-|-|
 | `jdk` | T0/T1 differ; the scored cases differ; two runs with the same host id differ in bytes (output must be deterministic) | expected (the fonts differ), reported, not failed |
-| `builtin` | T0/T1 differ; the scored cases differ; any image differs in bytes or exists on one side only, on any two hosts | none allowed. A PASS between two hosts prints `WP-7.4 cross-host gate met` |
+| `builtin` | T0/T1 differ (**amended by [1437](1437-font-dependent-t1-across-hosts.md):** between two distinct hosts, a T1 difference in a case whose SVGs are byte-identical and whose T0 agrees is tolerated and reported); the scored cases differ; any image differs in bytes or exists on one side only, on any two hosts | none allowed. A PASS between two hosts prints `WP-7.4 cross-host gate met` |
 
   Exit status is 0 for PASS, 1 for FAIL and 2 for unusable input. **Amended by [1410](1410-host-ratchet-and-gate-evidence-fixes.md):** as first merged, two
   sides with empty digest manifests met the gate with zero images compared. Since 1410 the digest manifests of each
@@ -335,8 +335,8 @@ python3 tools/corpus/compare_hosts.py M/built-in-font-metrics W/built-in-font-me
 - **Built-in mode, `VERDICT: PASS … WP-7.4 cross-host gate met`**: every image is byte-identical on both hosts.
   Both pairs passing closes the cross-host part of WP-7.4.
 - **Built-in mode, `VERDICT: FAIL`**: the listed images differ in bytes (or exist on one side only). Each is a WP-7.4
-  defect: the built-in path read something from the host (flag F is the first suspect). T0/T1 differences fail here
-  too.
+  defect: the built-in path read something from the host (flag F is the first suspect). T0 differences fail here
+  too; a T1 difference fails only where our bytes differ ([1437](1437-font-dependent-t1-across-hosts.md)).
 - `merge-<os>.log` on that machine shows the default run's checks. `HOST:` names the host. FAIL lines are T0/T1
   differences and coverage problems only. `NO-BASELINE-FOR-HOST` (with the determinants that differ, decision 1410)
   is expected on a first run.

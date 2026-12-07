@@ -133,7 +133,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1352 tests in `core`, 93 in `cli` and 163 in
+`FONT-EVIDENCE ` line, and shows 1352 tests in `core`, 93 in `cli` and 181 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 
@@ -148,7 +148,7 @@ On a host without the corpus baseline host's OS, architecture and JDK font
 families (any host but the macOS reference host), `core` skips one more test
 (decision 1433).
 
-Counts as of `36c38564` (`UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
+Counts as of `b9eb84dc` (`conformance`; the others as of `36c38564`, `UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
 the other setups as measured for decision 1426 at `f0d703f3` and `abc5aad3`,
 the extra off-host skip per decision 1433); they grow
 with each work package. If you see anything
@@ -190,7 +190,7 @@ T3 near-miss band is a fixed 0.001 below the stored score, or the threshold with
 built-in font metrics corpus report (`-Dconformance.builtInFontMetrics=true`, decision 1396) writes its scorecards and
 digests to `target/conformance/built-in-font-metrics/` with `fontMetrics: builtin`; it is never ratcheted or approved
 (`merge_scorecards.py --target` on that folder checks coverage only), and `compare_hosts.py` compares two runs of the same mode only (byte differences expected for `jdk`, none allowed for
-`builtin`).
+`builtin`; between distinct hosts a builtin T1 difference is tolerated where our SVGs are byte-identical and T0 agrees, and T1 compares fit-scaled font sizes and dash patterns within one common fit ratio, decision 1437).
 `merge_scorecards.py` unions those into the committed baseline, fails on a file in two suites, on an oracle-ok corpus
 file in neither the scorecard nor `testdata/corpus/baseline/exceptions.md`, and on any tier drop, including T2 and T3 family-row regressions. Without an option
 it never changes the committed baseline, but on a host other than the baseline's it writes a candidate per-host baseline,
