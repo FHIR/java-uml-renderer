@@ -24,13 +24,13 @@ output (the "oracle") is the target, but its source code is forbidden
 input (see [Architectural invariants](#architectural-invariants)). Scope is
 set by corpus evidence: features nobody uses are not built.
 
-Status (2026-12-05): M0–M4 implemented (gate reviews deferred by the owners,
+Status (2026-12-06): M0–M4 implemented (gate reviews deferred by the owners,
 D16); M5 at the plan §5 release bar except the owners' visual review of a
 stratified sample (D15). The M7 hardening round and the pass on the owners'
 answers to it (decision 1414, records 1415 to 1425; items 9, 10, 15 and 16
-needed no work) are implemented. What remains is owner-blocked: the Linux
-and Windows corpus runs (WP-7.3 and the WP-7.4 cross-host gate, decisions
-1397 and 1415), the owners' clean-room analysis of the hand-over package
+needed no work) are implemented. The Linux and Windows corpus runs (WP-7.3) and the WP-7.4 cross-host gate passed at `1236d074` on GitHub
+runners against the macOS reference, and their per-host baselines are committed (decisions 1436, 1437).
+What remains is owner-blocked: the owners' clean-room analysis of the hand-over package
 (WP-7.5, `docs/handover/`) and the release (WP-7.7). Integration into
 `org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope** here until the
 owners socialise a complete pass (D14). See

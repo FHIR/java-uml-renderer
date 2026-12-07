@@ -67,4 +67,13 @@ Consequences:
   (`b9eb84dc`): `core` 1352 tests, `conformance` 181 tests (from 163), no failures; `test_compare_hosts.py` 69 tests.
 - Reviews: two independent passes (Sol 6.2, Opus 5.5) on both changes, two rechecks of the comparator; every finding
   was fixed or recorded as the residual limit above.
-- The new Linux and Windows runs at the merged commit are the cross-host check of both rules.
+- **Cross-host runs at `1236d074`** (macOS reference by the owner; Linux and Windows GitHub runners, run
+  `47722462599`): all four comparisons PASS. Linux and Windows jdk: T0/T1 identical on 1699 cases (T2 differs in 10
+  and 59 files, all where our SVGs differ). Linux and Windows builtin: all 1681 images byte-identical with macOS,
+  WP-7.4 cross-host gate met (Linux with the one `maxmessagesize` T1 difference tolerated). The merge check passes on
+  every host; `ScorecardAndCliTest` no longer errors on Windows; every font-dependent test failure on the runners
+  reads `font-difference` (194 Linux, 198 Windows).
+- **Per-host baselines (decision 1427 item 14):** approved by the owner and written with
+  `merge_scorecards.py --target <runner results> --approve-host` as `testdata/corpus/baseline/hosts/`
+  `linux-amd64-396675446a4b.json` (T1 1648, T2 1650, T3 804) and `windowsserver2025-amd64-04b8301a6fee.json`
+  (T1 1648, T2 1609, T3 657). Both are GitHub runner images: an image update that changes fonts gives a new host id.
