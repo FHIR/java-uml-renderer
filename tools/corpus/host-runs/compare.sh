@@ -7,7 +7,9 @@
 # (from run-host.sh on the macOS host) and results-linux.tgz or results-linux/ and results-windows.tgz or
 # results-windows/ (an archive is unpacked when its folder is absent; a folder older than its archive is refused).
 # Every host's versions.txt must name the same commit. Each mode is compared with the same mode; the reports go to
-# OUT_DIR/<host>-<mode>.txt and .json. Both built-in comparisons must end in a PASS with "WP-7.4 cross-host gate met".
+# OUT_DIR/<host>-<mode>.txt and .json. Both built-in comparisons must end in a PASS with "WP-7.4 cross-host gate met"
+# (judged on byte identity and T0; a T1 difference in a case with images whose SVGs are byte-identical on both hosts
+# is reported as tolerated, not failed).
 # Exit status 0 when both hosts are present and every comparison passed, 1 otherwise, 2 for unusable input.
 set -euo pipefail
 

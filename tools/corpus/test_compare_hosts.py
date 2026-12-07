@@ -207,6 +207,103 @@ class Hosts(unittest.TestCase):
         self.assertEqual(0, code, out)
         self.assertIn("WP-7.4 cross-host gate met", out)
 
+    def test_built_in_cross_host_t1_differences_with_identical_bytes_are_tolerated(self):
+        cases, digests = gate_results()
+        changed = dict(cases)
+        changed["r/03.puml"] = case(t1=False)
+        two = multi("x.svg", "y.svg")
+        diff = json.loads(json.dumps(two))
+        diff["perImage"][0]["t1"] = False
+        diff["t1"] = False
+        cases["r/04.puml"], changed["r/04.puml"] = two, diff
+        digests["r/04.puml"] = {"x.svg": sha(40), "y.svg": sha(41)}
+        with open(self.expected_cases, "w", encoding="utf-8") as fh:
+            json.dump({"cases": cases}, fh)
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
+        b = self.side("linux", "l-a-000000000002", changed, digests, mode="builtin")
+        report = os.path.join(self.tmp.name, "report.json")
+        code, out, err = self.run_main(a, b, "--json", report)
+        self.assertEqual(0, code, out)
+        self.assertIn("T0/T1 differences (must be none): 0", out)
+        self.assertIn("T1 differences tolerated because our SVGs are byte-identical on both hosts (not failed): 3",
+                      out)
+        self.assertIn("r/03.puml: T1 A pass, B fail", out)
+        self.assertIn("r/04.puml#x.svg: T1 A pass, B fail", out)
+        self.assertIn("VERDICT: PASS - T0 identical on 10 cases; 3 T1 differences in 2 cases tolerated because our "
+                      "SVGs are byte-identical on both hosts, T1 identical otherwise;", out)
+        self.assertTrue(out.rstrip().endswith("(WP-7.4 cross-host gate met)"), out)
+        with open(report, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertEqual("builtin-cross-host", doc["t0t1Rule"])
+        self.assertEqual(3, len(doc["t0t1"]))
+        self.assertEqual(doc["t0t1"], doc["t1ToleratedIdenticalBytes"])
+        self.assertEqual([], doc["t0t1Failing"])
+        self.assertEqual([], doc["failures"])
+
+    def test_built_in_cross_host_t1_difference_with_differing_bytes_fails(self):
+        cases, digests = gate_results()
+        changed = dict(cases, **{"r/03.puml": case(t1=False)})
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
+        b = self.side("linux", "l-a-000000000002", changed, dict(digests, **{"r/03.puml": {"A.svg": sha(99)}}),
+                      mode="builtin")
+        report = os.path.join(self.tmp.name, "report.json")
+        code, out, err = self.run_main(a, b, "--json", report)
+        self.assertEqual(1, code, out)
+        self.assertIn("T0/T1 differences (must be none): 1", out)
+        self.assertIn("1 T0/T1 differences", out)
+        self.assertIn("1 images differ in bytes under font metrics builtin", out)
+        self.assertNotIn("WP-7.4 cross-host gate met", out)
+        with open(report, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertEqual([], doc["t1ToleratedIdenticalBytes"])
+        self.assertEqual([["r/03.puml", None, "t1", True, False]], doc["t0t1Failing"])
+
+    def test_built_in_cross_host_t0_difference_fails_even_with_identical_bytes(self):
+        cases, digests = gate_results()
+        a = self.side("mac", "m-a-000000000001", cases, digests, mode="builtin")
+        b = self.side("linux", "l-a-000000000002", dict(cases, **{"r/03.puml": case(t0=False)}), digests,
+                      mode="builtin")
+        code, out, err = self.run_main(a, b)
+        self.assertEqual(1, code, out)
+        self.assertIn("r/03.puml: T0 A pass, B fail", out)
+        # The accompanying T1 difference of a T0 difference is not tolerated.
+        self.assertIn("T0/T1 differences (must be none): 2", out)
+        self.assertIn("2 T0/T1 differences", out)
+        self.assertNotIn("WP-7.4 cross-host gate met", out)
+
+    def test_an_image_free_case_never_qualifies_for_the_t1_tolerance(self):
+        # Validated evidence couples an image-free case's T1 to its T0; compare() itself must not rely on that.
+        free = case(images=0, name=None)
+        a_cases = {"r/a.puml": case(), "r/free.puml": free}
+        b_cases = {"r/a.puml": case(), "r/free.puml": dict(free, t1=False)}
+        digests = {"r/a.puml": {"A.svg": sha(1)}, "r/free.puml": {}}
+        a = c.load_side(self.side("mac", "m-a-000000000001", a_cases, digests, mode="builtin", suites=("corpus",)))
+        b = c.load_side(self.side("linux", "l-a-000000000002", b_cases, digests, mode="builtin", suites=("corpus",)))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code, report, verdict = c.compare(a, b)
+        self.assertEqual(1, code, out.getvalue())
+        self.assertEqual([["r/free.puml", None, "t1", True, False]], report["t0t1Failing"])
+        self.assertEqual([], report["t1ToleratedIdenticalBytes"])
+        self.assertIn("1 T0/T1 differences", verdict)
+
+    def test_jdk_and_same_host_built_in_t1_differences_with_identical_bytes_fail(self):
+        cases = {"r/a.puml": case()}
+        digests = {"r/a.puml": {"A.svg": sha(1)}}
+        for mode, ids in (("jdk", ("m-a-000000000001", "l-a-000000000002")), ("builtin", ("same-host", "same-host"))):
+            a = self.side("a-" + mode, ids[0], cases, digests, mode=mode, suites=("corpus",))
+            b = self.side("b-" + mode, ids[1], {"r/a.puml": case(t1=False)}, digests, mode=mode, suites=("corpus",))
+            report = os.path.join(self.tmp.name, "report-%s.json" % mode)
+            code, out, err = self.run_main(a, b, "--json", report)
+            self.assertEqual(1, code, out)
+            self.assertIn("r/a.puml: T1 A pass, B fail", out)
+            self.assertIn("VERDICT: FAIL - 1 images compared; 1 T0/T1 differences", out)
+            self.assertNotIn("tolerated because", out)
+            with open(report, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            self.assertEqual("strict", doc["t0t1Rule"])
+            self.assertEqual([], doc["t1ToleratedIdenticalBytes"])
+            self.assertEqual(doc["t0t1"], doc["t0t1Failing"])
+
     def merged_scorecard(self, cases, host_id, mode="builtin", filename="merged.json"):
         path = os.path.join(self.tmp.name, filename)
         with open(path, "w", encoding="utf-8") as fh:
