@@ -100,7 +100,7 @@ gives 0.84034 x 2 = 1.68067 (root 201.681). (defaults.md 5 already has `dpi` as 
 In **state** diagrams, when a link joins a state **inside** a composite state to something **outside** it, entering or leaving
 through the top or bottom of the composite (an arrow from `[*]`, from another state, a `-d->` hint), the integer canvas is
 `floor(X) + 6` instead of `floor(X) + 1`: the border adds 5 to the written width and the scale does not see them. The
-extra 5 is in the **width only**; the height has the usual 1.
+extra 5 is in the **width only**. The height has the usual 1.
 
 | Block (COM-09) | Natural canvas | `X` | `canvas - X` |
 |---|---|---|---|
@@ -117,7 +117,7 @@ extra 5 is in the **width only**; the height has the usual 1.
 
 The rule is stated from these probes only; which link geometries trigger it (a side link does not, a vertical one does) was not
 derived. Class and component packages do not have it. The effect on a scaled drawing is only the root size (`f` is `N / X`); the
-effect on T1 is none; it matters when an implementation takes `X` from its own written canvas (then `order-statuses` would be 6
+extra width matters to the fitted-root check in section 7 and when an implementation takes `X` from its own written canvas (then `order-statuses` would be 6
 wide in `X`, 1.7 %, which is eight times the T1 slack).
 
 ## 4. What a scaled output looks like
@@ -231,22 +231,34 @@ targets under the original comparator. Item 6 describes the current T1 rule.
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
    **Implemented in decision [1364](../decisions/1364-non-graph-rules-implementation.md) (rules 6 and 7).** **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
 
-6. **T1 comparison for scaled diagrams.** A variable fit can change with the natural canvas size. The comparator reads
-   the effective preprocessed block, using the same include resolver and clock as the conformance render. It compares
-   corresponding visible strokes by structural owner, shape kind, fill and stroke paint. It pairs the sorted widths
-   within each group whose counts agree. Each pair constrains one common ratio for the whole drawing, including ratios
-   close to 1. T1 then checks every font size and dash length at that ratio. Each number has a rounding interval of
-   0.0005 on either side. The ratio stays between `1 / 1.18` and `1.18`, covering the largest archived Windows built-in
-   fit differences (about a factor of 1.171). A fit with no comparable strokes uses a ratio of 1. Its text and dashes
-   can agree within SVG rounding, and neither can establish a different ratio by itself. The replay found matching
-   strokes in all 64 macOS reference variable-fit cases and all variable-fit cases in the other five archived runs.
-   Exact font sizes and dash sets need no ratio inference. A fixed factor, a zero fit target or a `max` fit that
-   constrains neither drawing uses the original tenth-unit font keys and literal dash sets. Words, colours, styles,
-   weights, decorations, links and objects still use exact matching.
+6. **T1 comparison for scaled diagrams.** The original T1 rules still accept font sizes rounded to tenths and
+   literal dash sets. A variable fit gets a second comparison when those rules fail. The comparator reads directives
+   from the effective preprocessed diagram and excludes note, furniture and multiline text bodies. It pairs visible
+   strokes by structural owner, shape kind, fill, stroke paint and solid or dashed role. Within each role, dash
+   patterns must agree under the same scale as the paired widths. The stroke measurements constrain a single ratio
+   for font sizes and dash lengths within SVG rounding (0.0005 on each side). The ratio stays between
+   `1 / 1.18` and `1.18`, covering the largest archived Windows built-in fit differences (a factor of about 1.171).
+   Fit diagrams with no comparable strokes use ratio 1. Colours, words, styles, links and objects still use exact checks.
 
-   Stroke and content measurements can establish a common scale for a fit whose natural canvas changed for any reason.
-   The TEHIK-EE `sample` gains T1 because our layout moves State1 and State2 relative to their composite and changes
-   the natural width. The layout and appearance remain visible in the layout/T3 section of the owner's fit review.
+   A nonunit ratio also requires compatible fitted roots. After removing DPI, the binding side lands between the
+   target and that target plus one natural canvas unit multiplied by the factor (§4). In a box fit, each drawing
+   may bind on a different axis, and both sides must respect their limits. A measurable source-defined link width
+   narrows the absolute factor. Otherwise the factor is bounded by the scale cap and the rounding implied by the
+   SVG root. The check uses the floored interval for a viewBox-only dimension. An unreduced `max` can pair with a
+   reduced drawing at factor 1 on the unreduced side. State widths account for the extra canvas at a vertical
+   composite-border crossing (§3.3). In our drawing, a rightmost transition label can also set the fitted width
+   at its right edge plus 7 while the canvas reserves the regular right margin of 16 (§10 and §12). That case
+   requires the measured label edge to account for both the target and the written root.
+
+   The rule is cause-agnostic. If our output scales all fonts, strokes and dashes by the same supported ratio and
+   the fitted root still lands on target, T1 cannot distinguish it from a change to the natural canvas. For example,
+   a label at 12 becoming 13 and its declared stroke of 2 becoming 2.167 can pass even when their coordinates and
+   the canvas are identical. T2 compares geometry and T3 compares the rendered appearance. The TEHIK-EE `sample`
+   gains T1 because our state layout changes the natural width, and it remains in the layout and T3 review.
+
+   Corpus comparisons explicitly pass the source path for T1 and T2. This gives copied Windows fixtures the same
+   source hints as symlinked fixtures on macOS and Linux. Windows T2 outcomes can change when a source hint was
+   previously missing, for example when a declared left-to-right direction determines the rank axis.
 
 ## 8. Not measured, not derived
 

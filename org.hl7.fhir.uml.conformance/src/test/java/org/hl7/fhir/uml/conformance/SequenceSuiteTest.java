@@ -100,6 +100,15 @@ class SequenceSuiteTest {
     assertEquals(Boolean.FALSE, withoutSource.scorecard().cases.get(key).get("t1"));
     var withSource = SequenceSuite.compare("corpus-copy", staged, ours, dir.resolve("with"), false, corpus);
     assertEquals(Boolean.TRUE, withSource.scorecard().cases.get(key).get("t1"));
+
+    Files.writeString(source, "@startuml\nleft to right direction\nclass A\n@enduml\n");
+    String graph = svg.replace("SEQUENCE", "CLASS");
+    Files.writeString(copied.resolve("diagram.svg"), graph);
+    Files.writeString(generated.resolve("diagram.svg"), graph);
+    var inferred = SequenceSuite.compare("corpus-copy", staged, ours, dir.resolve("inferred"), false);
+    var declared = SequenceSuite.compare("corpus-copy", staged, ours, dir.resolve("declared"), false, corpus);
+    assertEquals("top to bottom (inferred)", inferred.results().get(0).images.get(0).t2.metrics.get("rankAxis"));
+    assertEquals("left to right (declared)", declared.results().get(0).images.get(0).t2.metrics.get("rankAxis"));
   }
 
   @Test

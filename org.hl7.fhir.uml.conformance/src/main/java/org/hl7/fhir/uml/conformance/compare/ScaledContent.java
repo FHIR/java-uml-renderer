@@ -49,14 +49,12 @@ final class ScaledContent {
         && (Double.isNaN(LayoutUnit.exact(off, hints)) || Double.isNaN(LayoutUnit.exact(ours, hints)));
   }
 
-  static boolean matches(SvgModel off, SvgModel ours, Set<String> offDashes, Set<String> ourDashes) {
+  static boolean matches(SvgModel off, SvgModel ours, Set<String> offDashes, Set<String> ourDashes,
+      LayoutUnit.Hints hints) {
     Map<Word, List<Double>> a = sizes(off);
     Map<Word, List<Double>> b = sizes(ours);
     if (!a.keySet().equals(b.keySet())) {
       return false;
-    }
-    if (a.equals(b) && offDashes.equals(ourDashes)) {
-      return true;
     }
     Ratio ratio = strokeRatio(off, ours);
     if (ratio.empty()) {
@@ -80,7 +78,8 @@ final class ScaledContent {
     List<Pattern> right = ourDashes.stream().map(Pattern::parse).toList();
     // Dashes are compared as a set. Each pattern needs a counterpart at the same ratio in both directions.
     List<Ratio> ratios = cover(List.of(ratio), left, right, false);
-    return !cover(ratios, right, left, true).isEmpty();
+    return cover(ratios, right, left, true).stream()
+        .anyMatch(r -> r.contains(1) || FitRoot.supports(off, ours, hints, r));
   }
 
   private record Word(String text, String fill, String weight, String style, String decoration) {}
@@ -100,10 +99,12 @@ final class ScaledContent {
     return sizes;
   }
 
-  private record Stroke(String owner, String kind, String fill, String paint) {}
+  private record Stroke(String owner, String kind, String fill, String paint, boolean dashed) {}
 
-  private static Map<Stroke, List<Double>> strokes(SvgModel model) {
-    Map<Stroke, List<Double>> widths = new HashMap<>();
+  private record StrokeWidth(Pattern pattern, double width) {}
+
+  private static Map<Stroke, List<StrokeWidth>> strokes(SvgModel model) {
+    Map<Stroke, List<StrokeWidth>> widths = new HashMap<>();
     Map<Integer, String> owners = new HashMap<>();
     for (SvgModel.Shape shape : model.shapes) {
       double width = shape.strokeWidth();
@@ -111,30 +112,36 @@ final class ScaledContent {
           && !shape.stroke().equals("none") && !shape.stroke().equals("transparent")) {
         String owner = shape.owner() < 0 ? "" : owners.computeIfAbsent(shape.owner(), i ->
             ModelComparator.objKey(model, i));
-        Stroke key = new Stroke(owner, shape.kind(), shape.fill(), shape.stroke());
-        widths.computeIfAbsent(key, k -> new ArrayList<>()).add(width);
+        boolean dashed = !shape.dash().isEmpty() && !shape.dash().equalsIgnoreCase("none");
+        Stroke key = new Stroke(owner, shape.kind(), shape.fill(), shape.stroke(), dashed);
+        Pattern pattern = dashed ? Pattern.parse(shape.dash()) : Pattern.SOLID;
+        widths.computeIfAbsent(key, k -> new ArrayList<>()).add(new StrokeWidth(pattern, width));
       }
     }
     return widths;
   }
 
   private static Ratio strokeRatio(SvgModel off, SvgModel ours) {
-    Map<Stroke, List<Double>> a = strokes(off);
-    Map<Stroke, List<Double>> b = strokes(ours);
+    Map<Stroke, List<StrokeWidth>> a = strokes(off);
+    Map<Stroke, List<StrokeWidth>> b = strokes(ours);
+    Comparator<StrokeWidth> byRole = Comparator.comparing(StrokeWidth::pattern, Pattern::order)
+        .thenComparingDouble(StrokeWidth::width);
     Ratio ratio = new Ratio(1 / MAX_RATIO, MAX_RATIO);
     boolean found = false;
     for (var entry : a.entrySet()) {
-      List<Double> left = entry.getValue();
-      List<Double> right = b.get(entry.getKey());
-      // Across corresponding groups positive scaling preserves the complete ordered width inventory.
+      List<StrokeWidth> left = entry.getValue();
+      List<StrokeWidth> right = b.get(entry.getKey());
+      // Compare the widths within each role. Positive scaling preserves numeric dash-pattern order.
       if (right == null || left.size() != right.size()) {
         continue;
       }
       found = true;
-      left.sort(Double::compare);
-      right.sort(Double::compare);
+      left.sort(byRole);
+      right.sort(byRole);
       for (int i = 0; i < left.size(); i++) {
-        ratio = ratio.restrict(left.get(i), right.get(i));
+        StrokeWidth x = left.get(i);
+        StrokeWidth y = right.get(i);
+        ratio = x.pattern().restrict(ratio.restrict(x.width(), y.width()), y.pattern());
         if (ratio.empty()) {
           return ratio;
         }
@@ -143,11 +150,15 @@ final class ScaledContent {
     return found ? ratio : new Ratio(1, 1);
   }
 
-  private record Ratio(double min, double max) {
+  record Ratio(double min, double max) {
     private static final Ratio EMPTY = new Ratio(1, 0);
 
     boolean empty() {
       return min > max;
+    }
+
+    boolean contains(double value) {
+      return min <= value && max >= value;
     }
 
     Ratio limit(double lo, double hi) {
@@ -166,6 +177,15 @@ final class ScaledContent {
   }
 
   private record Pattern(String raw, double[] lengths) {
+    private static final Pattern SOLID = new Pattern("", new double[0]);
+
+    int order(Pattern other) {
+      if (lengths == null || other.lengths == null) {
+        return lengths == null && other.lengths == null ? raw.compareTo(other.raw) : lengths == null ? -1 : 1;
+      }
+      return Arrays.compare(lengths, other.lengths);
+    }
+
     static Pattern parse(String raw) {
       try {
         double[] lengths = Arrays.stream(raw.split(",", -1)).mapToDouble(Double::parseDouble).toArray();

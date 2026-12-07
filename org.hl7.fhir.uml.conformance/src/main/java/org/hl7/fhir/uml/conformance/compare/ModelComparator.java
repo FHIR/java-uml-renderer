@@ -68,17 +68,15 @@ public final class ModelComparator {
     }
     Set<String> offDashes = dashes(off);
     Set<String> ourDashes = dashes(ours);
-    boolean variableFit = ScaledContent.variableFit(off, ours, units);
-    boolean scaleMatch = variableFit && ScaledContent.matches(off, ours, offDashes, ourDashes);
+    Map<String, Integer> offWords = count(off);
+    Map<String, Integer> ourWords = count(ours);
+    boolean legacyContent = offWords.equals(ourWords) && offDashes.equals(ourDashes);
+    boolean scaleMatch = !legacyContent && ScaledContent.variableFit(off, ours, units)
+        && ScaledContent.matches(off, ours, offDashes, ourDashes, units);
     if (scaleMatch) {
       r.metric("textMissing", 0).metric("textExtra", 0);
     } else {
-      Map<String, Integer> offWords = count(off);
-      Map<String, Integer> ourWords = count(ours);
       diff(r, "text", offWords, ourWords);
-      if (variableFit && offWords.equals(ourWords) && offDashes.equals(ourDashes)) {
-        r.fail("font sizes and dash patterns do not agree at one drawing scale");
-      }
     }
     diff(r, "link", linkCounts(off), linkCounts(ours));
     if (tol.requireMarkers()) {
