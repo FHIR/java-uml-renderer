@@ -162,7 +162,7 @@ public final class Preprocessor {
     } catch (Stop stop) {
       // the issue is already recorded
     } catch (Regex.Expired | LayoutClock.Expired e) {
-      run.issues.add(Issue.error(block.file(), block.startLine(), e.getMessage()));
+      run.issues.add(Issue.budgetExceeded(block.file(), block.startLine()));
     } catch (StackOverflowError e) {
       run.issues.add(run.current.report(Issue.Severity.ERROR, diagramFile,
           "The macros are nested too deeply to be run"));

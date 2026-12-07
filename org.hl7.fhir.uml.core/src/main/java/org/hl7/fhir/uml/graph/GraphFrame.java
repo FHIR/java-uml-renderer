@@ -129,7 +129,7 @@ public final class GraphFrame {
         FurnitureMetrics.GRAPH);
     LayoutClock.check(deadline);
     DisplayList list = withBackgroundRect(fr.list());
-    SvgDocument doc = SvgWriter.write(list, fr.options(""));
+    SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
     // nothing finished after the deadline is returned, an image or the size error
     LayoutClock.check(deadline);
     if (limits != null && doc.text().length() > limits.maxOutputChars()) {

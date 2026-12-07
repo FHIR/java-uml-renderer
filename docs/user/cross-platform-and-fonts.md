@@ -158,6 +158,7 @@ band is the same on every host; the fixed 0.001 band of decision 1428 already ab
 | Output as close as possible to what PlantUML produced on the same machine | The default |
 | Text measurement that does not depend on the machine (reproducible builds, golden-file tests, caching by digest; byte identity verified for the tested configurations) | `builtInFontMetrics(true)` |
 | A JVM without the `java.desktop` module, or a headless container with no fonts installed | `builtInFontMetrics(true)` |
+| A host process such as the IG publisher, which should not load AWT and the system font libraries | `builtInFontMetrics(true)` ([Hosting the renderer](hosting.md)) |
 
 The conformance results in this documentation are for the default mode, and that mode is what the maintainers keep
 comparable with PlantUML.

@@ -122,4 +122,18 @@ class SvgWriterTest {
     assertTrue(s.contains(">\u00A0\u00A0\u00A0</text>"), s);
     assertTrue(s.contains("font-family=\"'Noto Sans'\""), s);
   }
+
+  @Test
+  void rawAttributeValuesAreCheckedAgainstTheirAlphabet() {
+    // decision 1443: a raw value that could leave the attribute or start markup stops the drawing
+    for (String ok : new String[] {"", "0 0 10 20.5", "url(#flow-g1)", "#FFAA00", "width:10px;height:5px;",
+        "'DejaVu Sans',sans-serif", "M 1,2 L -3.5e-4,4 Z", "onRequest", "100%"}) {
+      assertEquals(ok, SvgWriter.safeRaw(ok));
+    }
+    for (String bad : new String[] {"a\"b", "<x", "a>b", "a&b", "a\nb", "a\u0000b", "\u00e9", "a=b", "a`b",
+        "a\\b"}) {
+      assertThrows(IllegalStateException.class, () -> SvgWriter.safeRaw(bad), bad);
+    }
+  }
 }
+

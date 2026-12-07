@@ -123,14 +123,15 @@ public final class DataRenderer {
       fr = FurnitureComposer.compose(type, body, block.commands(), CommonSettings.defaults(), style,
           measurer, FurnitureMetrics.DATA);
     } catch (Regex.Expired e) {
-      fr = Regex.within(LayoutClock.NO_DEADLINE,
-          () -> FurnitureComposer.composePlainData(type, body, block.commands(), style, measurer));
+      // past the block's own deadline, still within the total budget's hard cap (decision 1441)
+      fr = LayoutClock.softened(() -> Regex.within(LayoutClock.NO_DEADLINE,
+          () -> FurnitureComposer.composePlainData(type, body, block.commands(), style, measurer)));
     }
     DisplayList l = fr.list();
     // without furniture the composer hands the body size back unrounded: the canvas is the next whole number above natural + 1
     DisplayList whole = new DisplayList(l.diagramType(), Math.ceil(l.width() - 1e-6),
         Math.ceil(l.height() - 1e-6), l.background(), l.elements(), l.exactWidth(), l.exactHeight());
-    SvgDocument doc = SvgWriter.write(whole, fr.options(""));
+    SvgDocument doc = SvgWriter.write(whole, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
     if (doc.text().length() > limits.maxOutputChars()) {
       return new Result(null, List.of(Issue.error(file, 0,
           "the drawing is too large (more than " + limits.maxOutputChars() + " characters)")));

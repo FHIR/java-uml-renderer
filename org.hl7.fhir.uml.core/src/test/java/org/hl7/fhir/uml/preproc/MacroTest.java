@@ -324,7 +324,7 @@ class MacroTest {
     Limits tiny = Limits.defaults().withLayoutBudget(Duration.ofMillis(1));
     PreprocessResult late = new Preprocessor(FILE, IncludeResolver.none(), tiny, System.nanoTime() - 1_000_000_000L)
         .preprocess(BlockSplitter.split(FILE, "@startuml\n" + callTree(12) + "\n@enduml", tiny).blocks().get(0));
-    assertEquals(List.of(Issue.error(FILE, 1, "The layout time budget was exceeded")), late.issues());
+    assertEquals(List.of(Issue.budgetExceeded(FILE, 1)), late.issues());
   }
 
   @Test

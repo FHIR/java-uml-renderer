@@ -406,14 +406,19 @@ the stem, 4.3) or the block's **flat name**, which numbering then uses as its ba
      start with a separator) is a drive, one ASCII letter and `:` as in `C:`, it is dropped;
    - empty segments (from a leading separator, `\\server`, or repeated separators) and `.` segments are dropped;
    - a `..` segment removes the nearest kept segment before it, or is dropped if there is none.
-6. In every remaining segment, control characters become `_`, as today. No other character changes.
-7. The flat name is the kept folder segments followed by the file part, joined with `_`.
+6. (Replaced by decision 1440; it read "In every remaining segment, control characters become `_`. No other
+   character changes.")
+7. The flat name is the kept folder segments followed by the file part, joined with `_`, made portable
+   (`ImageNames.portable`, decision 1440): each control character, each of `< > : " / \ | ? *` and each unpaired
+   surrogate becomes `_`, and a Windows device name before the first dot gets a `_` after it. The source stem is made
+   portable the same way. A changed name is reported with a warning (`IMAGE_NAME_CHANGED`), and a file name longer than
+   255 bytes in UTF-8 is an error (`IMAGE_NAME_TOO_LONG`).
 
 So `a/x` gives `a_x`, `a/x` with two pages gives `a_x.svg` and `a_x_001.svg`, `C:\diagrams\flow` gives
-`diagrams_flow`, and a name without a separator is unchanged (`flow`, and `x.png` gives `x`). A drive is recognised
-only at the very start of the name, as in a Windows path, and only as a folder segment. So a bare `C:` stays `C:`
-(`C:.svg`), `C:x` stays `C:x`, `/C:/x` gives `C:_x` and `a/C:/x`
-gives `a_C:_x`. The flat name depends only on the declared name, never on other blocks or files. The source stem
+`diagrams_flow`, and a name without a separator and without a forbidden character is unchanged (`flow`, and `x.png`
+gives `x`). A drive is recognised only at the very start of the name, as in a Windows path, and only as a folder
+segment. So a bare `C:` gives `C_` (`C_.svg`), `C:x` gives `C_x`, `/C:/x` gives `C__x` and `a/C:/x` gives `a_C__x`
+(before decision 1440 the `:` was kept). The flat name depends only on the declared name, never on other blocks or files. The source stem
 (`ImageNames.stem`) is not affected: a source file's own folder is never part of a name.
 
 Why each step:
@@ -430,11 +435,11 @@ Why each step:
   segment. It can hold a `:` (`C:x`, `C:_x`), which on Windows would read as a drive. The library writes no files.
   The CLI's name check (8.4) refuses such a name on Windows, because the name, parsed alone, has a root. Whether the
   oracle writes `./x` to the same file as `x` is a prediction; `SRC-12-dot-folder-same-name` (8.6) tests it.
-- **No other character is replaced.** Corpus sources declare names such as `"UseCase 1: ePRO Collection"`, which the
-  command line writes unchanged and IG pages include by that name. Replacing `:` and the other characters Windows
-  forbids (`< > " | ? *`) would rename those images. The library returns such names. The CLI refuses to write a name
-  that its host cannot store as one plain file name in the output folder, and refuses Windows device names on every
-  host (8.4).
+- **Portable names (decision 1440, replacing "No other character is replaced").** Corpus sources declare names such
+  as `"UseCase 1: ePRO Collection"`, which PlantUML's command line writes unchanged on macOS and Linux and IG pages
+  include by that name. The owners decided that names must be safe on every platform, so the `:` and the other
+  characters Windows forbids become `_`, and such images are renamed, with a warning that names the new file. The
+  CLI's own check (8.4) stays as a second line of defence.
 - **Written names keep their Unicode form.** Only the comparison key normalises it (8.2).
 
 ### 8.2 One name space, compared ignoring case
@@ -720,15 +725,15 @@ result order. `\u0001`, `\u00e9` and `\u0301` stand for those characters.
 | 23 | `../x`, `a/../x`, `x` | `x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 step 5 |
 | 24 | `/x` | `x.svg`=m1p1 | none | 8.1 step 5 |
 | 25 | `C:\d\x` | `d_x.svg`=m1p1 | none | 8.1 step 5 (drive dropped) |
-| 26 | `C:x`, `/C:/x` | `C:x.svg`=m1p1, `C:_x.svg`=m2p1 (the CLI refuses both on Windows, name check 1) | none | 8.1 step 5 (a drive only at the start) |
+| 26 | `C:x`, `/C:/x` | `C_x.svg`=m1p1, `C__x.svg`=m2p1 | lines 1 and 4: warning `IMAGE_NAME_CHANGED` | 8.1 steps 5 and 7 (a drive only at the start; `:` replaced, decision 1440) |
 | 27 | `a/./b//x.png` (2p) | `a_b_x.svg`=m1p1, `a_b_x_001.svg`=m1p2 | none | 8.1 steps 4 and 5 |
 | 28 | `a.svg/x` | `a.svg_x.svg`=m1p1 | none | 8.1 step 4 (file part only) |
 | 29 | `a/x\u0001y` | `a_x_y.svg`=m1p1 | none | 8.1 step 6 (a control character at the end would be trimmed by step 1) |
 | 30 | `some/folder/`, u | `case.svg`=m1p1, `case_001.svg`=m2p1 | none | item 5, unchanged (F07) |
 | 31 | `a/.`, `a/..`, `a/.svg`, `a//`, `a\` | `case.svg`, `case_001.svg`, `case_002.svg`, `case_003.svg`, `case_004.svg` = m1p1..m5p1 | none | 8.1 steps 2 and 4 (folder-only) |
 | 32 | `sub/folder/picture.svg` | `sub_folder_picture.svg`=m1p1 | none | 8.1 (was `picture.svg`) |
-| 33 | `UseCase 1: ePRO` | `UseCase 1: ePRO.svg`=m1p1 | none | 8.1 step 6 (no character replaced) |
-| 34 | `con` | `con.svg`=m1p1 (the CLI refuses it on every host, name check 3) | none | 8.1 (the library does not refuse names) |
+| 33 | `UseCase 1: ePRO` | `UseCase 1_ ePRO.svg`=m1p1 | line 1: warning `IMAGE_NAME_CHANGED` | 8.1 step 7 (`:` replaced, decision 1440) |
+| 34 | `con` | `con_.svg`=m1p1 | line 1: warning `IMAGE_NAME_CHANGED` | 8.1 step 7 (a device name gets `_`, decision 1440) |
 
 CLI examples (`render <files> -o out`). Each file holds the blocks shown, and the messages are the CLI's own lines.
 "Ignoring case" and "case-sensitive" describe the actual behaviour of `out`'s file system.
@@ -748,7 +753,7 @@ CLI examples (`render <files> -o out`). Each file holds the blocks shown, and th
 | C11 | `one.puml` (`same`), with `same.svg` a symbolic link to `../keep.svg` | `same.svg` is now a regular file with one's image; `../keep.svg` unchanged | none; 0 | step 5 (links never followed; a behaviour change) |
 | C12 | `one.puml` (`Flow`), `two.puml` (`flow`); `out/Flow.svg` is changed between the two writes | `Flow.svg` as changed; no `flow.svg`; no temporary file | `two.puml: error: cannot write flow.svg: out/Flow.svg was changed after this run wrote it`; 1 | step 2 |
 | C13 | `one.puml` (`Flow`), `two.puml` (`flow`), `three.puml` (`FLOW`); only the second commit fails | after two: `Flow.svg`=one's (restored), no temporary file; after three: exactly `FLOW.svg`=three's | `two.puml: error: cannot write flow.svg: cannot move out/.uml-render-<random>.tmp to out/flow.svg: <message>`; `three.puml: warning: FLOW.svg replaces Flow.svg from one.puml; ...`; 1 | failure rule; the entry stays `Flow.svg` |
-| C14 | `one.puml` (`con`) | nothing | `one.puml: error: cannot write con.svg: con.svg is a device name on Windows`; 1 | name check 3 |
+| C14 | `one.puml` (`con`) | `con_.svg` | the library's `one.puml:1: warning: The image name "con" is not allowed as a file name on every platform; the image is named "con_.svg"`; 0 | 8.1 step 7 (decision 1440); the writer's name check 3 stays for a name that reaches it unchanged |
 | C15 | `one.puml` (`same`), with `out/same.svg` a directory | the directory, unchanged | `one.puml: error: cannot write same.svg: out/same.svg is a directory`; 1 | step 1 |
 | C16 | `first.puml` (u), then `FIRST.puml`, the same file, on a volume that ignores case | `FIRST.svg` only | none; 0 | one source by `Files.isSameFile`; steps 2 to 6 |
 | C17 | `one.puml` (`\u00e9`), `two.puml` (`e\u0301`) | one file whose name has the key of `\u00e9.svg`, with two's image | `two.puml: warning: e\u0301.svg replaces \u00e9.svg from one.puml; ...`; 0 | 8.2 key; disk guarantee up to the stored Unicode form |

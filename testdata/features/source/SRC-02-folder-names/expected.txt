@@ -18,11 +18,11 @@ block uml 31-33 A_X.svg
 block uml 34-36 a_b_x.svg
 block uml 37-39 a_b_x.svg
 block uml 40-42 d_x.svg
-block uml 43-45 C:x.svg
-block uml 46-48 C:_x.svg
-block uml 49-51 con.svg
+block uml 43-45 C_x.svg
+block uml 46-48 C__x.svg
+block uml 49-51 con_.svg
 block uml 52-54 case.svg
 block uml 55-57 case_001.svg
 block uml 58-60 case_002.svg
 block uml 61-63 case_003.svg
-block uml 64-66 UseCase 1: ePRO.svg
+block uml 64-66 UseCase 1_ ePRO.svg

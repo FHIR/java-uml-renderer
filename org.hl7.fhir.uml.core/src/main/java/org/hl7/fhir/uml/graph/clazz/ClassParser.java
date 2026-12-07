@@ -120,7 +120,7 @@ public final class ClassParser {
       return parse(pre.lines(), file, pre.pragmas(), limits, deadline);
     } catch (TimedOut | LayoutClock.Expired t) {
       return new ClassParseResult(ClassParseResult.Outcome.ERROR, Optional.empty(),
-          List.of(Issue.error(file, 0, "The layout time budget was exceeded")));
+          List.of(Issue.budgetExceeded(file, 0)));
     }
   }
 

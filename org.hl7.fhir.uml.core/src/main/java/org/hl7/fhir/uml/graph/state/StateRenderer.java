@@ -104,6 +104,6 @@ public final class StateRenderer {
 
   /** The budget error alone, at the block's first line: the drawing's warnings go with the drawing. */
   private static Result budgetExceeded(String file, int line) {
-    return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+    return new Result("", List.of(Issue.budgetExceeded(file, line)));
   }
 }

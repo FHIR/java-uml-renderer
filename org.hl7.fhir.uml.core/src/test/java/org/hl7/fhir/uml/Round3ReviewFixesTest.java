@@ -88,7 +88,7 @@ class Round3ReviewFixesTest {
   void aSpentTimeBudgetReportsAtTheOpeningLineBeforeTheFirstMacro() {
     Limits tiny = Limits.defaults().withLayoutBudget(Duration.ofNanos(1));
     PreprocessResult r = pre("!procedure P()\nrectangle X\n!endprocedure\nP()", IncludeResolver.none(), tiny);
-    assertEquals(List.of(Issue.error("r3.puml", 1, "The layout time budget was exceeded")), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("r3.puml", 1)), r.issues());
     // This short text line finishes without reaching a preprocessing poll.
     assertFalse(pre("rectangle X", IncludeResolver.none(), tiny).hasErrors());
   }

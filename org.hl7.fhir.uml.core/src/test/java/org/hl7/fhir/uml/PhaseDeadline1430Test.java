@@ -56,7 +56,7 @@ class PhaseDeadline1430Test {
 
   @Test
   void aColdNestedRenderStartsWithTheClockAlreadyAdvanced() throws Exception {
-    assertEquals(List.of(0, List.of(Issue.error(FILE, 1, BLOCK_BUDGET).toString()), 1, List.of(), true),
+    assertEquals(List.of(0, List.of(Issue.budgetExceeded(FILE, 1).toString()), 1, List.of(), true),
         coldRender(true));
   }
 
@@ -109,7 +109,7 @@ class PhaseDeadline1430Test {
     String source = "@startuml\nclass First\n@enduml\n@startjson\n" + json + "\n@endjson\n@startyaml\n"
         + yaml + "\n@endyaml\n";
     RenderResult r = expire(() -> inside("ClassRenderer", "render"), RenderRequest.of(source).sourceName(FILE));
-    assertEquals(List.of(Issue.error(FILE, 1, BLOCK_BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded(FILE, 1)), r.issues());
     assertEquals(2, r.images().size());
     assertTrue(r.images().get(0).svg().contains("phase-key1999"));
     assertTrue(r.images().get(1).svg().contains("phase-yaml"));
@@ -121,8 +121,8 @@ class PhaseDeadline1430Test {
         + "note \"" + "x".repeat(10_000) + "\" as Note\n@enduml\n";
     RenderResult r = expire(() -> inside("ClassRenderer", "render"), RenderRequest.of(source).sourceName(FILE));
     assertTrue(r.images().isEmpty());
-    assertEquals(List.of(Issue.error(FILE, 1, BLOCK_BUDGET), Issue.error(FILE, 4, BLOCK_BUDGET),
-        Issue.error(FILE, 7, BLOCK_BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded(FILE, 1), Issue.budgetExceeded(FILE, 4),
+        Issue.budgetExceeded(FILE, 7)), r.issues());
   }
 
   @Test
@@ -167,8 +167,9 @@ class PhaseDeadline1430Test {
       RenderResult r = expire(() -> inside("FurnitureComposer", "compose") && inRegex(),
           request("uml", body + "\n" + LONG_TITLE));
       assertTrue(r.images().isEmpty());
-      assertEquals(List.of(body.startsWith("start") ? Issue.error(FILE, 0, "layout budget exceeded")
-          : Issue.error(FILE, 2, BLOCK_BUDGET)), r.issues());
+      assertEquals(List.of(body.startsWith("start")
+          ? Issue.error(Issue.Code.TIME_BUDGET_EXCEEDED, FILE, 0, "layout budget exceeded")
+          : Issue.budgetExceeded(FILE, 2)), r.issues());
     }
   }
 
@@ -204,7 +205,7 @@ class PhaseDeadline1430Test {
           && (c.regex() ? inRegex() : inside("Preprocessor$Run", "include")), req);
       assertTrue(r.images().isEmpty());
       assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"),
-          Issue.error(FILE, c.line(), "The macros ran for longer than the time budget of PT1M")), r.issues());
+          Issue.error(Issue.Code.TIME_BUDGET_EXCEEDED, FILE, c.line(), "The macros ran for longer than the time budget of PT1M")), r.issues());
     }
   }
 
@@ -217,7 +218,7 @@ class PhaseDeadline1430Test {
     RenderResult r = expire(() -> inside("Preprocessor$Run", "matchParen"), request("uml", body));
     assertTrue(r.images().isEmpty());
     assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"),
-        Issue.error(FILE, 8, "The macros ran for longer than the time budget of PT1M")), r.issues());
+        Issue.error(Issue.Code.TIME_BUDGET_EXCEEDED, FILE, 8, "The macros ran for longer than the time budget of PT1M")), r.issues());
   }
 
   @Test
@@ -226,7 +227,7 @@ class PhaseDeadline1430Test {
         + ")\n!endprocedure\nclass A";
     RenderResult r = expire(() -> inside("Preprocessor$Run", "defineMacro") && inRegex(), request("uml", body));
     assertTrue(r.images().isEmpty());
-    assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.error(FILE, 2, BLOCK_BUDGET)),
+    assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.budgetExceeded(FILE, 2)),
         r.issues());
   }
 
@@ -236,7 +237,7 @@ class PhaseDeadline1430Test {
       RenderResult r = expire(() -> inside("TreeRenderer", "render") && inRegex(),
           request(kind, "!pragma unknown value\n* root\n" + LONG_TITLE));
       assertTrue(r.images().isEmpty());
-      assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.error(FILE, 2, BLOCK_BUDGET)),
+      assertEquals(List.of(Issue.warning(FILE, 3, "!pragma unknown is ignored"), Issue.budgetExceeded(FILE, 2)),
           r.issues());
     }
   }

@@ -58,7 +58,9 @@ public final class Regex {
   /** Shares a deadline across matches and returns the phase's result. */
   public static <T> T within(long deadline, Supplier<T> task) {
     Budget previous = CURRENT.get();
-    CURRENT.set(deadline == LayoutClock.NO_DEADLINE ? null : new Budget(deadline));
+    // a thread's cap (LayoutClock.capped) bounds every phase deadline, NO_DEADLINE included (decision 1441)
+    long d = LayoutClock.clamp(deadline);
+    CURRENT.set(d == LayoutClock.NO_DEADLINE ? null : new Budget(d));
     try {
       return task.get();
     } finally {

@@ -346,9 +346,10 @@ public final class SvgWriter {
     Markers m = g.markers();
     optional("class", m.cssClass());
     optional("data-qualified-name", m.qualifiedName());
-    optional("data-entity-uid", m.entityUid());
-    optional("data-entity-1", m.entity1());
-    optional("data-entity-2", m.entity2());
+    // they name entities, whose ids carry the prefix (decision 1442)
+    optional("data-entity-uid", prefixed(m.entityUid()));
+    optional("data-entity-1", prefixed(m.entity1()));
+    optional("data-entity-2", prefixed(m.entity2()));
     optional("data-link-type", m.linkType());
     optional("data-visibility-modifier", m.visibilityModifier());
     if (m.id() != null) {
@@ -485,10 +486,40 @@ public final class SvgWriter {
     out.append(' ').append(name).append("=\"").append(Xml.attribute(value)).append('"');
   }
 
-  /** For values built only from safe alphabets (numbers, validated colours, fixed words). */
-  private void rawAttr(String name, String value) {
-    out.append(' ').append(name).append("=\"").append(value).append('"');
+  /** {@code value} with the id prefix, or null for null. */
+  private String prefixed(String value) {
+    return value == null ? null : options.idPrefix() + value;
   }
+
+  /**
+   * For values built only from safe alphabets (numbers, validated colours, fixed words), written without escaping. Each
+   * value is still checked against that alphabet ({@link #safeRaw}), so a value that could end the attribute, start
+   * markup or an entity, or carry a control character can never reach the output unescaped: it stops the drawing with an
+   * internal error instead (decision 1443).
+   */
+  private void rawAttr(String name, String value) {
+    out.append(' ').append(name).append("=\"").append(safeRaw(value)).append('"');
+  }
+
+  /**
+   * {@code value} when every character is one a raw attribute value may hold: an ASCII letter or digit, space, or one of
+   * {@code # % ( ) , . : ; _ - / ' + !}. Throws {@link IllegalStateException} for anything else, in particular
+   * {@code " < > &}, a control character or a non-ASCII character.
+   */
+  static String safeRaw(String value) {
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      boolean ok = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || RAW_MARKS.indexOf(c) >= 0;
+      if (!ok) {
+        throw new IllegalStateException("unsafe character U+" + String.format(java.util.Locale.ROOT, "%04X", (int) c)
+            + " in a raw SVG attribute value");
+      }
+    }
+    return value;
+  }
+
+  /** The marks a raw attribute value may hold besides ASCII letters and digits. */
+  private static final String RAW_MARKS = " #%(),.:;_-/'+!";
 
   private static String token(String s) {
     if (s == null) {

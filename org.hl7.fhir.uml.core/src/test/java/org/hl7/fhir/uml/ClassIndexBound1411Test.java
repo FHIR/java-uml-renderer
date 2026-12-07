@@ -149,7 +149,7 @@ class ClassIndexBound1411Test {
           + "\"\n", Limits.defaults()));
       assertTrue(clock.past, "nothing polled inside the index");
       assertTrue(r.images().isEmpty(), "an image came back");
-      assertEquals(List.of(Issue.error("f.puml", 1, "The layout time budget was exceeded")), r.issues(), keyword);
+      assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues(), keyword);
     }
   }
 

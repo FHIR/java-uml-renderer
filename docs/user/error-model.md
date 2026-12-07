@@ -14,10 +14,27 @@ an image.
 | `file()` | The diagram source the problem belongs to: the request's source name. For a problem inside an included file it is still the diagram's name (see below). Empty if not known. |
 | `line()` | 1-based line in `file()`, or `0` when there is no single line to point at. |
 | `message()` | A short label or explanation for the author. |
+| `code()` | What kind of problem it is, for programs ([below](#issue-codes)). |
 
 `Issue.toString()` gives `ERROR flow.plantuml:4 Syntax Error?`; the CLI prints `flow.plantuml:4: error: Syntax Error?`.
 `RenderResult.hasErrors()` is true when any issue is an error. Because each block is rendered on its own, a result can
 hold images and errors together: always check the issues.
+
+## Issue codes
+
+`Issue.code()` tells a program what kind of problem an issue is; the message is for people and its wording may change.
+A host such as the IG publisher can map codes to its QA levels ([Hosting the renderer](hosting.md)). Treat a code you
+do not know as `GENERAL`; more may be added.
+
+| Code | Severity | When |
+|-|-|-|
+| `GENERAL` | either | Every issue without a more specific code: syntax, unsupported features, limits |
+| `IMAGE_NAME_REUSED` | warning | An image generated more than once: a later block of the source has the same image name and replaces the earlier image |
+| `IMAGE_NAME_CHANGED` | warning | An image name, or the source name it came from, was not allowed as a file name on every platform and was changed ([Pages and file names](pages-and-file-names.md)) |
+| `IMAGE_NAME_TOO_LONG` | error | An image name is longer than 255 bytes in UTF-8; the block has no image |
+| `TIME_BUDGET_EXCEEDED` | error | `The layout time budget was exceeded`, or `The macros ran for longer than the time budget of ...` |
+| `TOTAL_TIME_BUDGET_EXCEEDED` | error | `The total time budget was exceeded`: the caller's `RenderBudget` ran out |
+| `INTERNAL_ERROR` | error | An unexpected failure inside the renderer |
 
 ## Which line is reported
 
@@ -160,7 +177,7 @@ drawing is returned depend on the phase and diagram type.
 | Any `@startuml` block, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
 | Activity, sequence | If the block deadline has passed when drawing would begin, the block reports `The layout time budget was exceeded` at its `@start` line and produces no image (decision 1430). Once drawing begins, activity uses the allowance left after parsing and sequence starts its own layout clock. If a drawing poll detects expiry, activity reports `layout budget exceeded` without a line number and sequence reports `The layout time budget was exceeded` at the block's opening line. A drawing can finish after expiry if its last poll was in time. |
 | Mindmap, WBS | If the budget has already expired before the tree renderer starts, or a regex poll detects expiry during the tree render, the block reports `The layout time budget was exceeded` at its opening line and produces no image. |
-| JSON, YAML | Each block gets a fresh preprocessing allowance, even when earlier blocks have used the whole-source budget. Reading data has no cumulative layout deadline. A single directive or theme scan can time out and report `The layout time budget was exceeded` at the opening line. Data layout gets another fresh allowance after reading. Placement falls back to simpler sweeps on timeout. A cell or furniture regex timeout falls back to literal text. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
+| JSON, YAML | Each block has a budget of its own, `layoutBudget` from the block's start, even when earlier blocks have used the whole-source budget. It bounds every step of the block: preprocessing, directive and theme scans, reading, layout, drawing and furniture. A step that passes it ends the block with `The layout time budget was exceeded` at the opening line and no image, except where the step has a fallback: placement falls back to simpler sweeps, and a cell or furniture regex timeout falls back to literal text. As for other blocks, a step that finishes after the deadline without a poll noticing it keeps its result; only the total budget is checked once more when the block ends. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
 | Preprocessing and macros | If a poll detects expiry during a macro call or include, the error is `The macros ran for longer than the time budget of <duration>` at the current source line. A poll that detects expiry in top-level preprocessing reports `The layout time budget was exceeded` at the block's opening line. Warnings already collected stay in the result. |
 | Before a block is selected | A regex poll that detects expiry reports `The layout time budget was exceeded` without a line number. |
 
@@ -170,12 +187,22 @@ used`. JSON and YAML can return a simplified image when a layout poll detects ex
 machine can reach the wall-clock deadline sooner in the render. A budget too long to count in nanoseconds, such as
 200,000 days, is treated as about 73 years. No corpus file comes near the default budget.
 
+## The total time budget
+
+A `RenderBudget` (`RenderRequest.budget`, `UmlRenderer.Builder.budget`, CLI `--total-budget`) is one deadline shared
+by every render given it, for example all diagrams of an IG. A render that starts after it draws nothing and reports
+`The total time budget was exceeded` at line 0. When it passes during a render, the block being drawn and every later
+block report that error (a step that noticed it reports it where it does), with no image; images of blocks finished
+before it are kept. A block that finishes after it has no image either, even when its last step finished without
+noticing. A block's own `layoutBudget` error from before the total ran out keeps the code `TIME_BUDGET_EXCEEDED`.
+
 ## Internal errors
 
-An unexpected failure inside the renderer, including a stack overflow or running out of memory during the render,
-becomes an error issue whose message starts with `Internal error:` (a too-deeply nested diagram reads
-`Internal error: the diagram is nested too deeply`). It is reported against the block that failed; the other blocks
-are unaffected. Please report it ([Reporting a problem](reporting-problems.md)).
+An unexpected failure inside the renderer, including a stack overflow, becomes an error issue whose message starts
+with `Internal error:` (a too-deeply nested diagram reads `Internal error: the diagram is nested too deeply`), with the
+code `INTERNAL_ERROR`. It is reported against the block that failed; the other blocks are unaffected. Please report it
+([Reporting a problem](reporting-problems.md)). Running out of memory is not turned into an issue: the
+`OutOfMemoryError` reaches the caller, because the JVM may be left in a damaged state.
 
 ## Evidence
 

@@ -226,7 +226,7 @@ class ClassLayoutBudgetTest {
     RenderResult r = render(b.toString(), budget(150), FIXED);
     long ms = (System.nanoTime() - t0) / 1_000_000;
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
     assertTrue(ms < 10_000, "took " + ms + " ms");
   }
 
@@ -241,7 +241,7 @@ class ClassLayoutBudgetTest {
     RenderResult r = render("class A\nclass B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
   }
 
   /** Object diagrams share the class scene: the same contract. */
@@ -252,7 +252,7 @@ class ClassLayoutBudgetTest {
     RenderResult r = render("object A\nobject B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
   }
 
   /** The direct path's issue is the fallback's: same severity, file, line and message. */
@@ -268,7 +268,7 @@ class ClassLayoutBudgetTest {
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(direct.images().isEmpty() && fallback.images().isEmpty());
     assertEquals(fallback.issues(), direct.issues());
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), direct.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), direct.issues());
   }
 
   /**
@@ -284,7 +284,7 @@ class ClassLayoutBudgetTest {
     RenderResult r = render("class A\nclass B\nA --> B\ntitle SLOW\n", clock, m);
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier " + r.issues());
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
     TestClock inTime = new TestClock(part, 0);
     Gate quick = new Gate("SLOW", inTime, BUDGET_NS * 3 / 10, false);
     RenderResult ok = render("class A\nclass B\nA --> B\ntitle SLOW\n", inTime, quick);
@@ -310,7 +310,7 @@ class ClassLayoutBudgetTest {
     assertTrue(dm.reached() && fm.reached() && om.reached(), "the title was not measured: the budget ran out earlier");
     for (RenderResult r : List.of(direct, fallback, object)) {
       assertTrue(r.images().isEmpty(), "an image came back");
-      assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+      assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
     }
   }
 
@@ -336,7 +336,7 @@ class ClassLayoutBudgetTest {
     ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), null, budget(60_000), FIXED,
         System.nanoTime() - 1);
     assertEquals("", r.svg());
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), r.issues());
     ClassRenderer.Result ok = ClassRenderer.render(c.diagram().orElseThrow(), null, budget(60_000), FIXED,
         System.nanoTime() + 60_000_000_000L);
     assertTrue(ok.svg().startsWith("<"), ok.issues().toString());
@@ -355,16 +355,16 @@ class ClassLayoutBudgetTest {
     Counting cm = new Counting();
     ClassRenderer.Result r = ClassRenderer.render(c.diagram().orElseThrow(), null, budget(60_000), cm,
         System.nanoTime() - 1);
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), r.issues());
     assertEquals(0, cm.calls);
     ObjectParseResult o = ObjectParser.parse(List.of(new SourceLine("object A", "f.puml", 1)), "f.puml", Map.of(),
         Limits.defaults());
     Counting om = new Counting();
     ClassRenderer.Result or = ObjectRenderer.render(o.diagram().orElseThrow(), null, budget(60_000), om,
         System.nanoTime() - 1);
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), or.issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), or.issues());
     assertEquals(0, om.calls);
-    Issue budgetError = Issue.error("f.puml", 1, BUDGET);
+    Issue budgetError = Issue.budgetExceeded("f.puml", 1);
     for (String body : List.of("class A\ntitle T\n", "object A\ntitle T\n", "class C0 {\n|x|\n}\ntitle T\n")) {
       Counting pm = new Counting();
       RenderResult pr = render(body, new TestClock(2 * BUDGET_NS, 0), pm);
@@ -388,7 +388,7 @@ class ClassLayoutBudgetTest {
     RenderResult fallback = render("!pragma zzz\nclass C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     List<Issue> expected = List.of(Issue.warning("f.puml", 2, "!pragma zzz is ignored"),
-        Issue.error("f.puml", 1, BUDGET));
+        Issue.budgetExceeded("f.puml", 1));
     assertEquals(expected, direct.issues());
     assertEquals(expected, fallback.issues());
   }
@@ -414,7 +414,7 @@ class ClassLayoutBudgetTest {
             .sourceName("f.puml")));
     assertTrue(m.reached(), "the title was not measured: the budget ran out earlier");
     assertEquals(1, r.images().size());
-    assertEquals(List.of(Issue.error("f.puml", 4, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 4)), r.issues());
   }
 
   /**
@@ -448,7 +448,7 @@ class ClassLayoutBudgetTest {
     Counting m = new Counting();
     RenderResult r = render(b.toString(), clock, m);
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
     assertEquals(0, m.calls, "the drawing started");
     // the reads before the deadline, less the few the real time since the start took away
     long expiry = BUDGET_NS / step;
@@ -496,7 +496,7 @@ class ClassLayoutBudgetTest {
     RenderResult r = render(b.toString(), lim, FIXED);
     long ms = (System.nanoTime() - t0) / 1_000_000;
     assertTrue(r.images().isEmpty(), "an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 1, BUDGET)), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 1)), r.issues());
     assertTrue(ms < 12_000, "took " + ms + " ms");
   }
 }

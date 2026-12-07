@@ -127,7 +127,15 @@ public final class CaseComparator {
     } else if (!off.status().equals(ours.status())) {
       t0.fail("outcome: official " + off.status() + ", ours " + ours.status());
     }
-    if (!new TreeSet<>(off.images()).equals(new TreeSet<>(ours.images()))) {
+    // our names are the oracle's made portable (decision 1440): "a: b.svg" is ours "a_ b.svg"
+    Map<String, String> official = new java.util.LinkedHashMap<>();
+    for (String name : off.images()) {
+      String earlier = official.put(portable(name), name);
+      if (earlier != null) {
+        t0.fail("official images " + earlier + " and " + name + " have the same portable name " + portable(name));
+      }
+    }
+    if (!new TreeSet<>(official.keySet()).equals(new TreeSet<>(ours.images()))) {
       t0.fail("image names: official " + off.images() + ", ours " + ours.images());
     }
     t0.metric("officialStatus", off.status()).metric("oursStatus", ours.status());
@@ -139,9 +147,9 @@ public final class CaseComparator {
     Path src = source == null ? DeclaredDirection.locate(officialDir) : source;
     Path root = source == null ? DeclaredDirection.rootOf(officialDir, src) : includeRoot;
     Map<String, LayoutUnit.Hints> fits = EffectiveScale.read(src, root);
-    for (String name : off.images()) {
-      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures, measurement,
-          fits.getOrDefault(ImageNames.key(name), LayoutUnit.Hints.NONE), src, root));
+    for (Map.Entry<String, String> e : official.entrySet()) {
+      cr.images.add(compareImage(cr, e.getValue(), officialDir, oursDir.resolve(e.getKey()), diffDir, allPictures,
+          measurement, fits.getOrDefault(ImageNames.key(e.getKey()), LayoutUnit.Hints.NONE), src, root));
     }
     if (!cr.images.isEmpty()) {
       cr.family = cr.images.get(0).family.name();
@@ -349,6 +357,23 @@ public final class CaseComparator {
     Files.createDirectories(diffDir);
     Files.writeString(diffDir.resolve(stem(im.name) + ".diff.json"), Json.write(cr.toDiffJson(im)));
   }
+
+  /**
+   * The name we write for an oracle image name: its stem made {@link ImageNames#portable portable}. A numbered name
+   * ({@code base_NNN}) whose base changes (a device name, {@code con_001}) keeps its number after the portable base, as
+   * the renderer numbers after making the base portable ({@code con__001}); a block named {@code con_001} itself would
+   * be mapped the same way, a case no corpus file has.
+   */
+  static String portable(String name) {
+    String stem = stem(name);
+    java.util.regex.Matcher m = NUMBERED.matcher(stem);
+    if (m.matches() && !ImageNames.portable(m.group(1)).equals(m.group(1))) {
+      return ImageNames.portable(m.group(1)) + "_" + m.group(2) + ".svg";
+    }
+    return ImageNames.portable(stem) + ".svg";
+  }
+
+  private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("(.+)_(\\d{3,})");
 
   static String stem(String name) {
     return name.endsWith(".svg") ? name.substring(0, name.length() - 4) : name;

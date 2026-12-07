@@ -45,6 +45,11 @@ import java.util.function.Supplier;
 public final class LayoutClock {
 
   private static final ThreadLocal<LongSupplier> CURRENT = new ThreadLocal<>();
+  /**
+   * This thread's outer deadline ({@link #capped}) and its hard cap ({@link #hardCapped}, or {@link #NO_DEADLINE}), or
+   * null for none.
+   */
+  private static final ThreadLocal<long[]> CAP = new ThreadLocal<>();
 
   /** No deadline: {@link #check} never stops a step that has none. */
   public static final long NO_DEADLINE = Long.MIN_VALUE;
@@ -70,16 +75,125 @@ public final class LayoutClock {
     return c == null ? System.nanoTime() : c.getAsLong();
   }
 
-  /** True when {@code deadline} ({@link System#nanoTime()} scale) has passed. */
+  /**
+   * True when {@code deadline} ({@link System#nanoTime()} scale), or this thread's {@link #capped cap} if it is earlier,
+   * has passed.
+   */
   public static boolean passed(long deadline) {
-    return nanoTime() - deadline > 0;
+    long d = clamp(deadline);
+    return nanoTime() - (d == NO_DEADLINE ? deadline : d) > 0;
   }
 
-  /** Throws {@link Expired} when {@code deadline} has passed; a {@link #NO_DEADLINE} never does. */
+  /**
+   * Throws {@link Expired} when {@code deadline}, or this thread's {@link #capped cap} if it is earlier, has passed; a
+   * {@link #NO_DEADLINE} without a cap never does.
+   */
   public static void check(long deadline) {
-    if (deadline != NO_DEADLINE && passed(deadline)) {
+    long d = clamp(deadline);
+    if (d != NO_DEADLINE && nanoTime() - d > 0) {
       throw new Expired();
     }
+  }
+
+  /**
+   * Runs {@code body} with {@code cap} as an outer deadline for this thread (decision 1441): every deadline this class
+   * hands out ({@link #after}) or reads ({@link #check}, {@link #passed}, {@link #left}, {@link #polled}), and every
+   * deadline {@link Regex#within} sets, is at most the cap, a {@link #NO_DEADLINE} included. A cap already in force
+   * stays when it is earlier; {@link #NO_DEADLINE} adds none. The previous cap is restored when {@code body} returns or
+   * throws. Thread-confined, like {@link #with}.
+   */
+  public static <T> T capped(long cap, Supplier<T> body) {
+    return capped(cap, false, body);
+  }
+
+  /**
+   * As {@link #capped}, and the cap is also a hard one: {@link #softened} never lifts it. The total budget of a render
+   * (decision 1441).
+   */
+  public static <T> T hardCapped(long cap, Supplier<T> body) {
+    return capped(cap, true, body);
+  }
+
+  private static <T> T capped(long cap, boolean hard, Supplier<T> body) {
+    long[] previous = CAP.get();
+    long next = previous == null ? cap : earlier(previous[0], cap);
+    long nextHard = previous == null ? NO_DEADLINE : previous[1];
+    if (hard) {
+      nextHard = earlier(nextHard, cap);
+    }
+    if (next == NO_DEADLINE) {
+      return body.get();
+    }
+    return scoped(new long[] {next, nextHard}, body);
+  }
+
+  /**
+   * Runs {@code body} with only this thread's hard cap ({@link #hardCapped}) in force: a fallback that a block runs once
+   * its own deadline has passed (a data block's furniture as literal text) is still bounded by the total budget.
+   */
+  public static <T> T softened(Supplier<T> body) {
+    long[] previous = CAP.get();
+    if (previous == null || previous[0] == previous[1]) {
+      return body.get();
+    }
+    return scoped(previous[1] == NO_DEADLINE ? null : new long[] {previous[1], previous[1]}, body);
+  }
+
+  private static <T> T scoped(long[] cap, Supplier<T> body) {
+    long[] previous = CAP.get();
+    if (cap == null) {
+      CAP.remove();
+    } else {
+      CAP.set(cap);
+    }
+    try {
+      return body.get();
+    } finally {
+      if (previous == null) {
+        CAP.remove();
+      } else {
+        CAP.set(previous);
+      }
+    }
+  }
+
+  /**
+   * Runs {@code body} with no cap, then restores the previous one: a render started from inside another (an include
+   * resolver that renders) has only its own deadlines.
+   */
+  public static <T> T uncapped(Supplier<T> body) {
+    long[] previous = CAP.get();
+    CAP.remove();
+    try {
+      return body.get();
+    } finally {
+      if (previous != null) {
+        CAP.set(previous);
+      }
+    }
+  }
+
+  /** This thread's cap ({@link #capped}), or {@link #NO_DEADLINE} when there is none. */
+  public static long cap() {
+    long[] c = CAP.get();
+    return c == null ? NO_DEADLINE : c[0];
+  }
+
+  /** The earlier of {@code deadline} and this thread's cap; {@link #NO_DEADLINE} only when both are none. */
+  public static long clamp(long deadline) {
+    long[] c = CAP.get();
+    return c == null ? deadline : earlier(deadline, c[0]);
+  }
+
+  /** The earlier of two deadlines, where {@link #NO_DEADLINE} is later than any other. */
+  private static long earlier(long a, long b) {
+    if (a == NO_DEADLINE) {
+      return b;
+    }
+    if (b == NO_DEADLINE) {
+      return a;
+    }
+    return a - b > 0 ? b : a;
   }
 
   /**
@@ -88,6 +202,7 @@ public final class LayoutClock {
    * that is now is not yet passed).
    */
   public static Duration left(long deadline) {
+    deadline = clamp(deadline);
     if (deadline == NO_DEADLINE) {
       return Duration.ofNanos(Long.MAX_VALUE / 4);
     }
@@ -115,7 +230,7 @@ public final class LayoutClock {
 
   /** The deadline {@code budget} from now ({@link System#nanoTime()} scale); a null budget is a deadline far away. */
   public static long after(Duration budget) {
-    return nanoTime() + nanos(budget);
+    return clamp(nanoTime() + nanos(budget));
   }
 
   /**
@@ -124,6 +239,7 @@ public final class LayoutClock {
    * {@link #NO_DEADLINE}, or a null list, the list itself.
    */
   public static <T> List<T> polled(List<T> lines, long deadline) {
+    deadline = clamp(deadline);
     if (lines == null || deadline == NO_DEADLINE) {
       return lines;
     }

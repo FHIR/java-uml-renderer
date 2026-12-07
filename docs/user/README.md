@@ -40,6 +40,7 @@ This guide is for two readers:
 | [Accepted losses](accepted-losses.md) | Diagrams that are deliberately not rendered, and what to do instead |
 | [Cross-platform output and fonts](cross-platform-and-fonts.md) | Why text measurement depends on the host, and the built-in font metrics |
 | [Reporting a problem](reporting-problems.md) | What to send when a diagram renders wrongly, with a template |
+| [Hosting the renderer](hosting.md) | Recommended settings for the IG publisher and other hosts: time budgets, fonts, clock, ids, QA codes |
 
 ## Scope
 
@@ -69,11 +70,13 @@ no runtime dependencies). The public API is in the package `org.hl7.fhir.uml`:
 | Type | Role |
 |-|-|
 | `UmlRenderer` | Renders source text. Immutable and thread-safe: build one and share it. `render` never throws for any input. |
-| `UmlRenderer.Builder` | Sets the include resolver, the limits, the text measurer and the clock that `%date()` reads. |
-| `RenderRequest` | One source text and its name, plus optional per-request resolver, limits, clock and built-in font metrics. Immutable; each setter returns a copy. |
+| `UmlRenderer.Builder` | Sets the include resolver, the limits, the text measurer, the clock that `%date()` reads, a total time budget and the id prefix. |
+| `RenderRequest` | One source text and its name, plus optional per-request resolver, limits, clock, built-in font metrics, total time budget and id prefix. Immutable; each setter returns a copy. |
 | `RenderResult` | The images (in source order) and the issues (in the order found). `hasErrors()` is true if any issue is an error. |
 | `RenderedImage` | One SVG document: `name()` (the file name to write), `svg()` and `bytes()` (UTF-8). |
-| `Issue` | One problem: `severity()` (`ERROR` or `WARNING`), `file()`, `line()` (1-based, 0 if unknown) and `message()`. |
+| `Issue` | One problem: `severity()` (`ERROR` or `WARNING`), `file()`, `line()` (1-based, 0 if unknown), `message()` and `code()`, a stable kind such as `IMAGE_NAME_REUSED` ([issue codes](error-model.md#issue-codes)). |
+| `RenderBudget` | A total time budget shared by many renders, for example one IG build. |
+| `IdPrefix` | How image ids are prefixed: `off()` (the default), `auto()` (from each image's name) or `of(value)`. |
 | `IncludeResolver` | Your code that answers `!include`: `found(name, text)`, `notFound()` or `refused(reason)`. |
 | `Limits` | Bounds on input size, expanded lines, include depth, elements, nesting, macro work, output size and layout time. |
 | `Version` | `Version.get()` returns the library version string. |
@@ -147,13 +150,14 @@ Points to know:
 - **The source name matters.** It names the images (`login.plantuml` gives `login.svg`), appears in every issue, and is
   passed to your resolver as the including file. The default is `diagram.puml`. See
   [Pages and file names](pages-and-file-names.md).
-- **Image names are flat but not checked for your host.** A name never holds a separator, and no two names in one
-  result are equal ignoring case and Unicode normalisation. A name can hold characters some hosts refuse (`:` in
-  `UseCase 1: ePRO.svg`) or be a Windows device name (`con.svg`); the CLI refuses those, and code that writes the
-  files itself should check them.
+- **Image names are flat and portable.** A name never holds a separator, and no two names in one result are equal
+  ignoring case and Unicode normalisation. A character some platform forbids in file names becomes `_`
+  (`UseCase 1: ePRO` gives `UseCase 1_ ePRO.svg`), a Windows device name gets a `_` (`con_.svg`), each with a warning,
+  and a name over 255 bytes in UTF-8 is an error ([Pages and file names](pages-and-file-names.md)).
 - **A source can give images and errors at once.** Each `@start...` block is rendered on its own; a block with an error
   produces no image, and the other blocks are still drawn. Check `issues()` even when `images()` is not empty.
-- **Per-request settings** replace the renderer's: `includeResolver`, `limits`, `clock` and `builtInFontMetrics`. The
+- **Per-request settings** replace the renderer's: `includeResolver`, `limits`, `clock`, `builtInFontMetrics`,
+  `budget` and `idPrefix`. The
   renderer's own settings stay untouched, so one renderer can serve requests with different settings at the same time.
 - **`builtInFontMetrics(true)`** measures text with tables bundled in the jar instead of the host's fonts, so text
   measurement no longer depends on the machine. Byte-identical SVG is verified for the tested configurations, not
@@ -162,6 +166,11 @@ Points to know:
   See [Cross-platform output and fonts](cross-platform-and-fonts.md).
 - **`clock`** is what `%date()` prints. It is read once per render and formatted in UTC. Pass a fixed clock for
   reproducible output (see [Preprocessor](preprocessor.md#the-date-built-in)).
+- **`budget(RenderBudget)`** caps the time of all renders that share it, on top of each render's
+  `Limits.layoutBudget`. See [Hosting the renderer](hosting.md).
+- **`idPrefix(IdPrefix.auto())`** gives each image's ids (gradients, filters, entities) a prefix made from the image's
+  name, so diagrams inlined in one page cannot pick up each other's gradients and filters. `IdPrefix.of("p")` uses your
+  prefix; `off()`, the default, writes the ids PlantUML writes.
 - `Builder.textMeasurer(...)` replaces the default JDK text measurement with your own implementation of
   `org.hl7.fhir.uml.text.TextMeasurer`; it must be deterministic and thread-safe. A request with built-in font metrics
   ignores it.
@@ -197,7 +206,9 @@ before these options existed.
 |-|-|
 | `-o <dir>`, `--output <dir>` | Writes the SVG files to `dir` (default the current directory, created if missing). |
 | `--built-in-font-metrics` | Measures text with the bundled font tables instead of the host's fonts: the request's `builtInFontMetrics(true)`. Off by default. See [Cross-platform output and fonts](cross-platform-and-fonts.md). |
-| `--clock <instant>` | Fixes the instant `%date()` prints: the request's `clock(Clock.fixed(instant, UTC))`. The value is an ISO-8601 instant in the years 1583 to 9999, such as `2026-01-01T00:00:00Z`; an offset is allowed (`2026-01-01T01:00:00+01:00` is the same instant) and the date is still shown in UTC. Default: the system clock. |
+| `--clock <instant>` | Fixes the instant `%date()` prints: the request's `clock(Clock.fixed(instant, UTC))`. The value is an ISO-8601 instant in the years 1583 to 9999, such as `2026-01-01T00:00:00Z`; an offset is allowed (`2026-01-01T01:00:00+01:00` is the same instant) and the date is still shown in UTC. Default: the `SOURCE_DATE_EPOCH` environment variable (whole seconds since 1970; an invalid value is a usage error) when it is set, else the system clock. |
+| `--total-budget <duration>` | One `RenderBudget` for all files of the run together. Default: none. |
+| `--id-prefix <mode>` | `off` (the default), `auto`, or a prefix of ASCII letters, digits, `_` and `-` that starts with a letter or `_`: the request's `idPrefix(...)`. |
 | `--max-source-chars <n>` | `Limits.maxSourceChars` |
 | `--max-expanded-lines <n>` | `Limits.maxExpandedLines` |
 | `--max-expanded-chars <n>` | `Limits.maxExpandedChars` |
@@ -235,7 +246,8 @@ java -cp "$CP" org.hl7.fhir.uml.cli.Main render flow.plantuml -o out \
 ```
 
 - Issues go to standard error, one per line, as `file:line: error: message` or `file:line: warning: message` (the
-  `:line` part is left out when the line is not known).
+  `:line` part is left out when the line is not known). A path under the folder the command started in is written
+  relative to it, so a log does not show where that folder is; other paths are written as given.
 - Exit status: `0` when every file rendered without an error, `1` when any issue is an error (an exceeded limit
   usually is; the [error model](error-model.md#limits) lists the cases that draw an image instead) or a file could
   not be read or written, `2` for a usage error: no arguments, an unknown command
@@ -260,10 +272,16 @@ The library treats every diagram as untrusted input:
   before your resolver is asked.
 - **Bounded work.** `Limits` caps the source size, the expanded size, include depth, element count, nesting depth,
   macro depth and steps, output size and layout time. Exceeding a cap is an error issue and no image, never an
-  exception or an unbounded computation. Defaults and messages are in the [error model](error-model.md#limits).
+  exception or an unbounded computation. Defaults and messages are in the [error model](error-model.md#limits). A
+  `RenderBudget` caps the time of many renders together.
 - **Never throws, never prints.** `render` returns a result for any input; an unexpected internal failure (including
-  a stack overflow or out-of-memory condition inside the render) becomes an error issue starting `Internal error:`.
+  a stack overflow) becomes an error issue starting `Internal error:`. The exceptions are an `OutOfMemoryError` or
+  another JVM error, and an `Error` thrown by your own callbacks (an include resolver, a text measurer): they reach
+  the caller, and a host should treat an `OutOfMemoryError` as fatal. Memory is bounded only indirectly, by the limits.
   Nothing is written to standard output or standard error.
+- **Raw attribute values are checked.** The few SVG attribute values written without escaping (numbers, validated
+  colours, fixed words) are checked against a safe alphabet; a value outside it stops the drawing with an internal
+  error rather than reach the output.
 - **SVG only, safe to inline.** The output is SVG 1.1 in UTF-8 with no DOCTYPE, no script and no reference to an
   external resource (no linked font, stylesheet or image); diagram links are `<a>` elements. Text is escaped. A link whose scheme is not allowed (for example `javascript:`) is written with an empty
   `href` and the original target kept only as the tooltip. Icons are embedded as `<image>` elements with
@@ -278,7 +296,8 @@ With the same request, the same library version and the same text measurement, t
 same: numbers are formatted in a fixed way and element order and ids do not depend on timing or hash order.
 Two inputs can change the bytes between runs or machines:
 
-- **The clock**, through `%date()`. Pass a fixed `Clock` (CLI: `--clock`) to make it stable.
+- **The clock**, through `%date()`. Pass a fixed `Clock` (CLI: `--clock`, or the `SOURCE_DATE_EPOCH` environment
+  variable) to make it stable.
 - **The host's fonts**, in the default mode. Text widths come from the JDK's font machinery, which depends on the fonts
   installed and on the operating system, and every position that follows from a text width follows suit. Turn on
   `builtInFontMetrics(true)` (CLI: `--built-in-font-metrics`) for output that does not depend on the host's fonts (verified so far on one host; the

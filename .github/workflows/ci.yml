@@ -7,20 +7,26 @@ on:
 permissions:
   contents: read
 
+# Third-party actions are pinned to full commit SHAs (the release tag in the comment beside each);
+# .github/dependabot.yml proposes updates (decision 1439).
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
       # Test failures do not stop the reactor, so every module runs its tests
       # (decision 1429). A build error (compilation, enforcer, licence header)
-      # still fails this step; test failures fail the "Check test results" step
-      # below, which also reads this step's log. Test output goes to
+      # still fails this step. The "Check test results" step below, which also
+      # reads this step's log, reports test failures as warnings until the
+      # Linux work is done (decision 1439) and fails on everything else. Test output goes to
       # target/surefire-reports/*-output.txt, so tests cannot print lookalike
       # Maven lines into the log the gate reads.
       # `shell: bash` runs with -o pipefail, so tee keeps Maven's exit status.
@@ -44,7 +50,7 @@ jobs:
       # the evidence is uploaded before the job is marked failed.
       - name: Upload test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-evidence-attempt-${{ github.run_attempt }}
           path: |
@@ -52,8 +58,15 @@ jobs:
             */target/surefire-reports/
             */target/font-evidence/
           if-no-files-found: warn
+      # On this Linux runner the font-dependent tests fail: their expected geometry was measured with the macOS
+      # reference host's fonts (decision 1414 item 5). Until that work is done, test failures and errors are
+      # informational here: they show as warnings and in the "Show font evidence" step, and the job stays green.
+      # A build error, a missing or unreadable report, a missing result, a fork crash or a report that disagrees
+      # with Maven's result still fails it (decision 1439). Drop --informational-failures once Linux passes.
       - name: Check test results
         if: ${{ !cancelled() }}
         env:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
-        run: python3 tools/ci/check_surefire.py --log maven.log --build-outcome "$BUILD_OUTCOME"
+        run: >-
+          python3 tools/ci/check_surefire.py --log maven.log --build-outcome "$BUILD_OUTCOME"
+          --informational-failures

@@ -150,7 +150,7 @@ public final class SequenceRenderer {
     String file = pre.block() == null ? "" : pre.block().file();
     int line = pre.block() == null ? 0 : pre.block().startLine();
     return new Result(ParseResult.Outcome.ERROR, List.of(),
-        List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+        List.of(Issue.budgetExceeded(file, line)));
   }
 
   private static Result draw(PreprocessResult pre, Limits limits, TextMeasurer measurer, SequenceDiagram d,
@@ -230,7 +230,7 @@ public final class SequenceRenderer {
         FurnitureResult fr = FurnitureComposer.compose("SEQUENCE", body, cc, settings, style, measurer,
             FurnitureMetrics.SEQUENCE);
         DisplayList list = withBackgroundRect(fr.list(), settings);
-        SvgDocument doc = SvgWriter.write(list, fr.options(""));
+        SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(page)));
         if (doc.text().length() > limits.maxOutputChars()) {
           issues.add(Issue.error(pre.block() == null ? "" : pre.block().file(), 0,
               "the drawing is too large (more than " + limits.maxOutputChars() + " characters)"));
