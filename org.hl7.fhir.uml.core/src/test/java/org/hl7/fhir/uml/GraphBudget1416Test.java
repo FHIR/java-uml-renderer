@@ -581,7 +581,7 @@ class GraphBudget1416Test {
     // an activity layout that runs out of its own budget keeps its own message, at line 0
     RenderResult a = render("@startuml\nstart\n" + ":a;\n".repeat(200) + "stop\n@enduml\n", budget(50), slow);
     assertTrue(a.images().isEmpty(), "activity: an image came back");
-    assertEquals(List.of(Issue.error("f.puml", 0, "layout budget exceeded")), a.issues(), "activity");
+    assertEquals(List.of(Issue.error(Issue.Code.TIME_BUDGET_EXCEEDED, "f.puml", 0, "layout budget exceeded")), a.issues(), "activity");
   }
 
   /**

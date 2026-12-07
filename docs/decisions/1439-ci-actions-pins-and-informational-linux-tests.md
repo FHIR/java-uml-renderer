@@ -29,9 +29,11 @@ hygiene). Changes only CI configuration and `tools/ci/`; no application code, te
    `--informational-failures`. With it, a test failure or error recorded by a Surefire report or by Maven's result is
    a `::warning::` annotation and the gate passes. Every other check of decision 1429 still fails it: a build step
    that did not succeed (compilation, enforcer, licence header), a missing or unreadable report, a module with tests
-   and no result, a fork timeout or crash, and report totals that differ from Maven's result. The failing classes and
+   and no result, a fork timeout or crash, report totals that differ from Maven's result, and (in both modes) a
+   report that lists more failing or erroring test cases than its header counts, which would otherwise pass as a
+   warning. The failing classes and
    cases are still listed in the log, the `FONT-EVIDENCE ` lines are still printed, and the evidence artifact is still
-   uploaded. CI's `Check test results` step passes the option. Tests: three new cases in
+   uploaded. CI's `Check test results` step passes the option. Tests: five new cases in
    `tools/ci/test_check_surefire.py`.
 
 ## Why informational, and what remains

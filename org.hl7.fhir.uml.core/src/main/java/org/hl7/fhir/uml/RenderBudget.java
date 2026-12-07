@@ -35,8 +35,8 @@ import org.hl7.fhir.uml.layout.LayoutClock;
  *
  * <p>A render that starts after the deadline draws nothing and reports one error with the code
  * {@link Issue.Code#TOTAL_TIME_BUDGET_EXCEEDED}. A render that is running when it passes stops at its next deadline
- * check: the block being drawn and every later block of that source report that error and produce no image; images of
- * blocks finished before it are kept. Each render is still bounded by its own {@link Limits#layoutBudget()} as well.
+ * check, or when the block being drawn finishes: that block and every later block of that source report that error and
+ * produce no image; images of blocks finished before it are kept. Each render is still bounded by its own {@link Limits#layoutBudget()} as well.
  */
 public final class RenderBudget {
 
@@ -54,7 +54,9 @@ public final class RenderBudget {
     if (total.isNegative() || total.isZero()) {
       throw new IllegalArgumentException("total must be positive");
     }
-    return new RenderBudget(total, LayoutClock.nanoTime() + LayoutClock.nanos(total));
+    long deadline = LayoutClock.nanoTime() + LayoutClock.nanos(total);
+    // a deadline that wraps to the no-deadline sentinel is one nanosecond earlier, so it still caps every render
+    return new RenderBudget(total, deadline == LayoutClock.NO_DEADLINE ? deadline - 1 : deadline);
   }
 
   /** The budget it was made with. */

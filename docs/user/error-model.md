@@ -177,7 +177,7 @@ drawing is returned depend on the phase and diagram type.
 | Any `@startuml` block, while its type is still being recognised | The attempts to read the block as an activity, sequence, description, class, object, state or legacy activity diagram all check the deadline; one that passes it ends the block with the error `The layout time budget was exceeded` at its `@start` line, and no other diagram type is tried (decision 1416). |
 | Activity, sequence | If the block deadline has passed when drawing would begin, the block reports `The layout time budget was exceeded` at its `@start` line and produces no image (decision 1430). Once drawing begins, activity uses the allowance left after parsing and sequence starts its own layout clock. If a drawing poll detects expiry, activity reports `layout budget exceeded` without a line number and sequence reports `The layout time budget was exceeded` at the block's opening line. A drawing can finish after expiry if its last poll was in time. |
 | Mindmap, WBS | If the budget has already expired before the tree renderer starts, or a regex poll detects expiry during the tree render, the block reports `The layout time budget was exceeded` at its opening line and produces no image. |
-| JSON, YAML | Each block has a budget of its own, `layoutBudget` from the block's start, even when earlier blocks have used the whole-source budget. It bounds every step of the block: preprocessing, directive and theme scans, reading, layout, drawing and furniture. A step that passes it ends the block with `The layout time budget was exceeded` at the opening line and no image, except where the step has a fallback: placement falls back to simpler sweeps, and a cell or furniture regex timeout falls back to literal text. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
+| JSON, YAML | Each block has a budget of its own, `layoutBudget` from the block's start, even when earlier blocks have used the whole-source budget. It bounds every step of the block: preprocessing, directive and theme scans, reading, layout, drawing and furniture. A step that passes it ends the block with `The layout time budget was exceeded` at the opening line and no image, except where the step has a fallback: placement falls back to simpler sweeps, and a cell or furniture regex timeout falls back to literal text. As for other blocks, a step that finishes after the deadline without a poll noticing it keeps its result; only the total budget is checked once more when the block ends. Time spent on data blocks counts toward the whole-source budget for later blocks that use it. |
 | Preprocessing and macros | If a poll detects expiry during a macro call or include, the error is `The macros ran for longer than the time budget of <duration>` at the current source line. A poll that detects expiry in top-level preprocessing reports `The layout time budget was exceeded` at the block's opening line. Warnings already collected stay in the result. |
 | Before a block is selected | A regex poll that detects expiry reports `The layout time budget was exceeded` without a line number. |
 
@@ -192,8 +192,9 @@ machine can reach the wall-clock deadline sooner in the render. A budget too lon
 A `RenderBudget` (`RenderRequest.budget`, `UmlRenderer.Builder.budget`, CLI `--total-budget`) is one deadline shared
 by every render given it, for example all diagrams of an IG. A render that starts after it draws nothing and reports
 `The total time budget was exceeded` at line 0. When it passes during a render, the block being drawn and every later
-block report that error at their opening lines, with no image; images of blocks finished before it are kept. No step
-of a render runs past it, whatever is left of `layoutBudget`.
+block report that error (a step that noticed it reports it where it does), with no image; images of blocks finished
+before it are kept. A block that finishes after it has no image either, even when its last step finished without
+noticing. A block's own `layoutBudget` error from before the total ran out keeps the code `TIME_BUDGET_EXCEEDED`.
 
 ## Internal errors
 

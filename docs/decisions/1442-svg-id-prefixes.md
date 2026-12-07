@@ -20,12 +20,15 @@ possible.
   `RenderRequest.idPrefix`; the CLI has `--id-prefix off|auto|<prefix>`.
   - `off`: no prefix; the output is byte-identical to before.
   - `auto`: from each image's file name. Drop `.svg`; each character other than an ASCII letter, digit, `_` or `-`
-    becomes `_` (a surrogate pair as one); if one was replaced, or the result is empty, add `_` and the 8-digit hex
-    32-bit FNV-1a of the name's UTF-8 bytes, so `a b` and `a_b` still differ; start with `_` unless the result starts
-    with a letter or `_`; end with `-`. `flow.svg` gives `flow-`, `flow_001.svg` gives `flow_001-`. The prefix depends
-    only on the image name, so it is the same on every run, host and JDK. Image names are unique in one result, and the
-    publisher already flags names repeated across an IG (decision 1440, `IMAGE_NAME_REUSED`), so the ids are unique
-    across the pages of an IG. The one case it cannot cover is the same image included twice on one page.
+    becomes `_` (a surrogate pair as one); if one was replaced, the result is empty or it does not start with a letter
+    or `_`, add `_` and the 8-digit hex 32-bit FNV-1a of the name's UTF-8 bytes, so `a b` and `a_b`, or `1` and `_1`,
+    still differ; start with `_` unless the result starts with a letter or `_`; end with `-`. `flow.svg` gives `flow-`,
+    `flow_001.svg` gives `flow_001-`. The prefix depends only on the image name, so it is the same on every run, host
+    and JDK. Image names are unique in one result (`IMAGE_NAME_REUSED` reports a reuse within one source, decision
+    1440); a host that writes the images of many sources into one folder has to keep their names unique itself, as it
+    already must for the files. Distinct names then give distinct prefixes, short of a 32-bit hash collision between a
+    changed name and one that ends in the same `_` and eight hex digits. The one case it cannot cover is the same image
+    included twice on one page.
   - `of(value)`: the caller's prefix: ASCII letters, digits, `_`, `-`, starting with a letter or `_` (anything else is
     an `IllegalArgumentException`). One request can produce several images, so the n-th image (n from 2, in render
     order, counting images later replaced by a clash) gets `value` + n + `-`, and the first gets `value` alone.

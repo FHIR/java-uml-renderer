@@ -37,7 +37,8 @@ No version has been released yet. The current development version is `0.1.0-SNAP
   changed or too-long image name, time budgets, internal errors); `RenderBudget`, a total time budget shared by many
   renders (CLI `--total-budget`); `IdPrefix`, optional prefixes that make each image's ids unique (`off`, `auto`, or
   a value; CLI `--id-prefix`); the CLI reads `SOURCE_DATE_EPOCH` when `--clock` is not given; a user guide page on
-  hosting the renderer.
+  hosting the renderer. `Issue` equality now includes the code, so an `Issue` built without one (`GENERAL`) no longer
+  equals a coded issue with the same text.
 
 ### Changed
 

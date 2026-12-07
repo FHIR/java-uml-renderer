@@ -67,6 +67,13 @@ class ExternalReviewCliTest {
     Path outside = start.getParent().resolve("other");
     assertEquals(outside + sep + "a.puml", r.rewrite(outside + sep + "a.puml"), "outside the folder");
     assertEquals("a b c", r.rewrite("a b c"));
+    String longer = sep + "data" + abs + sep + "a.puml";
+    assertEquals("Cannot include " + longer + ": denied", r.rewrite("Cannot include " + longer + ": denied"),
+        "the folder's name inside a longer path is kept");
+    String up = abs + sep + ".." + sep + "other" + sep + "a.puml";
+    assertEquals(up, r.rewrite(up), "a path that leaves the folder is kept");
+    assertEquals("..x" + sep + "a.puml", r.rewrite(abs + sep + "..x" + sep + "a.puml"), "a name starting with ..");
+    assertEquals("'a.puml'", r.rewrite("'" + abs + sep + "a.puml'"));
   }
 
   @Test

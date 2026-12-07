@@ -33,7 +33,8 @@ import java.util.Objects;
  * Writes paths in diagnostics relative to the folder the command started in (decision 1440), so a log does not show
  * where that folder is: a build server's workspace layout, a user name. Every line printed to the stream is rewritten:
  * the start folder's absolute name followed by a separator is removed, and the folder's own name becomes {@code .}.
- * Paths outside the start folder, and anything else, are printed as they are. Only names are compared; nothing is
+ * The name must start a path (not follow other characters of a name) and must not be followed by {@code ..}. Paths
+ * outside the start folder, and anything else, are printed as they are. Only names are compared; nothing is
  * read from the file system.
  */
 final class RelativePaths {
@@ -66,7 +67,11 @@ final class RelativePaths {
         int end = at + prefix.length();
         char next = end < s.length() ? s.charAt(end) : '\0';
         b.append(s, from, at);
-        if (next == '/' || next == '\\') {
+        if (at > 0 && partOfAName(s.charAt(at - 1)) || parentStep(s, end + 1) && (next == '/' || next == '\\')) {
+          // the folder's name inside a longer path (/data/work for /work), or a path that leaves it (/work/../x)
+          b.append(prefix);
+          from = end;
+        } else if (next == '/' || next == '\\') {
           from = end + 1;
         } else if (end == s.length() || !partOfAName(next)) {
           b.append('.');
@@ -81,6 +86,15 @@ final class RelativePaths {
       s = b.toString();
     }
     return s;
+  }
+
+  /** True when {@code s} has the segment {@code ..} at {@code at}. */
+  private static boolean parentStep(String s, int at) {
+    if (!s.startsWith("..", at)) {
+      return false;
+    }
+    int end = at + 2;
+    return end == s.length() || s.charAt(end) == '/' || s.charAt(end) == '\\' || !partOfAName(s.charAt(end));
   }
 
   private static boolean partOfAName(char c) {

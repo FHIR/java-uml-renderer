@@ -725,15 +725,15 @@ result order. `\u0001`, `\u00e9` and `\u0301` stand for those characters.
 | 23 | `../x`, `a/../x`, `x` | `x.svg`=m3p1 | line 4: E(1); line 7: E(4) | 8.1 step 5 |
 | 24 | `/x` | `x.svg`=m1p1 | none | 8.1 step 5 |
 | 25 | `C:\d\x` | `d_x.svg`=m1p1 | none | 8.1 step 5 (drive dropped) |
-| 26 | `C:x`, `/C:/x` | `C:x.svg`=m1p1, `C:_x.svg`=m2p1 (the CLI refuses both on Windows, name check 1) | none | 8.1 step 5 (a drive only at the start) |
+| 26 | `C:x`, `/C:/x` | `C_x.svg`=m1p1, `C__x.svg`=m2p1 | lines 1 and 4: warning `IMAGE_NAME_CHANGED` | 8.1 steps 5 and 7 (a drive only at the start; `:` replaced, decision 1440) |
 | 27 | `a/./b//x.png` (2p) | `a_b_x.svg`=m1p1, `a_b_x_001.svg`=m1p2 | none | 8.1 steps 4 and 5 |
 | 28 | `a.svg/x` | `a.svg_x.svg`=m1p1 | none | 8.1 step 4 (file part only) |
 | 29 | `a/x\u0001y` | `a_x_y.svg`=m1p1 | none | 8.1 step 6 (a control character at the end would be trimmed by step 1) |
 | 30 | `some/folder/`, u | `case.svg`=m1p1, `case_001.svg`=m2p1 | none | item 5, unchanged (F07) |
 | 31 | `a/.`, `a/..`, `a/.svg`, `a//`, `a\` | `case.svg`, `case_001.svg`, `case_002.svg`, `case_003.svg`, `case_004.svg` = m1p1..m5p1 | none | 8.1 steps 2 and 4 (folder-only) |
 | 32 | `sub/folder/picture.svg` | `sub_folder_picture.svg`=m1p1 | none | 8.1 (was `picture.svg`) |
-| 33 | `UseCase 1: ePRO` | `UseCase 1: ePRO.svg`=m1p1 | none | 8.1 step 6 (no character replaced) |
-| 34 | `con` | `con.svg`=m1p1 (the CLI refuses it on every host, name check 3) | none | 8.1 (the library does not refuse names) |
+| 33 | `UseCase 1: ePRO` | `UseCase 1_ ePRO.svg`=m1p1 | line 1: warning `IMAGE_NAME_CHANGED` | 8.1 step 7 (`:` replaced, decision 1440) |
+| 34 | `con` | `con_.svg`=m1p1 | line 1: warning `IMAGE_NAME_CHANGED` | 8.1 step 7 (a device name gets `_`, decision 1440) |
 
 CLI examples (`render <files> -o out`). Each file holds the blocks shown, and the messages are the CLI's own lines.
 "Ignoring case" and "case-sensitive" describe the actual behaviour of `out`'s file system.
@@ -753,7 +753,7 @@ CLI examples (`render <files> -o out`). Each file holds the blocks shown, and th
 | C11 | `one.puml` (`same`), with `same.svg` a symbolic link to `../keep.svg` | `same.svg` is now a regular file with one's image; `../keep.svg` unchanged | none; 0 | step 5 (links never followed; a behaviour change) |
 | C12 | `one.puml` (`Flow`), `two.puml` (`flow`); `out/Flow.svg` is changed between the two writes | `Flow.svg` as changed; no `flow.svg`; no temporary file | `two.puml: error: cannot write flow.svg: out/Flow.svg was changed after this run wrote it`; 1 | step 2 |
 | C13 | `one.puml` (`Flow`), `two.puml` (`flow`), `three.puml` (`FLOW`); only the second commit fails | after two: `Flow.svg`=one's (restored), no temporary file; after three: exactly `FLOW.svg`=three's | `two.puml: error: cannot write flow.svg: cannot move out/.uml-render-<random>.tmp to out/flow.svg: <message>`; `three.puml: warning: FLOW.svg replaces Flow.svg from one.puml; ...`; 1 | failure rule; the entry stays `Flow.svg` |
-| C14 | `one.puml` (`con`) | nothing | `one.puml: error: cannot write con.svg: con.svg is a device name on Windows`; 1 | name check 3 |
+| C14 | `one.puml` (`con`) | `con_.svg` | the library's `one.puml:1: warning: The image name "con" is not allowed as a file name on every platform; the image is named "con_.svg"`; 0 | 8.1 step 7 (decision 1440); the writer's name check 3 stays for a name that reaches it unchanged |
 | C15 | `one.puml` (`same`), with `out/same.svg` a directory | the directory, unchanged | `one.puml: error: cannot write same.svg: out/same.svg is a directory`; 1 | step 1 |
 | C16 | `first.puml` (u), then `FIRST.puml`, the same file, on a volume that ignores case | `FIRST.svg` only | none; 0 | one source by `Files.isSameFile`; steps 2 to 6 |
 | C17 | `one.puml` (`\u00e9`), `two.puml` (`e\u0301`) | one file whose name has the key of `\u00e9.svg`, with two's image | `two.puml: warning: e\u0301.svg replaces \u00e9.svg from one.puml; ...`; 0 | 8.2 key; disk guarantee up to the stored Unicode form |

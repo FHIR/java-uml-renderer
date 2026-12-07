@@ -268,6 +268,7 @@ def check(root, log, build_outcome, out, informational_failures=False):
         report_count += len(reports)
         totals = dict.fromkeys(COUNT_KEYS, 0)
         unreadable = 0
+        contradictory = 0
         failing_classes = 0
         for report in reports:
             shown = report.relative_to(root)
@@ -279,6 +280,13 @@ def check(root, log, build_outcome, out, informational_failures=False):
                 continue
             for key in COUNT_KEYS:
                 totals[key] += counts[key]
+            kinds = [kind for _, kind in failing]
+            if kinds.count("failure") > counts["failures"] or kinds.count("error") > counts["errors"]:
+                # a report whose test cases fail while its header says fewer did: it cannot be trusted
+                gate.detail(UNREADABLE_SECTION, "    %s: %d failing and %d erroring test cases, but the header has "
+                            "failures=%d errors=%d" % (shown, kinds.count("failure"), kinds.count("error"),
+                                                       counts["failures"], counts["errors"]))
+                contradictory += 1
             if counts["failures"] or counts["errors"] or failing:
                 failing_classes += 1
                 gate.detail(FAILING_SECTION, "%s: %d failed, %d in error (%s)"
@@ -287,6 +295,9 @@ def check(root, log, build_outcome, out, informational_failures=False):
                     gate.detail(FAILING_SECTION, "    %s (%s)" % (label, kind))
         if unreadable:
             gate.error("%s: %d Surefire reports are unreadable (listed in the log)." % (name, unreadable))
+        if contradictory:
+            gate.error("%s: %d Surefire reports list more failing test cases than their header counts (listed in "
+                       "the log)." % (name, contradictory))
         if failing_classes:
             failed_tests("%s: %d test classes record failures or errors in their XML reports (listed in the log)."
                        % (name, failing_classes))

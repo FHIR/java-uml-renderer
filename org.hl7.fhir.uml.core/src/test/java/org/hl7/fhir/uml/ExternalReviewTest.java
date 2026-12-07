@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -101,6 +102,12 @@ class ExternalReviewTest {
   }
 
   @Test
+  void aDeviceNameStemIsNumberedAfterItsUnderscore() {
+    RenderResult r = R.render(RenderRequest.of(uml(null, "A -> B\n") + uml(null, "B -> A\n")).sourceName("con.puml"));
+    assertEquals(List.of("con_.svg", "con__001.svg"), r.images().stream().map(RenderedImage::name).toList());
+  }
+
+  @Test
   void aNameTooLongForAFileNameIsAnErrorWithoutAnImage() {
     String longName = "n".repeat(252);
     RenderResult r = render(request(uml(longName, "A -> B\n") + uml("n".repeat(251), "A -> B\n")));
@@ -108,6 +115,15 @@ class ExternalReviewTest {
     assertEquals(List.of(Issue.Code.IMAGE_NAME_TOO_LONG), codes(r));
     assertTrue(r.issues().get(0).isError());
     assertEquals(1, r.issues().get(0).line());
+  }
+
+  @Test
+  void aBlockWithoutAnImageTakesNoPrefixNumber() {
+    RenderResult r = render(request(uml("n".repeat(252), "A -> B\n") + uml("ok", SHADOWED)).idPrefix(IdPrefix.of("p_")));
+    assertEquals(List.of("ok.svg"), r.images().stream().map(RenderedImage::name).toList());
+    String svg = r.images().get(0).svg();
+    assertFalse(all(ID, svg).isEmpty(), svg);
+    assertTrue(all(ID, svg).stream().allMatch(id -> id.startsWith("p_") && !id.startsWith("p_2-")), svg);
   }
 
   @Test
@@ -177,11 +193,49 @@ class ExternalReviewTest {
   }
 
   @Test
+  void aBlockThatFinishesAfterTheTotalBudgetHasNoImage() {
+    AtomicLong now = new AtomicLong(System.nanoTime());
+    TextMeasurer jump = slowOn("JUMP", now);
+    RenderResult r = LayoutClock.with(now::get, () -> {
+      RenderBudget budget = RenderBudget.startingNow(Duration.ofSeconds(10));
+      UmlRenderer renderer = UmlRenderer.builder().textMeasurer(jump).budget(budget)
+          .limits(Limits.defaults().withLayoutBudget(Duration.ofMinutes(10))).build();
+      return renderer.render(request(uml("first", "A -> B : JUMP\n")));
+    });
+    assertTrue(r.images().isEmpty(), r.issues().toString());
+    assertEquals(List.of(Issue.Code.TOTAL_TIME_BUDGET_EXCEEDED), codes(r), r.issues().toString());
+    assertEquals(1, r.issues().get(0).line());
+  }
+
+  @Test
+  void anEarlierBlocksOwnBudgetErrorKeepsItsCodeWhenTheTotalRunsOutLater() {
+    AtomicLong now = new AtomicLong(System.nanoTime());
+    TextMeasurer jump = slowOn("JUMP", now);
+    RenderResult r = LayoutClock.with(now::get, () -> {
+      RenderBudget budget = RenderBudget.startingNow(Duration.ofSeconds(30));
+      UmlRenderer renderer = UmlRenderer.builder().textMeasurer(jump).budget(budget)
+          .limits(Limits.defaults().withLayoutBudget(Duration.ofSeconds(5))).build();
+      return renderer.render(request(uml("first", "A -> B : JUMP\n") + "@startjson\n{\"a\": \"JUMP\"}\n@endjson\n"));
+    });
+    assertTrue(r.images().isEmpty(), r.issues().toString());
+    assertEquals(List.of(Issue.Code.TIME_BUDGET_EXCEEDED, Issue.Code.TOTAL_TIME_BUDGET_EXCEEDED), codes(r),
+        r.issues().toString());
+  }
+
+  @Test
   void aRequestBudgetReplacesTheRenderersAndBudgetsAreChecked() {
-    RenderBudget plenty = RenderBudget.startingNow(Duration.ofMinutes(10));
-    assertFalse(plenty.exhausted());
-    assertEquals(Duration.ofMinutes(10), plenty.total());
-    RenderResult r = R.render(request(uml(null, "A -> B\n")).budget(plenty));
+    AtomicLong now = new AtomicLong(System.nanoTime());
+    RenderResult r = LayoutClock.with(now::get, () -> {
+      RenderBudget spent = RenderBudget.startingNow(Duration.ofSeconds(1));
+      RenderBudget plenty = RenderBudget.startingNow(Duration.ofMinutes(10));
+      now.addAndGet(Duration.ofSeconds(2).toNanos());
+      assertTrue(spent.exhausted());
+      assertFalse(plenty.exhausted());
+      assertEquals(Duration.ofMinutes(10), plenty.total());
+      UmlRenderer renderer = UmlRenderer.builder().budget(spent).build();
+      assertTrue(renderer.render(request(uml(null, "A -> B\n"))).images().isEmpty(), "the renderer's budget is spent");
+      return renderer.render(request(uml(null, "A -> B\n")).budget(plenty));
+    });
     assertEquals(1, r.images().size(), r.issues().toString());
     assertThrows(IllegalArgumentException.class, () -> RenderBudget.startingNow(Duration.ZERO));
     assertThrows(IllegalArgumentException.class, () -> RenderBudget.startingNow(Duration.ofSeconds(-1)));
@@ -254,9 +308,17 @@ class ExternalReviewTest {
   @Test
   void aValuePrefixIsUsedAsGivenAndNumberedForLaterImages() {
     RenderResult r = render(request(source()).idPrefix(IdPrefix.of("p_")));
-    assertTrue(all(ID, r.images().get(0).svg()).stream().allMatch(id -> id.startsWith("p_")));
-    assertTrue(all(ID, r.images().get(1).svg()).stream().allMatch(id -> id.startsWith("p_2-")));
-    assertTrue(all(ID, r.images().get(2).svg()).stream().allMatch(id -> id.startsWith("p_3-")));
+    List<String> prefixes = List.of("p_", "p_2-", "p_3-");
+    for (int k = 0; k < 3; k++) {
+      String svg = r.images().get(k).svg();
+      String prefix = prefixes.get(k);
+      List<String> names = new ArrayList<>(all(ID, svg));
+      names.addAll(all(REF, svg));
+      assertFalse(names.isEmpty(), svg);
+      for (String name : names) {
+        assertTrue(name.startsWith(prefix) && (k > 0 || !name.matches("p_[23]-.*")), prefix + " " + name);
+      }
+    }
     UmlRenderer viaBuilder = UmlRenderer.builder().textMeasurer(BuiltInTextMeasurer.instance())
         .idPrefix(IdPrefix.of("q")).build();
     assertTrue(viaBuilder.render(request(uml(null, SHADOWED))).images().get(0).svg().contains("url(#qf1)"));
@@ -269,7 +331,10 @@ class ExternalReviewTest {
     String spaced = IdPrefix.auto("UseCase 1.svg");
     assertTrue(spaced.matches("UseCase_1_[0-9a-f]{8}-"), spaced);
     assertFalse(spaced.equals(IdPrefix.auto("UseCase_1.svg")), "a replaced character changes the prefix");
-    assertTrue(IdPrefix.auto("001.svg").matches("_001-"), IdPrefix.auto("001.svg"));
+    assertTrue(IdPrefix.auto("001.svg").matches("_001_[0-9a-f]{8}-"), IdPrefix.auto("001.svg"));
+    assertEquals("UseCase_1_9f063c4b-", spaced, "the hash in the javadoc example");
+    assertNotEquals(IdPrefix.auto("1.svg"), IdPrefix.auto("_1.svg"), "a _ in front changes the prefix");
+    assertNotEquals(IdPrefix.auto("-a.svg"), IdPrefix.auto("_-a.svg"));
     assertTrue(IdPrefix.auto("\u56fe.svg").matches("__[0-9a-f]{8}-"), IdPrefix.auto("\u56fe.svg"));
     for (String bad : List.of("", "1a", "-a", "a b", "a\"", "a.b")) {
       assertThrows(IllegalArgumentException.class, () -> IdPrefix.of(bad), bad);

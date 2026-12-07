@@ -62,7 +62,8 @@ could not store, and Windows device names on every host. Nothing checked the len
 4. **Relative paths in the CLI (`RelativePaths`).** Every line the CLI prints to standard error is rewritten: the
    start folder's absolute, normalised name followed by a separator is removed, and the folder's own name becomes `.`.
    This covers paths the CLI builds and paths inside exception messages, such as the `ManagedFileAccess` refusal that
-   names an absolute path. A name that only starts like the folder (`/work2` for `/work`) is kept. Paths outside the
+   names an absolute path. A name that only starts like the folder (`/work2` for `/work`), one that only ends like it
+   (`/data/work` for `/work`) and a path that leaves it (`/work/../x`) are kept. Paths outside the
    start folder are printed as they are: rewriting them with `..` would only show the layout another way. The rewrite
    only compares names and never touches the file system (`ManagedFilesTest`'s scan stays as it was). A start folder
    that is a file-system root rewrites nothing. The library itself names files only as the caller named them: the
@@ -84,4 +85,6 @@ could not store, and Windows device names on every host. Nothing checked the len
 - `ExternalReviewCliTest`: the rewrite rules and absolute arguments under the start folder. `MainTest`: a device name
   is now renamed with a warning.
 - Conformance: `CaseComparator` compares our names with the oracle's names made portable, so T0 does not fail on the
-  rename; the scorecard keeps the oracle's names.
+  rename; the scorecard keeps the oracle's names. A numbered oracle name whose base changes (`con_001`) keeps its
+  number after the portable base (`con__001`), as the renderer numbers; two oracle names with one portable name fail
+  T0 (`PortableNameTest`).

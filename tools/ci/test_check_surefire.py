@@ -454,6 +454,38 @@ class GateTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("::error::The Maven build step did not succeed", out)
 
+    def test_informational_failures_still_fail_on_a_crash_or_a_bad_report(self):
+        self.passing()
+        block = summary_block("mod.cli", 1)
+        cut = block.index("[INFO] --- jar")
+        self.write_log(summary_block("mod.core", 2), block[:cut] + "[ERROR] There was a timeout in the fork\n"
+                       + block[cut:])
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::mod.cli: Surefire reported a fork timeout or crash", out)
+        self.passing()
+        self.put("mod.core", "a.CoreTest", report("a.CoreTest", [("one", None), ("two", None)])[:150])
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::mod.core: 1 Surefire reports are unreadable", out)
+        self.passing()
+        (self.root / "mod.cli" / "target" / "surefire-reports" / "TEST-b.CliTest.xml").unlink()
+        code, out = self.run_gate(informational=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("::error::mod.cli has tests but wrote no Surefire XML report.", out)
+
+    def test_a_report_whose_cases_fail_beyond_its_header_fails_in_both_modes(self):
+        for informational in (False, True):
+            with self.subTest(informational=informational):
+                self.passing()
+                self.put("mod.core", "a.CoreTest",
+                         report("a.CoreTest", [("one", None), ("two", "failure")], failures=0))
+                code, out = self.run_gate(informational=informational)
+                self.assertEqual(code, 1, out)
+                self.assertIn("::error::mod.core: 1 Surefire reports list more failing test cases than their header "
+                              "counts", out)
+                self.assertIn("1 failing and 0 erroring test cases, but the header has failures=0 errors=0", out)
+
     def test_informational_failures_on_the_command_line(self):
         self.passing()
         self.put("mod.cli", "b.CliTest", report("b.CliTest", [("only", "failure")]))

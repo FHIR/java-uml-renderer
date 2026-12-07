@@ -167,7 +167,8 @@ class PhaseDeadline1430Test {
       RenderResult r = expire(() -> inside("FurnitureComposer", "compose") && inRegex(),
           request("uml", body + "\n" + LONG_TITLE));
       assertTrue(r.images().isEmpty());
-      assertEquals(List.of(body.startsWith("start") ? Issue.error(FILE, 0, "layout budget exceeded")
+      assertEquals(List.of(body.startsWith("start")
+          ? Issue.error(Issue.Code.TIME_BUDGET_EXCEEDED, FILE, 0, "layout budget exceeded")
           : Issue.budgetExceeded(FILE, 2)), r.issues());
     }
   }

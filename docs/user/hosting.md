@@ -24,7 +24,7 @@ Clock clock = sourceDateEpoch != null                                       // e
     : Clock.systemUTC();
 UmlRenderer renderer = UmlRenderer.builder()
     .includeResolver(igIncludeResolver)                                     // the host's file policy
-    .limits(Limits.defaults().withLayoutBudget(Duration.ofSeconds(10)))     // per source file
+    .limits(Limits.defaults().withLayoutBudget(Duration.ofSeconds(10)))     // per source; per JSON/YAML block
     .budget(total)
     .clock(clock)
     .idPrefix(IdPrefix.auto())
@@ -34,17 +34,19 @@ RenderResult r = renderer.render(RenderRequest.of(text).sourceName(fileName).bui
 
 | Setting | Why |
 |-|-|
-| `builtInFontMetrics(true)` | Text is measured with tables bundled in the jar. AWT and the system font libraries are never loaded into the host's JVM, and measurement no longer depends on the machine's fonts. Line breaks and box sizes can differ slightly from PlantUML's ([Cross-platform output and fonts](cross-platform-and-fonts.md)). |
-| A tighter `Limits.layoutBudget` | The default is 30 s per source file. No corpus file needs more than a fraction of a second. |
-| `budget(RenderBudget)` | A cap on the time for all renders together, so a hostile IG cannot multiply the per-file budget by its number of diagrams. Once it runs out, every render reports `TOTAL_TIME_BUDGET_EXCEEDED` and draws nothing. |
+| `builtInFontMetrics(true)` | Text is measured with tables bundled in the jar. When every request sets it, the library itself never loads AWT or reads the system's fonts (other code in the host's JVM may still do so), and measurement no longer depends on the machine's fonts. Line breaks and box sizes can differ slightly from PlantUML's ([Cross-platform output and fonts](cross-platform-and-fonts.md)). |
+| A tighter `Limits.layoutBudget` | The default is 30 s per source file, and each JSON or YAML block has a budget of the same length of its own. No corpus file needs more than a fraction of a second. |
+| `budget(RenderBudget)` | A cap on the time for all renders together, so a hostile IG cannot multiply the per-file budget by its number of diagrams. Once it runs out, the block being drawn and every later block and render report `TOTAL_TIME_BUDGET_EXCEEDED` and draw nothing. |
 | A fixed `clock` | `%date()` prints it, so a rebuild gives the same bytes. `SOURCE_DATE_EPOCH` is the usual source of a build time; the CLI reads it itself, but the library reads no environment. |
-| `IdPrefix.auto()` | Each image's ids (gradients, filters, entities) carry a prefix made from its name, so several diagrams inlined in one page cannot pick up each other's gradients and filters. It is stable across runs. |
+| `IdPrefix.auto()` | Each image's ids (gradients, filters, entities) carry a prefix made from its name, so several diagrams with different image names inlined in one page do not pick up each other's gradients and filters. It is stable across runs. |
 | Other `Limits` | The defaults bound source size, expanded lines and characters, include depth, elements, nesting, macro work, ids and output size. Lower them if the host's memory is small. |
 
 ## Out of memory
 
-`render` contains every failure of a render as an issue except an `OutOfMemoryError` (or another JVM error but a stack
-overflow). That error reaches the host, which should treat it as fatal: the JVM may be in a damaged state. Memory is
+`render` reports every exception, stack overflow and linkage error of a render as an issue. Other `Error`s reach the
+host: an `OutOfMemoryError` or another JVM error, and an `AssertionError` or other error thrown by the host's own
+callbacks (an include resolver, a text measurer). The host should treat an `OutOfMemoryError` as fatal: the JVM may be
+in a damaged state. Memory is
 bounded only indirectly, by the limits above.
 
 ## Reporting issues as QA messages

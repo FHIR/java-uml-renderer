@@ -45,7 +45,10 @@ import java.util.function.Supplier;
 public final class LayoutClock {
 
   private static final ThreadLocal<LongSupplier> CURRENT = new ThreadLocal<>();
-  /** This thread's outer deadline ({@link #capped}), or null for none. */
+  /**
+   * This thread's outer deadline ({@link #capped}) and its hard cap ({@link #hardCapped}, or {@link #NO_DEADLINE}), or
+   * null for none.
+   */
   private static final ThreadLocal<long[]> CAP = new ThreadLocal<>();
 
   /** No deadline: {@link #check} never stops a step that has none. */
@@ -100,12 +103,49 @@ public final class LayoutClock {
    * throws. Thread-confined, like {@link #with}.
    */
   public static <T> T capped(long cap, Supplier<T> body) {
+    return capped(cap, false, body);
+  }
+
+  /**
+   * As {@link #capped}, and the cap is also a hard one: {@link #softened} never lifts it. The total budget of a render
+   * (decision 1441).
+   */
+  public static <T> T hardCapped(long cap, Supplier<T> body) {
+    return capped(cap, true, body);
+  }
+
+  private static <T> T capped(long cap, boolean hard, Supplier<T> body) {
     long[] previous = CAP.get();
     long next = previous == null ? cap : earlier(previous[0], cap);
+    long nextHard = previous == null ? NO_DEADLINE : previous[1];
+    if (hard) {
+      nextHard = earlier(nextHard, cap);
+    }
     if (next == NO_DEADLINE) {
       return body.get();
     }
-    CAP.set(new long[] {next});
+    return scoped(new long[] {next, nextHard}, body);
+  }
+
+  /**
+   * Runs {@code body} with only this thread's hard cap ({@link #hardCapped}) in force: a fallback that a block runs once
+   * its own deadline has passed (a data block's furniture as literal text) is still bounded by the total budget.
+   */
+  public static <T> T softened(Supplier<T> body) {
+    long[] previous = CAP.get();
+    if (previous == null || previous[0] == previous[1]) {
+      return body.get();
+    }
+    return scoped(previous[1] == NO_DEADLINE ? null : new long[] {previous[1], previous[1]}, body);
+  }
+
+  private static <T> T scoped(long[] cap, Supplier<T> body) {
+    long[] previous = CAP.get();
+    if (cap == null) {
+      CAP.remove();
+    } else {
+      CAP.set(cap);
+    }
     try {
       return body.get();
     } finally {

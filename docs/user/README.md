@@ -275,8 +275,9 @@ The library treats every diagram as untrusted input:
   exception or an unbounded computation. Defaults and messages are in the [error model](error-model.md#limits). A
   `RenderBudget` caps the time of many renders together.
 - **Never throws, never prints.** `render` returns a result for any input; an unexpected internal failure (including
-  a stack overflow) becomes an error issue starting `Internal error:`. The one exception is an `OutOfMemoryError`,
-  which reaches the caller: a host should treat it as fatal. Memory is bounded only indirectly, by the limits.
+  a stack overflow) becomes an error issue starting `Internal error:`. The exceptions are an `OutOfMemoryError` or
+  another JVM error, and an `Error` thrown by your own callbacks (an include resolver, a text measurer): they reach
+  the caller, and a host should treat an `OutOfMemoryError` as fatal. Memory is bounded only indirectly, by the limits.
   Nothing is written to standard output or standard error.
 - **Raw attribute values are checked.** The few SVG attribute values written without escaping (numbers, validated
   colours, fixed words) are checked against a safe alphabet; a value outside it stops the drawing with an internal

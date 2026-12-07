@@ -1,4 +1,4 @@
-# 1441 A total time budget, a hard limit for JSON and YAML blocks, no catching of OutOfMemoryError, and SOURCE_DATE_EPOCH
+# 1441 A total time budget, a limit of their own for JSON and YAML blocks, no catching of OutOfMemoryError, and SOURCE_DATE_EPOCH
 
 Date: 2026-12-07. Owner request, from items 4 and 5.2 of a first-pass external review.
 
@@ -20,20 +20,26 @@ The reviewer found:
    for example one budget for a whole IG build. A render that starts after the deadline returns one error
    (`TOTAL_TIME_BUDGET_EXCEEDED`, line 0) and no image. During a render the deadline is a thread-local **cap**
    (`LayoutClock.capped`): every deadline `LayoutClock` hands out (`after`) or reads (`check`, `passed`, `left`,
-   `polled`), and every one `Regex.within` sets, is at most the cap, `NO_DEADLINE` included. So no phase outlives the
-   total budget, whatever its own budget. A time budget error raised after the total budget has run out is reported as
-   `The total time budget was exceeded` with `TOTAL_TIME_BUDGET_EXCEEDED`. A render started from another render's
+   `polled`), and every one `Regex.within` sets, is at most the cap, `NO_DEADLINE` included (a few call sites skip
+   the clock for a `NO_DEADLINE` of their own and poll the cap at their next check). The cap is a hard one
+   (`LayoutClock.hardCapped`). Since a step polls the clock only between pieces of work, a block can finish after the
+   deadline; so after each block the renderer checks the total budget, and a block that finished after it has no
+   image. That block's time budget errors, and the one added when it reported none, are `The total time budget was
+   exceeded` with `TOTAL_TIME_BUDGET_EXCEEDED`; an earlier block's own budget error keeps
+   `TIME_BUDGET_EXCEEDED`. A render started from another render's
    include resolver starts with no cap (`LayoutClock.uncapped`), as it already starts with its own regex scope; it has
    its own request's budget.
 
    The default `Limits.layoutBudget` (30 s) is unchanged: no corpus file comes near it, and the host chooses tighter
    limits. The user guide's hosting section recommends settings for the publisher.
-2. **JSON and YAML blocks have a hard limit.** These blocks still do not share the source's budget (decision 1416),
+2. **JSON and YAML blocks have a limit of their own.** These blocks still do not share the source's budget (decision 1416),
    but each now has a deadline of `layoutBudget` from its own start, and it caps every step of the block:
    preprocessing, directive and theme scans, reading, layout, drawing and furniture. Before, each step had a fresh
    allowance of its own, and the furniture none, so a block's total had no bound. A step that passes the deadline ends
    the block with the budget error, or, where a step already had a fallback (a simpler placement, a cell or furniture
-   text drawn literally), with that fallback. The CLI test that pinned drawing past a 1 ns budget now pins the error
+   text drawn literally), with that fallback. A fallback runs with the block's own cap lifted and the total budget's
+   hard cap kept (`LayoutClock.softened`). Like the other blocks' deadlines, this one is polled: a step that finishes
+   after it without a poll noticing keeps its result. Only the total budget is checked again when a block ends. The CLI test that pinned drawing past a 1 ns budget now pins the error
    (`jsonAndYamlBlocksStopAtTheirOwnLayoutBudget`).
 
    Other blocks keep the deadlines of decisions 1416 and 1430, including the sequence and activity layouts' own clocks
@@ -55,8 +61,11 @@ The reviewer found:
 ## Tests
 
 - `LayoutClockCapTest`: the cap bounds `after`, `check`, `passed`, `left`, `polled` and a regex phase without a
-  deadline; an inner cap never extends an outer one; `uncapped` clears and restores it.
-- `ExternalReviewTest` (core): an exhausted budget draws nothing; a budget that runs out during a render keeps the
+  deadline; an inner cap never extends an outer one; `uncapped` clears and restores it; `softened` keeps only the hard
+  cap.
+- `ExternalReviewTest` (core): an exhausted budget draws nothing; a block that finishes after the total budget has no
+  image; an earlier block's own budget error keeps its code when the total runs out later; a request's budget
+  replaces the renderer's; a budget that runs out during a render keeps the
   earlier blocks' images and reports the total-budget error for the rest, the JSON block included; `RenderBudget`
   argument checks; an `OutOfMemoryError` from the text measurer propagates; another exception is still an
   `INTERNAL_ERROR` issue.

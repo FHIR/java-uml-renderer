@@ -123,8 +123,9 @@ public final class DataRenderer {
       fr = FurnitureComposer.compose(type, body, block.commands(), CommonSettings.defaults(), style,
           measurer, FurnitureMetrics.DATA);
     } catch (Regex.Expired e) {
-      fr = Regex.within(LayoutClock.NO_DEADLINE,
-          () -> FurnitureComposer.composePlainData(type, body, block.commands(), style, measurer));
+      // past the block's own deadline, still within the total budget's hard cap (decision 1441)
+      fr = LayoutClock.softened(() -> Regex.within(LayoutClock.NO_DEADLINE,
+          () -> FurnitureComposer.composePlainData(type, body, block.commands(), style, measurer)));
     }
     DisplayList l = fr.list();
     // without furniture the composer hands the body size back unrounded: the canvas is the next whole number above natural + 1

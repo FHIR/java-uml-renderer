@@ -24,8 +24,9 @@ jobs:
           cache: maven
       # Test failures do not stop the reactor, so every module runs its tests
       # (decision 1429). A build error (compilation, enforcer, licence header)
-      # still fails this step; test failures fail the "Check test results" step
-      # below, which also reads this step's log. Test output goes to
+      # still fails this step. The "Check test results" step below, which also
+      # reads this step's log, reports test failures as warnings until the
+      # Linux work is done (decision 1439) and fails on everything else. Test output goes to
       # target/surefire-reports/*-output.txt, so tests cannot print lookalike
       # Maven lines into the log the gate reads.
       # `shell: bash` runs with -o pipefail, so tee keeps Maven's exit status.

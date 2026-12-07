@@ -108,4 +108,26 @@ class LayoutClockCapTest {
     List<String> lines = List.of("a");
     assertSame(lines, LayoutClock.polled(lines, LayoutClock.NO_DEADLINE));
   }
+
+  @Test
+  void softenedLiftsOnlyTheCapsThatAreNotHard() {
+    AtomicLong now = new AtomicLong(BASE);
+    at(now, () -> LayoutClock.hardCapped(BASE + 100, () -> LayoutClock.capped(BASE + 40, () -> {
+      assertEquals(BASE + 40, LayoutClock.cap());
+      LayoutClock.softened(() -> {
+        assertEquals(BASE + 100, LayoutClock.cap(), "the hard cap stays");
+        return null;
+      });
+      assertEquals(BASE + 40, LayoutClock.cap(), "restored after softened");
+      return null;
+    })));
+    at(now, () -> LayoutClock.capped(BASE + 40, () -> {
+      LayoutClock.softened(() -> {
+        assertEquals(LayoutClock.NO_DEADLINE, LayoutClock.cap(), "no hard cap: none");
+        return null;
+      });
+      assertEquals(BASE + 40, LayoutClock.cap());
+      return null;
+    }));
+  }
 }

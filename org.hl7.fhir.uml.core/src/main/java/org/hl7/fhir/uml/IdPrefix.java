@@ -34,8 +34,8 @@ import java.util.Objects;
  *
  * <ul>
  * <li>{@link #off()}, the default: no prefix, the ids the reference tool writes;
- * <li>{@link #auto()}: a prefix made from the image's file name, so images with different names never share an id. It
- * depends only on the name, so the same image gets the same ids on every run and host;
+ * <li>{@link #auto()}: a prefix made from the image's file name, so images with different names do not share an id
+ * (short of a 32-bit hash collision). It depends only on the name, so the same image gets the same ids on every run and host;
  * <li>{@link #of(String)}: the caller's prefix.
  * </ul>
  *
@@ -73,11 +73,11 @@ public final class IdPrefix {
 
   /**
    * A prefix made from each image's file name: the name without {@code .svg}, with each character other than an ASCII
-   * letter, digit, {@code _} or {@code -} replaced by {@code _}, then {@code -}. When a character was replaced, a hash of
-   * the whole name is added before the {@code -}, so names that differ only in replaced characters still differ. A
-   * prefix that would not start with a letter or {@code _} starts with {@code _}. For example {@code flow.svg} gives
-   * {@code flow-}, {@code flow_001.svg} gives {@code flow_001-} and {@code UseCase 1.svg} gives
-   * {@code UseCase_1_5d1f0a3c-}.
+   * letter, digit, {@code _} or {@code -} replaced by {@code _}, then {@code -}. When a character was replaced, or the
+   * name does not start with a letter or {@code _} (the prefix then starts with {@code _}), a hash of the whole name is
+   * added before the {@code -}, so names that differ only in those characters still differ. For example {@code flow.svg}
+   * gives {@code flow-}, {@code flow_001.svg} gives {@code flow_001-} and {@code UseCase 1.svg} gives
+   * {@code UseCase_1_9f063c4b-}.
    */
   public static IdPrefix auto() {
     return AUTO;
@@ -144,7 +144,8 @@ public final class IdPrefix {
         sb.append('_');
       }
     }
-    if (replaced || sb.length() == 0) {
+    // a name that needs a _ in front is changed too: 1 and _1 must not both give _1-
+    if (replaced || sb.length() == 0 || !startChar(sb.charAt(0))) {
       if (sb.length() > 0) {
         sb.append('_');
       }

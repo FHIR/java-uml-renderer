@@ -207,8 +207,8 @@ public final class UmlRenderer {
   /** Renders every diagram block of the request's source. Never throws for any input. */
   public RenderResult render(RenderRequest request) {
     Objects.requireNonNull(request, "request");
-    // Request setup may load font metrics, even when called from another render's include resolver.
-    // so is the cap: a render from another render's include resolver has its own deadlines and budget (decision 1441)
+    // Request setup may load font metrics, even when called from another render's include resolver, which has its own
+    // deadlines and budget: no regex deadline and no cap of the outer render (decision 1441).
     return LayoutClock.uncapped(() -> Regex.within(LayoutClock.NO_DEADLINE, () -> renderRequest(request)));
   }
 
@@ -232,19 +232,19 @@ public final class UmlRenderer {
       java.time.Instant now = c.instant();
       long start = LayoutClock.nanoTime();
       // the total budget caps every deadline of this render, the data blocks' and the regex scans' included (1441)
-      LayoutClock.capped(total == null ? LayoutClock.NO_DEADLINE : total.deadline(), () -> {
+      LayoutClock.hardCapped(total == null ? LayoutClock.NO_DEADLINE : total.deadline(), () -> {
         Regex.within(start + LayoutClock.nanos(lim.layoutBudget()),
-            () -> target.renderAll(request.source(), name, lim, resolver, now, start, ids, images, issues));
+            () -> target.renderAll(request.source(), name, lim, resolver, now, start, ids, total, images, issues));
         return null;
       });
     } catch (Regex.Expired | LayoutClock.Expired e) {
-      issues.add(Issue.budgetExceeded(name, 0));
+      issues.add(total != null && total.exhausted() ? totalExceeded(name, 0) : Issue.budgetExceeded(name, 0));
     } catch (Exception | StackOverflowError | LinkageError t) {
       // OutOfMemoryError (like every other VirtualMachineError but a stack overflow) is not caught: in a host's JVM it
       // may have left other state damaged, and the host must see it (decision 1441)
       issues.add(Issue.error(Issue.Code.INTERNAL_ERROR, name, 0, internal(t)));
     }
-    return new RenderResult(images.values().stream().map(BlockImage::image).toList(), coded(issues, total));
+    return new RenderResult(images.values().stream().map(BlockImage::image).toList(), coded(issues));
   }
 
   /** The error of a render stopped by the total budget ({@link Issue.Code#TOTAL_TIME_BUDGET_EXCEEDED}). */
@@ -254,35 +254,54 @@ public final class UmlRenderer {
 
   /**
    * The issues with their codes: a time budget error from any part of the renderer has
-   * {@link Issue.Code#TIME_BUDGET_EXCEEDED}, an internal error from any part {@link Issue.Code#INTERNAL_ERROR}, and once the total budget has run out it is the total budget's error
-   * instead (decisions 1440, 1441).
+   * {@link Issue.Code#TIME_BUDGET_EXCEEDED} and an internal error from any part {@link Issue.Code#INTERNAL_ERROR}
+   * (decisions 1440, 1441). A block stopped by the total budget already has the total budget's error.
    */
-  private static List<Issue> coded(List<Issue> issues, RenderBudget total) {
-    boolean totalOut = total != null && total.exhausted();
+  private static List<Issue> coded(List<Issue> issues) {
     List<Issue> out = new ArrayList<>(issues.size());
     for (Issue i : issues) {
       Issue.Code code = i.code();
-      if (code == Issue.Code.GENERAL && i.isError() && (i.message().equals(Issue.BUDGET_EXCEEDED)
-          || i.message().startsWith("The macros ran for longer than the time budget"))) {
+      if (code == Issue.Code.GENERAL && timeBudget(i)) {
         code = Issue.Code.TIME_BUDGET_EXCEEDED;
       }
       if (code == Issue.Code.GENERAL && i.isError() && i.message().regionMatches(true, 0, "internal error", 0, 14)) {
         code = Issue.Code.INTERNAL_ERROR;
       }
-      if (code == Issue.Code.TIME_BUDGET_EXCEEDED && totalOut) {
-        out.add(totalExceeded(i.file(), i.line()));
-      } else {
-        out.add(code == i.code() ? i : i.with(i.severity(), i.message(), code));
-      }
+      out.add(code == i.code() ? i : i.with(i.severity(), i.message(), code));
     }
     return out;
+  }
+
+  /** True for a time budget error of a block or a step, whatever part of the renderer reported it. */
+  private static boolean timeBudget(Issue i) {
+    return i.isError() && (i.code() == Issue.Code.TIME_BUDGET_EXCEEDED || i.code() == Issue.Code.GENERAL
+        && (i.message().equals(Issue.BUDGET_EXCEEDED) || i.message().equals("layout budget exceeded")
+        || i.message().startsWith("The macros ran for longer than the time budget")));
+  }
+
+  /**
+   * After a block that ran past the total budget: its time budget errors are the total budget's, and a block that drew
+   * images without reporting one gets one, since its images are dropped (decision 1441).
+   */
+  private static void totalBudgetPassed(SourceBlock block, List<Issue> issues, int from, boolean drew) {
+    boolean reported = false;
+    for (int k = from; k < issues.size(); k++) {
+      Issue i = issues.get(k);
+      if (timeBudget(i)) {
+        issues.set(k, totalExceeded(i.file(), i.line()));
+        reported = true;
+      }
+    }
+    if (!reported && drew) {
+      issues.add(totalExceeded(block.file(), block.startLine()));
+    }
   }
 
   private record BlockImage(RenderedImage image, int startLine) {
   }
 
   private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now, long start,
-      IdPrefix ids, Map<String, BlockImage> images, List<Issue> issues) {
+      IdPrefix ids, RenderBudget total, Map<String, BlockImage> images, List<Issue> issues) {
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     ImageNames.Counter names = new ImageNames.Counter(name);
@@ -294,6 +313,7 @@ public final class UmlRenderer {
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
       int first = produced;
+      int mark = issues.size();
       IntFunction<String> prefixes = page -> ids.forImage(blockName.fileName(page), first + page);
       try {
         // JSON and YAML blocks do not share the source's budget (decision 1416). Each has one of its own from its start,
@@ -314,17 +334,25 @@ public final class UmlRenderer {
       } catch (Exception | StackOverflowError | LinkageError t) {
         issues.add(Issue.error(Issue.Code.INTERNAL_ERROR, name, block.startLine(), internal(t)));
       }
+      if (total != null && total.exhausted()) {
+        // the total budget is a hard limit: a block that finished after it has no image, whichever step ran last
+        totalBudgetPassed(block, issues, mark, !blockImages.isEmpty());
+        blockImages.clear();
+      }
       names.advance(blockName, blockImages.size());
+      RenderedImage tooLong = blockImages.stream().filter(image -> ImageNames.tooLong(image.name())).findFirst()
+          .orElse(null);
+      if (tooLong != null) {
+        issues.add(Issue.error(Issue.Code.IMAGE_NAME_TOO_LONG, block.file(), block.startLine(), "The image name \""
+            + tooLong.name() + "\" is longer than " + ImageNames.MAX_FILE_NAME_BYTES
+            + " bytes in UTF-8, the longest file name every platform stores; the block has no image"));
+        blockImages.clear();
+      }
+      // only images returned count for the id prefix ordinal (decision 1442)
       produced += blockImages.size();
       if (!blockImages.isEmpty() && blockName.changed() && (blockName.named() || !stemReported)) {
         stemReported |= !blockName.named();
         issues.add(nameChanged(block, blockName));
-      }
-      if (blockImages.stream().anyMatch(image -> ImageNames.tooLong(image.name()))) {
-        issues.add(Issue.error(Issue.Code.IMAGE_NAME_TOO_LONG, block.file(), block.startLine(), "The image name \""
-            + blockImages.get(blockImages.size() - 1).name() + "\" is longer than " + ImageNames.MAX_FILE_NAME_BYTES
-            + " bytes in UTF-8, the longest file name every platform stores; the block has no image"));
-        blockImages.clear();
       }
       for (RenderedImage image : blockImages) {
         keepImage(block, image, images, issues);
