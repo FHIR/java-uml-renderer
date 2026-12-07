@@ -127,7 +127,12 @@ public final class CaseComparator {
     } else if (!off.status().equals(ours.status())) {
       t0.fail("outcome: official " + off.status() + ", ours " + ours.status());
     }
-    if (!new TreeSet<>(off.images()).equals(new TreeSet<>(ours.images()))) {
+    // our names are the oracle's made portable (decision 1440): "a: b.svg" is ours "a_ b.svg"
+    Map<String, String> official = new java.util.LinkedHashMap<>();
+    for (String name : off.images()) {
+      official.put(portable(name), name);
+    }
+    if (!new TreeSet<>(official.keySet()).equals(new TreeSet<>(ours.images()))) {
       t0.fail("image names: official " + off.images() + ", ours " + ours.images());
     }
     t0.metric("officialStatus", off.status()).metric("oursStatus", ours.status());
@@ -139,9 +144,9 @@ public final class CaseComparator {
     Path src = source == null ? DeclaredDirection.locate(officialDir) : source;
     Path root = source == null ? DeclaredDirection.rootOf(officialDir, src) : includeRoot;
     Map<String, LayoutUnit.Hints> fits = EffectiveScale.read(src, root);
-    for (String name : off.images()) {
-      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures, measurement,
-          fits.getOrDefault(ImageNames.key(name), LayoutUnit.Hints.NONE), src, root));
+    for (Map.Entry<String, String> e : official.entrySet()) {
+      cr.images.add(compareImage(cr, e.getValue(), officialDir, oursDir.resolve(e.getKey()), diffDir, allPictures,
+          measurement, fits.getOrDefault(ImageNames.key(e.getKey()), LayoutUnit.Hints.NONE), src, root));
     }
     if (!cr.images.isEmpty()) {
       cr.family = cr.images.get(0).family.name();
@@ -348,6 +353,11 @@ public final class CaseComparator {
     }
     Files.createDirectories(diffDir);
     Files.writeString(diffDir.resolve(stem(im.name) + ".diff.json"), Json.write(cr.toDiffJson(im)));
+  }
+
+  /** The name we write for an oracle image name: its stem made {@link ImageNames#portable portable}. */
+  static String portable(String name) {
+    return ImageNames.portable(stem(name)) + ".svg";
   }
 
   static String stem(String name) {

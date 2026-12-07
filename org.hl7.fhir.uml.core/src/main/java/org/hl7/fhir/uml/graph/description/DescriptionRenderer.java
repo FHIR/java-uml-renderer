@@ -133,7 +133,7 @@ public final class DescriptionRenderer {
           FurnitureMetrics.GRAPH);
       LayoutClock.check(deadline);
       DisplayList list = ClassRenderer.withBackgroundRect(fr.list(), settings);
-      SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
       // nothing finished after the deadline is returned, an image or the size error
       LayoutClock.check(deadline);
       if (limits != null && doc.text().length() > limits.maxOutputChars()) {
@@ -156,7 +156,7 @@ public final class DescriptionRenderer {
 
   /** The budget error alone, at the block's first line: the drawing's warnings go with the drawing. */
   private static Result budgetExceeded(String file, int line) {
-    return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+    return new Result("", List.of(Issue.budgetExceeded(file, line)));
   }
 
   /** The skinparam prefix a {@code <style>} selector element stands for. */

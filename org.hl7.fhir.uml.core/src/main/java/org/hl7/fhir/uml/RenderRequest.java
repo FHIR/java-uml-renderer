@@ -42,20 +42,25 @@ public final class RenderRequest {
   private final Limits limits;
   private final Clock clock;
   private final boolean builtInFontMetrics;
+  private final RenderBudget budget;
+  private final IdPrefix idPrefix;
 
   private RenderRequest(String source, String sourceName, IncludeResolver includeResolver, Limits limits, Clock clock,
-      boolean builtInFontMetrics) {
+      boolean builtInFontMetrics, RenderBudget budget, IdPrefix idPrefix) {
     this.source = source;
     this.sourceName = sourceName;
     this.includeResolver = includeResolver;
     this.limits = limits;
     this.clock = clock;
     this.builtInFontMetrics = builtInFontMetrics;
+    this.budget = budget;
+    this.idPrefix = idPrefix;
   }
 
   /** A request for this source text (already decoded; see {@code SourceText.decode} for bytes). */
   public static RenderRequest of(String source) {
-    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null, null, false);
+    return new RenderRequest(Objects.requireNonNull(source, "source"), DEFAULT_SOURCE_NAME, null, null, null, false, null,
+        null);
   }
 
   /**
@@ -64,19 +69,19 @@ public final class RenderRequest {
    */
   public RenderRequest sourceName(String name) {
     return new RenderRequest(source, Objects.requireNonNull(name, "name"), includeResolver, limits, clock,
-        builtInFontMetrics);
+        builtInFontMetrics, budget, idPrefix);
   }
 
   /** Replaces the renderer's include resolver for this request. */
   public RenderRequest includeResolver(IncludeResolver resolver) {
     return new RenderRequest(source, sourceName, Objects.requireNonNull(resolver, "resolver"), limits, clock,
-        builtInFontMetrics);
+        builtInFontMetrics, budget, idPrefix);
   }
 
   /** Replaces the renderer's limits for this request. */
   public RenderRequest limits(Limits newLimits) {
     return new RenderRequest(source, sourceName, includeResolver, Objects.requireNonNull(newLimits, "limits"), clock,
-        builtInFontMetrics);
+        builtInFontMetrics, budget, idPrefix);
   }
 
   /**
@@ -85,7 +90,7 @@ public final class RenderRequest {
    */
   public RenderRequest clock(Clock newClock) {
     return new RenderRequest(source, sourceName, includeResolver, limits, Objects.requireNonNull(newClock, "clock"),
-        builtInFontMetrics);
+        builtInFontMetrics, budget, idPrefix);
   }
 
   /**
@@ -107,7 +112,25 @@ public final class RenderRequest {
    * budget of the {@link Limits} is wall-clock time, so equal limits can still end one run in a timeout and not another.
    */
   public RenderRequest builtInFontMetrics(boolean enabled) {
-    return new RenderRequest(source, sourceName, includeResolver, limits, clock, enabled);
+    return new RenderRequest(source, sourceName, includeResolver, limits, clock, enabled, budget, idPrefix);
+  }
+
+  /**
+   * A total time budget this request shares with others (decision 1441), replacing the renderer's: the render stops when
+   * it runs out, whatever is left of {@link Limits#layoutBudget()}. See {@link RenderBudget}.
+   */
+  public RenderRequest budget(RenderBudget newBudget) {
+    return new RenderRequest(source, sourceName, includeResolver, limits, clock, builtInFontMetrics,
+        Objects.requireNonNull(newBudget, "budget"), idPrefix);
+  }
+
+  /**
+   * How the ids in this request's images are prefixed (decision 1442), replacing the renderer's setting. The default is
+   * {@link IdPrefix#off()}: ids as the reference tool writes them, the same in every image.
+   */
+  public RenderRequest idPrefix(IdPrefix prefix) {
+    return new RenderRequest(source, sourceName, includeResolver, limits, clock, builtInFontMetrics, budget,
+        Objects.requireNonNull(prefix, "prefix"));
   }
 
   public String source() {
@@ -131,6 +154,16 @@ public final class RenderRequest {
   /** The request's own clock, or null to use the renderer's. */
   public Clock clock() {
     return clock;
+  }
+
+  /** The request's own total time budget, or null to use the renderer's (which may be none). */
+  public RenderBudget budget() {
+    return budget;
+  }
+
+  /** The request's own id prefix setting, or null to use the renderer's. */
+  public IdPrefix idPrefix() {
+    return idPrefix;
   }
 
   /** True when the request is measured with the built-in font tables ({@link #builtInFontMetrics(boolean)}). */

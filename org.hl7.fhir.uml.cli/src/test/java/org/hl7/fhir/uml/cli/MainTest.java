@@ -278,13 +278,15 @@ class MainTest {
   }
 
   @Test
-  void aDeviceNameIsRefusedOnEveryHost(@TempDir Path dir) throws IOException {
-    // C14
+  void aDeviceNameIsRenamedOnEveryHost(@TempDir Path dir) throws IOException {
+    // C14; the library makes the name portable since decision 1440, and the writer's own check stays (below)
     Path out = dir.resolve("out");
     CliFiles.Outcome r = render(dir, out, source(dir, "one.puml", "con"));
-    assertEquals(List.of("one.puml: error: cannot write con.svg: con.svg is a device name on Windows"), r.lines());
-    assertEquals(1, r.status());
-    assertEquals(List.of(), listing(out));
+    assertEquals(List.of("one.puml:1: warning: The image name \"con\" is not allowed as a file name on every "
+        + "platform; the image is named \"con_.svg\""), r.lines());
+    assertEquals(0, r.status());
+    assertEquals(List.of("con_.svg"), listing(out));
+    assertEquals("con.svg is a device name on Windows", ImageWriter.checkName(out, "con.svg"));
   }
 
   @Test

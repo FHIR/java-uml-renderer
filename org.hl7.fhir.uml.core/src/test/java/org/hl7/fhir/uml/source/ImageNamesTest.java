@@ -24,8 +24,10 @@
 package org.hl7.fhir.uml.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,8 +95,8 @@ class ImageNamesTest {
     assertEquals("a", ImageNames.fromDeclared("a.png"));
     assertEquals("a.txt", ImageNames.fromDeclared("a.txt"));
     assertEquals("a.svg", ImageNames.fromDeclared("a.svg.svg"), "only one suffix is dropped");
-    assertEquals("UseCase 1: ePRO", ImageNames.fromDeclared("UseCase 1: ePRO"));
-    assertEquals("con", ImageNames.fromDeclared("con"), "the library refuses no name");
+    assertEquals("UseCase 1_ ePRO", ImageNames.fromDeclared("UseCase 1: ePRO"), "a colon is not portable (1440)");
+    assertEquals("con_", ImageNames.fromDeclared("con"), "a device name gets an underscore (1440)");
     assertNull(ImageNames.fromDeclared(""));
     assertNull(ImageNames.fromDeclared("  "));
     assertNull(ImageNames.fromDeclared(".."));
@@ -137,13 +139,13 @@ class ImageNamesTest {
     assertEquals("d_x", ImageNames.fromDeclared("C:\\d\\x"));
     assertEquals("x", ImageNames.fromDeclared("C:\\x"));
     assertEquals("diagrams_flow", ImageNames.fromDeclared("c:/diagrams/flow"));
-    assertEquals("C:x", ImageNames.fromDeclared("C:x"), "a bare drive with a name is the file part");
-    assertEquals("C:", ImageNames.fromDeclared("C:"));
-    assertEquals("C:", ImageNames.fromDeclared("C:.svg"));
-    assertEquals("C:_x", ImageNames.fromDeclared("/C:/x"), "not at the very start of the name");
-    assertEquals("a_C:_x", ImageNames.fromDeclared("a/C:/x"));
-    assertEquals("CD:_x", ImageNames.fromDeclared("CD:/x"), "two letters are not a drive");
-    assertEquals("1:_x", ImageNames.fromDeclared("1:/x"), "a digit is not a drive");
+    assertEquals("C_x", ImageNames.fromDeclared("C:x"), "a bare drive with a name is the file part");
+    assertEquals("C_", ImageNames.fromDeclared("C:"));
+    assertEquals("C_", ImageNames.fromDeclared("C:.svg"));
+    assertEquals("C__x", ImageNames.fromDeclared("/C:/x"), "not at the very start of the name");
+    assertEquals("a_C__x", ImageNames.fromDeclared("a/C:/x"));
+    assertEquals("CD__x", ImageNames.fromDeclared("CD:/x"), "two letters are not a drive");
+    assertEquals("1__x", ImageNames.fromDeclared("1:/x"), "a digit is not a drive");
   }
 
   @Test
@@ -192,5 +194,42 @@ class ImageNamesTest {
     assertEquals("c", ImageNames.stem("a\\b\\c.plantuml"));
     assertEquals("flow_001.svg", ImageNames.fileName("flow", 1));
     assertEquals("flow_123.svg", ImageNames.fileName("flow", 123));
+  }
+
+  @Test
+  void portableReplacesWhatSomePlatformForbids() {
+    assertEquals("a_b_c_d_e_f_g_h_i", ImageNames.portable("a<b>c:d\"e/f\\g|h?i"));
+    assertEquals("a_b", ImageNames.portable("a*b"));
+    assertEquals("_x_y_", ImageNames.portable("\u0000x\u001fy\u007f"), "NUL and other control characters");
+    assertEquals("a_b", ImageNames.portable("a\ud800b"), "an unpaired surrogate");
+    assertEquals("a\ud83d\ude00b", ImageNames.portable("a\ud83d\ude00b"), "a surrogate pair is kept");
+    assertEquals("Paketabh\u00e4ngigkeiten", ImageNames.portable("Paketabh\u00e4ngigkeiten"), "letters are kept");
+    assertEquals("name. ", ImageNames.portable("name. "), "the name is followed by .svg, so a trailing dot is kept");
+  }
+
+  @Test
+  void portableMarksWindowsDeviceNames() {
+    for (String device : List.of("CON", "con", "PRN", "AUX", "NUL", "nul", "COM1", "LPT9", "COM\u00b9", "CONIN$",
+        "CONOUT$")) {
+      assertEquals(device + "_", ImageNames.portable(device), device);
+    }
+    assertEquals("con_.txt", ImageNames.portable("con.txt"), "the part before the first dot decides");
+    assertEquals("con_ ", ImageNames.portable("con "), "trailing spaces are ignored");
+    assertEquals("console", ImageNames.portable("console"));
+    assertEquals("COM10", ImageNames.portable("COM10"));
+    assertEquals("a_con", ImageNames.portable("a_con"));
+  }
+
+  @Test
+  void theStemIsPortableToo() {
+    assertEquals("a_b", ImageNames.stem("dir/a:b.puml"));
+    assertEquals("nul_", ImageNames.stem("nul.puml"));
+  }
+
+  @Test
+  void aNameIsTooLongPastTwoHundredFiftyFiveUtf8Bytes() {
+    assertFalse(ImageNames.tooLong("a".repeat(251) + ".svg"));
+    assertTrue(ImageNames.tooLong("a".repeat(252) + ".svg"));
+    assertTrue(ImageNames.tooLong("\u00e9".repeat(126) + ".svg"), "two bytes each in UTF-8");
   }
 }

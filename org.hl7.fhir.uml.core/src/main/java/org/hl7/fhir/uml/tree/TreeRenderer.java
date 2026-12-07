@@ -128,7 +128,7 @@ public final class TreeRenderer {
       FurnitureResult fr = FurnitureComposer.compose(d.kind().svgType(), body, cmd, settings, style,
           measurer, treeMetrics(d));
       DisplayList list = withBackgroundRect(fr.list(), ts.rootBackground(), settings);
-      SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
       if (doc.text().length() > limits.maxOutputChars()) {
         issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
             + " characters)"));

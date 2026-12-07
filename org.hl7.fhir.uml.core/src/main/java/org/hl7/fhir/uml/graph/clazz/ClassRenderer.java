@@ -153,7 +153,7 @@ public final class ClassRenderer {
         return budgetExceeded(file, line);
       }
       DisplayList list = withBackgroundRect(fr.list(), settings);
-      SvgDocument doc = SvgWriter.write(list, fr.options(""));
+      SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
       // nothing finished after the deadline is returned, an image or the size error (decisions 1394, 1400)
       if (ClassScene.passed(deadline)) {
         return budgetExceeded(file, line);
@@ -197,7 +197,7 @@ public final class ClassRenderer {
    * drawing (decision 1394).
    */
   private static Result budgetExceeded(String file, int line) {
-    return new Result("", List.of(Issue.error(file, line, "The layout time budget was exceeded")));
+    return new Result("", List.of(Issue.budgetExceeded(file, line)));
   }
 
   /** Banner line height: one 10 px monospace line. */

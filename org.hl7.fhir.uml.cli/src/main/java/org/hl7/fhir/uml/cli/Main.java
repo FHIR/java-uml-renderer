@@ -38,8 +38,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import org.hl7.fhir.uml.IdPrefix;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.RenderBudget;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.RenderedImage;
@@ -61,7 +63,12 @@ import org.hl7.fhir.uml.source.SourceText;
  * option for each {@link Limits} setting, named after it ({@code --max-id-chars <n>}, {@code --layout-budget
  * <duration>}, ...). Without them each file gets the library's default request.
  *
- * Issues go to standard error as {@code file:line: severity: message}. Exit status: 0 when every file rendered without
+ * {@code --total-budget <duration>} bounds all files of the run together, {@code --id-prefix off|auto|<prefix>} sets
+ * how image ids are prefixed. Without {@code --clock}, a {@code SOURCE_DATE_EPOCH} environment variable (whole seconds
+ * since 1970, the reproducible-builds convention) fixes the instant {@code %date()} prints.
+ *
+ * Issues go to standard error as {@code file:line: severity: message}, with paths under the folder the command started
+ * in written relative to it. Exit status: 0 when every file rendered without
  * an error, 1 when any issue is an error or a file could not be read or written, 2 for a usage error. Includes are
  * resolved relative to the including file and confined to the folder of the file given on the command line.
  *
@@ -89,6 +96,16 @@ public final class Main {
 
   /** {@link #run(String[], PrintStream, PrintStream)} with the image writer's file operations passed in (tests). */
   static int run(String[] args, PrintStream out, PrintStream err, FileOperations fileOperations) {
+    return run(args, out, err, fileOperations, System.getenv(), Path.of(""));
+  }
+
+  /**
+   * {@link #run(String[], PrintStream, PrintStream, FileOperations)} with the environment and the start folder passed in
+   * (tests). Diagnostics write paths under {@code start} relative to it (decision 1440).
+   */
+  static int run(String[] args, PrintStream out, PrintStream rawErr, FileOperations fileOperations,
+      Map<String, String> env, Path start) {
+    PrintStream err = new RelativePaths(start).around(rawErr);
     if (args.length == 0 || args[0].equals("-h") || args[0].equals("--help") || args[0].equals("help")) {
       (args.length == 0 ? err : out).println(USAGE);
       return args.length == 0 ? 2 : 0;
@@ -112,7 +129,30 @@ public final class Main {
       err.println(USAGE);
       return 2;
     }
+    String epoch = parsed.settings().clock == null ? env.get(SOURCE_DATE_EPOCH) : null;
+    if (epoch != null) {
+      Instant instant = parseEpoch(epoch);
+      if (instant == null) {
+        err.println(SOURCE_DATE_EPOCH + " needs whole seconds since 1970-01-01T00:00:00Z, up to the year 9999, not '"
+            + epoch + "'");
+        return 2;
+      }
+      parsed.settings().clock = Clock.fixed(instant, ZoneOffset.UTC);
+    }
     return render(parsed.files(), parsed.outDir(), parsed.settings(), err, fileOperations);
+  }
+
+  /** The reproducible-builds variable that fixes the build's time when {@code --clock} is not given (decision 1441). */
+  static final String SOURCE_DATE_EPOCH = "SOURCE_DATE_EPOCH";
+
+  /** The instant of a {@code SOURCE_DATE_EPOCH} value: decimal digits, at most {@link #LATEST_CLOCK}; else null. */
+  static Instant parseEpoch(String value) {
+    String d = digits(value.strip());
+    if (d == null || d.length() > 12) {
+      return null;
+    }
+    Instant instant = Instant.ofEpochSecond(Long.parseLong(d));
+    return instant.isAfter(LATEST_CLOCK) ? null : instant;
   }
 
   /** The arguments of {@code render}, or the usage error (then the other components are not to be used). */
@@ -135,7 +175,8 @@ public final class Main {
         }
       } else if (a.equals("--built-in-font-metrics")) {
         settings.builtInFontMetrics = true;
-      } else if (a.equals("--clock") || LIMIT_OPTIONS.containsKey(a)) {
+      } else if (a.equals("--clock") || a.equals("--total-budget") || a.equals("--id-prefix")
+          || LIMIT_OPTIONS.containsKey(a)) {
         if (i + 1 >= args.length) {
           error = a + " needs " + valueOf(a);
         } else {
@@ -158,6 +199,8 @@ public final class Main {
 
   private static final String CLOCK_VALUE = "an ISO-8601 instant in the years 1583 to 9999, such as 2026-01-01T00:00:00Z";
   private static final String COUNT_VALUE = "a positive whole number up to 2147483647";
+  private static final String ID_PREFIX_VALUE = "off, auto, or a prefix of ASCII letters, digits, _ and - that starts "
+      + "with a letter or _";
   private static final String DURATION_VALUE = "a positive duration such as 500ms, 10s, 2m or PT1M30S";
 
   /**
@@ -173,6 +216,12 @@ public final class Main {
   private static String valueOf(String option) {
     if (option.equals("--clock")) {
       return CLOCK_VALUE;
+    }
+    if (option.equals("--id-prefix")) {
+      return ID_PREFIX_VALUE;
+    }
+    if (option.equals("--total-budget")) {
+      return DURATION_VALUE;
     }
     return LIMIT_OPTIONS.get(option).withCount() != null ? COUNT_VALUE : DURATION_VALUE;
   }
@@ -225,9 +274,20 @@ public final class Main {
     boolean builtInFontMetrics;
     Clock clock;
     Limits limits;
+    /** {@code --total-budget}: one budget for the whole run, started when rendering starts (decision 1441). */
+    Duration totalBudget;
+    IdPrefix idPrefix;
 
     /** Sets a valued option; false when the value is not valid for it. */
     boolean set(String option, String value) {
+      if (option.equals("--total-budget")) {
+        totalBudget = parseDuration(value);
+        return totalBudget != null;
+      }
+      if (option.equals("--id-prefix")) {
+        idPrefix = parseIdPrefix(value);
+        return idPrefix != null;
+      }
       if (option.equals("--clock")) {
         Instant instant = parseInstant(value);
         if (instant != null) {
@@ -252,8 +312,14 @@ public final class Main {
     }
 
     /** The library request for one file: the default request when no option was given. */
-    RenderRequest request(String text, String name) {
+    RenderRequest request(String text, String name, RenderBudget budget) {
       RenderRequest request = RenderRequest.of(text).sourceName(name);
+      if (budget != null) {
+        request = request.budget(budget);
+      }
+      if (idPrefix != null) {
+        request = request.idPrefix(idPrefix);
+      }
       if (limits != null) {
         request = request.limits(limits);
       }
@@ -264,6 +330,21 @@ public final class Main {
         request = request.builtInFontMetrics(true);
       }
       return request;
+    }
+  }
+
+  /** {@code off}, {@code auto} or a valid {@link IdPrefix#of prefix}; null otherwise. */
+  static IdPrefix parseIdPrefix(String value) {
+    if (value.equals("off")) {
+      return IdPrefix.off();
+    }
+    if (value.equals("auto")) {
+      return IdPrefix.auto();
+    }
+    try {
+      return IdPrefix.of(value);
+    } catch (IllegalArgumentException e) {
+      return null;
     }
   }
 
@@ -344,6 +425,7 @@ public final class Main {
       return 1;
     }
     ImageWriter writer = new ImageWriter(outDir, fileOperations, err);
+    RenderBudget budget = settings.totalBudget == null ? null : RenderBudget.startingNow(settings.totalBudget);
     for (InputFile input : files) {
       Path file = input.path();
       String argument = input.argument();
@@ -358,7 +440,7 @@ public final class Main {
       Path root = file.toAbsolutePath().normalize().getParent();
       String name = file.getFileName().toString();
       UmlRenderer renderer = UmlRenderer.builder().includeResolver(new FolderIncludeResolver(root)).build();
-      RenderResult result = renderer.render(settings.request(text, name));
+      RenderResult result = renderer.render(settings.request(text, name, budget));
       // each image's write error or warnings right after it, then the file's library issues (spec 8.4)
       for (RenderedImage image : result.images()) {
         if (!writer.write(argument, file, image.name(), image.bytes())) {
@@ -393,7 +475,10 @@ public final class Main {
     option(b, "-o, --output <dir>", "write the SVG files to dir (default: the current directory)");
     option(b, "--built-in-font-metrics", "measure text with the bundled font tables, not the host's fonts");
     option(b, "--clock <instant>", "the instant %date() prints, ISO-8601, years 1583 to 9999, shown in");
-    option(b, "", "UTC, e.g. 2026-01-01T00:00:00Z (default: the system clock)");
+    option(b, "", "UTC, e.g. 2026-01-01T00:00:00Z (default: SOURCE_DATE_EPOCH when it is");
+    option(b, "", "set, in whole seconds since 1970, else the system clock)");
+    option(b, "--total-budget <duration>", "wall-clock time for all files of the run together (default: none)");
+    option(b, "--id-prefix <mode>", "off (default), auto (from each image's name) or a prefix for every id");
     b.append("\n");
     b.append("Limits (default in brackets). See the user guide's error model for how each limit applies.\n");
     for (LimitOption o : LIMIT_OPTIONS.values()) {

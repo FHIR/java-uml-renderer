@@ -102,7 +102,7 @@ class MainOptionsTest {
     System.arraycopy(args, 0, all, 1, args.length);
     Main.Parsed parsed = Main.parseRender(all);
     assertNull(parsed.error());
-    return parsed.settings().request("text", "name.puml");
+    return parsed.settings().request("text", "name.puml", null);
   }
 
   @Test
@@ -176,11 +176,15 @@ class MainOptionsTest {
   }
 
   @Test
-  void jsonAndYamlBlocksDrawOverTheWholeSourceLayoutBudget(@TempDir Path dir) throws IOException {
+  void jsonAndYamlBlocksStopAtTheirOwnLayoutBudget(@TempDir Path dir) throws IOException {
+    // decision 1441: a data block has a budget of its own from its start, and it is now a hard limit
     for (String source : List.of("@startjson\n{\"a\": 1}\n@endjson\n", "@startyaml\na: 1\n@endyaml\n")) {
-      String timed = new String(renderWith(dir, "data.puml", source, "--layout-budget", "PT0.000000001S"),
-          StandardCharsets.UTF_8);
-      assertFalse(timed.replace('\u00A0', ' ').contains("cannot be parsed as"), timed);
+      Path file = Files.writeString(dir.resolve("data.puml"), source);
+      Path out = dir.resolve("out");
+      Outcome r = run("render", file.toString(), "--layout-budget", "PT0.000000001S", "-o", out.toString());
+      assertEquals(1, r.status(), r.err());
+      assertTrue(r.err().contains("data.puml:1: error: The layout time budget was exceeded"), r.err());
+      assertFalse(Files.exists(out.resolve("data.svg")));
     }
   }
 

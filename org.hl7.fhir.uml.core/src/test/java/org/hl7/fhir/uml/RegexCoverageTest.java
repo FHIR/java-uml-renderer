@@ -86,7 +86,7 @@ class RegexCoverageTest {
     }, () -> UmlRenderer.builder().build().render(RenderRequest.of(source).sourceName("regex.puml")));
     assertTrue(expired.get());
     assertTrue(result.images().isEmpty());
-    assertEquals(List.of(Issue.error("regex.puml", 2, "The layout time budget was exceeded")), result.issues());
+    assertEquals(List.of(Issue.budgetExceeded("regex.puml", 2)), result.issues());
   }
 
   @Test

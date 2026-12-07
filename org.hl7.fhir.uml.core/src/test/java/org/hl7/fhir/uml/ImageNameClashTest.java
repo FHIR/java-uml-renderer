@@ -245,12 +245,12 @@ class ImageNameClashTest {
   }
 
   private static Issue repeat(int line, String name, int earlierLine) {
-    return Issue.warning("case.puml", line, "The image name \"" + name
+    return Issue.warning(Issue.Code.IMAGE_NAME_REUSED, "case.puml", line, "The image name \"" + name
         + "\" is used again; the image from the block at line " + earlierLine + " is replaced");
   }
 
   private static Issue caseWarning(int line, String name, String earlier, int earlierLine) {
-    return Issue.warning("case.puml", line, "The image name \"" + name + "\" equals \"" + earlier
+    return Issue.warning(Issue.Code.IMAGE_NAME_REUSED, "case.puml", line, "The image name \"" + name + "\" equals \"" + earlier
         + "\" ignoring case and Unicode normalisation; the image from the block at line " + earlierLine
         + " is replaced");
   }

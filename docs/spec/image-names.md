@@ -406,14 +406,19 @@ the stem, 4.3) or the block's **flat name**, which numbering then uses as its ba
      start with a separator) is a drive, one ASCII letter and `:` as in `C:`, it is dropped;
    - empty segments (from a leading separator, `\\server`, or repeated separators) and `.` segments are dropped;
    - a `..` segment removes the nearest kept segment before it, or is dropped if there is none.
-6. In every remaining segment, control characters become `_`, as today. No other character changes.
-7. The flat name is the kept folder segments followed by the file part, joined with `_`.
+6. (Replaced by decision 1440; it read "In every remaining segment, control characters become `_`. No other
+   character changes.")
+7. The flat name is the kept folder segments followed by the file part, joined with `_`, made portable
+   (`ImageNames.portable`, decision 1440): each control character, each of `< > : " / \ | ? *` and each unpaired
+   surrogate becomes `_`, and a Windows device name before the first dot gets a `_` after it. The source stem is made
+   portable the same way. A changed name is reported with a warning (`IMAGE_NAME_CHANGED`), and a file name longer than
+   255 bytes in UTF-8 is an error (`IMAGE_NAME_TOO_LONG`).
 
 So `a/x` gives `a_x`, `a/x` with two pages gives `a_x.svg` and `a_x_001.svg`, `C:\diagrams\flow` gives
-`diagrams_flow`, and a name without a separator is unchanged (`flow`, and `x.png` gives `x`). A drive is recognised
-only at the very start of the name, as in a Windows path, and only as a folder segment. So a bare `C:` stays `C:`
-(`C:.svg`), `C:x` stays `C:x`, `/C:/x` gives `C:_x` and `a/C:/x`
-gives `a_C:_x`. The flat name depends only on the declared name, never on other blocks or files. The source stem
+`diagrams_flow`, and a name without a separator and without a forbidden character is unchanged (`flow`, and `x.png`
+gives `x`). A drive is recognised only at the very start of the name, as in a Windows path, and only as a folder
+segment. So a bare `C:` gives `C_` (`C_.svg`), `C:x` gives `C_x`, `/C:/x` gives `C__x` and `a/C:/x` gives `a_C__x`
+(before decision 1440 the `:` was kept). The flat name depends only on the declared name, never on other blocks or files. The source stem
 (`ImageNames.stem`) is not affected: a source file's own folder is never part of a name.
 
 Why each step:
@@ -430,11 +435,11 @@ Why each step:
   segment. It can hold a `:` (`C:x`, `C:_x`), which on Windows would read as a drive. The library writes no files.
   The CLI's name check (8.4) refuses such a name on Windows, because the name, parsed alone, has a root. Whether the
   oracle writes `./x` to the same file as `x` is a prediction; `SRC-12-dot-folder-same-name` (8.6) tests it.
-- **No other character is replaced.** Corpus sources declare names such as `"UseCase 1: ePRO Collection"`, which the
-  command line writes unchanged and IG pages include by that name. Replacing `:` and the other characters Windows
-  forbids (`< > " | ? *`) would rename those images. The library returns such names. The CLI refuses to write a name
-  that its host cannot store as one plain file name in the output folder, and refuses Windows device names on every
-  host (8.4).
+- **Portable names (decision 1440, replacing "No other character is replaced").** Corpus sources declare names such
+  as `"UseCase 1: ePRO Collection"`, which PlantUML's command line writes unchanged on macOS and Linux and IG pages
+  include by that name. The owners decided that names must be safe on every platform, so the `:` and the other
+  characters Windows forbids become `_`, and such images are renamed, with a warning that names the new file. The
+  CLI's own check (8.4) stays as a second line of defence.
 - **Written names keep their Unicode form.** Only the comparison key normalises it (8.2).
 
 ### 8.2 One name space, compared ignoring case

@@ -35,9 +35,13 @@ The source text is UTF-8 (a byte-order mark is dropped) with any line endings (S
 | Pages of a named block | Use the declared name with no suffix on the first page, followed by `_001`, `_002`, and so on. Each additional page advances the shared counter by one (SRC-04). |
 | A complete block that fails | Counts as one image for numbering. If the middle of three unnamed blocks fails, the images are `flow.svg` and `flow_002.svg`. A failing named block leaves the shared counter where it was (ERR-06). |
 
-Control characters in a name become underscores. No other character is changed: `@startuml UseCase 1: ePRO` gives
-`UseCase 1: ePRO.svg`, which the library returns as it is (the CLI refuses some names, see
-[Writing the files](#writing-the-files)). With the Java API the source name is `RenderRequest.sourceName(...)`
+Names are made safe as file names on every platform. Each control character (NUL included) and each of
+`< > : " / \ | ? *` becomes `_`, so `@startuml UseCase 1: ePRO` gives `UseCase 1_ ePRO.svg`. A Windows device name
+(`CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9`, `CONIN$`, `CONOUT$`, compared before the first dot,
+ignoring case and trailing spaces) gets a `_` after it: `@startuml con` gives `con_.svg`. Each changed name is reported
+with a warning (code `IMAGE_NAME_CHANGED`) that gives the name as declared and as written. A page that includes the
+image by its old name has to use the new one. Letters of every script, spaces and dots are kept. A file name longer
+than 255 bytes in UTF-8 is an error (code `IMAGE_NAME_TOO_LONG`), and the block has no image. With the Java API the source name is `RenderRequest.sourceName(...)`
 (default `diagram.puml`); the CLI uses the file name.
 
 ```plantuml
@@ -149,8 +153,8 @@ The CLI refuses to write, as an error with exit status 1 that does not stop the 
 
 | Name | Error |
 |-|-|
-| A Windows device name, on every host: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9` (also with `¹`, `²`, `³`), `CONIN$`, `CONOUT$`, compared before the first dot, ignoring case and trailing spaces | `con.svg is a device name on Windows` |
-| A name the host cannot store as one plain file name in the output folder (on Windows, `UseCase 1: ePRO.svg` or `C:x.svg`; anywhere, a name holding NUL) | the host's reason, or `<path> is not a plain file name in <folder>` |
+| A Windows device name, on every host: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9` (also with `¹`, `²`, `³`), `CONIN$`, `CONOUT$`, compared before the first dot, ignoring case and trailing spaces. The library never returns one; the check stays as a second line of defence | `con.svg is a device name on Windows` |
+| A name the host cannot store as one plain file name in the output folder. The library's names avoid the characters any platform forbids; the check stays as a second line of defence | the host's reason, or `<path> is not a plain file name in <folder>` |
 | A name at which the output folder holds a directory or another non-file | `<path> is a directory`, or `<path> is not a regular file` |
 | An earlier spelling this run wrote that has since been changed by someone else | `<path> was changed after this run wrote it` |
 

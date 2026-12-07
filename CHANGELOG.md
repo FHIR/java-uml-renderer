@@ -33,7 +33,21 @@ No version has been released yet. The current development version is `0.1.0-SNAP
   clean-room analysis in `docs/handover/`; font-metrics sidecars and font evidence on test failures; and cross-host
   corpus runs on Linux and Windows with committed per-host baselines.
 
+- **External review hardening:** `Issue.code()`, a stable kind for each issue (an image generated more than once, a
+  changed or too-long image name, time budgets, internal errors); `RenderBudget`, a total time budget shared by many
+  renders (CLI `--total-budget`); `IdPrefix`, optional prefixes that make each image's ids unique (`off`, `auto`, or
+  a value; CLI `--id-prefix`); the CLI reads `SOURCE_DATE_EPOCH` when `--clock` is not given; a user guide page on
+  hosting the renderer.
+
 ### Changed
+
+- Image names are portable: characters that some platform forbids in file names (such as `:`) become `_`, and Windows
+  device names get a `_`, with a warning; names longer than 255 UTF-8 bytes are an error. **Images whose declared
+  name held such a character are renamed** (`UseCase 1: ePRO` is now `UseCase 1_ ePRO.svg`).
+- An `OutOfMemoryError` during a render is no longer turned into an issue; it reaches the caller.
+- JSON and YAML blocks stop at their own layout budget instead of only bounding each step separately.
+- Raw SVG attribute values are checked against a safe alphabet before they are written.
+- The CLI writes paths under its start folder relative to it in diagnostics.
 
 - The repository moved from a personal account to the [FHIR organisation](https://github.com/FHIR/java-uml-renderer).
 - CI uses the current GitHub Actions releases, pinned to commit SHAs, with Dependabot proposing updates. Test failures

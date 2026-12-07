@@ -214,7 +214,7 @@ public final class ActivityRenderer {
     FurnitureResult fr = FurnitureComposer.compose("ACTIVITY", body, commands, settings, style, measurer,
         cut > 0 ? FurnitureMetrics.ACTIVITY.withTitleRaise(cut) : FurnitureMetrics.ACTIVITY);
     DisplayList list = withBackgroundRect(fr.list(), settings);
-    SvgDocument doc = SvgWriter.write(list, fr.options(""));
+    SvgDocument doc = SvgWriter.write(list, fr.options(org.hl7.fhir.uml.svg.IdScope.prefix(0)));
     if (limits != null && doc.text().length() > limits.maxOutputChars()) {
       issues.add(Issue.error(file, 0, "the drawing is too large (more than " + limits.maxOutputChars()
           + " characters)"));
@@ -228,7 +228,7 @@ public final class ActivityRenderer {
     String file = pre.block() == null ? "" : pre.block().file();
     int line = pre.block() == null ? 0 : pre.block().startLine();
     return new Result(ActivityParser.Outcome.ERROR, List.of(),
-        List.of(Issue.error(file, line, "The layout time budget was exceeded")), true);
+        List.of(Issue.budgetExceeded(file, line)), true);
   }
 
   /** A page colour other than the default white is also drawn as a rectangle over the whole canvas. */

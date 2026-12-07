@@ -30,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.IntFunction;
 import org.hl7.fhir.uml.activity.ActivityParser;
 import org.hl7.fhir.uml.activity.ActivityRenderer;
 import org.hl7.fhir.uml.data.DataRenderer;
@@ -57,6 +58,7 @@ import org.hl7.fhir.uml.sequence.SequenceRenderer;
 import org.hl7.fhir.uml.source.BlockSplitter;
 import org.hl7.fhir.uml.source.ImageNames;
 import org.hl7.fhir.uml.source.SourceBlock;
+import org.hl7.fhir.uml.svg.IdScope;
 import org.hl7.fhir.uml.style.Themes;
 import org.hl7.fhir.uml.text.BuiltInTextMeasurer;
 import org.hl7.fhir.uml.text.JdkTextMeasurer;
@@ -85,11 +87,15 @@ public final class UmlRenderer {
    */
   private final TextMeasurer measurer;
   private final Clock clock;
+  private final RenderBudget budget;
+  private final IdPrefix idPrefix;
   private final Object defaultLock;
   private volatile TextMeasurer jdkDefault;
 
   private UmlRenderer(Builder b) {
     this.clock = b.clock == null ? Clock.systemUTC() : b.clock;
+    this.budget = b.budget;
+    this.idPrefix = b.idPrefix == null ? IdPrefix.off() : b.idPrefix;
     this.includeResolver = b.includeResolver == null ? IncludeResolver.none() : b.includeResolver;
     this.limits = b.limits == null ? Limits.defaults() : b.limits;
     this.measurer = b.measurer;
@@ -99,6 +105,8 @@ public final class UmlRenderer {
   /** The renderer of one request: {@code base}'s settings with the measurer selected for the request. */
   private UmlRenderer(UmlRenderer base, TextMeasurer selected) {
     this.clock = base.clock;
+    this.budget = base.budget;
+    this.idPrefix = base.idPrefix;
     this.includeResolver = base.includeResolver;
     this.limits = base.limits;
     this.measurer = selected;
@@ -137,8 +145,28 @@ public final class UmlRenderer {
     private Limits limits;
     private TextMeasurer measurer;
     private Clock clock;
+    private RenderBudget budget;
+    private IdPrefix idPrefix;
 
     private Builder() {
+    }
+
+    /**
+     * A total time budget every render of this renderer shares (decision 1441); a request may replace it with
+     * {@link RenderRequest#budget}. The default is none: each render is bounded by its {@link Limits} alone.
+     */
+    public Builder budget(RenderBudget newBudget) {
+      this.budget = Objects.requireNonNull(newBudget, "budget");
+      return this;
+    }
+
+    /**
+     * How image ids are prefixed (decision 1442); the default is {@link IdPrefix#off()}. A request may replace it with
+     * {@link RenderRequest#idPrefix}.
+     */
+    public Builder idPrefix(IdPrefix prefix) {
+      this.idPrefix = Objects.requireNonNull(prefix, "prefix");
+      return this;
     }
 
     /** Where {@code !include} looks files up; the caller decides what is reachable. */
@@ -180,62 +208,138 @@ public final class UmlRenderer {
   public RenderResult render(RenderRequest request) {
     Objects.requireNonNull(request, "request");
     // Request setup may load font metrics, even when called from another render's include resolver.
-    return Regex.within(LayoutClock.NO_DEADLINE, () -> renderRequest(request));
+    // so is the cap: a render from another render's include resolver has its own deadlines and budget (decision 1441)
+    return LayoutClock.uncapped(() -> Regex.within(LayoutClock.NO_DEADLINE, () -> renderRequest(request)));
   }
 
   private RenderResult renderRequest(RenderRequest request) {
     Map<String, BlockImage> images = new LinkedHashMap<>();
     List<Issue> issues = new ArrayList<>();
     String name = request.sourceName();
+    RenderBudget total = request.budget() == null ? budget : request.budget();
+    if (total != null && total.exhausted()) {
+      issues.add(totalExceeded(name, 0));
+      return new RenderResult(List.of(), issues);
+    }
     try {
       Limits lim = request.limits() == null ? limits : request.limits();
       IncludeResolver resolver = request.includeResolver() == null ? includeResolver : request.includeResolver();
       Clock c = request.clock() == null ? clock : request.clock();
+      IdPrefix ids = request.idPrefix() == null ? idPrefix : request.idPrefix();
       // the request's measurer is chosen inside the error boundary: a bad built-in resource is an internal error
       TextMeasurer m = request.builtInFontMetrics() ? BuiltInTextMeasurer.instance() : configuredMeasurer();
       UmlRenderer target = m == measurer ? this : new UmlRenderer(this, m);
       java.time.Instant now = c.instant();
       long start = LayoutClock.nanoTime();
-      Regex.within(start + LayoutClock.nanos(lim.layoutBudget()),
-          () -> target.renderAll(request.source(), name, lim, resolver, now, start, images, issues));
-    } catch (Regex.Expired e) {
-      issues.add(Issue.error(name, 0, e.getMessage()));
-    } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
-      issues.add(Issue.error(name, 0, internal(t)));
+      // the total budget caps every deadline of this render, the data blocks' and the regex scans' included (1441)
+      LayoutClock.capped(total == null ? LayoutClock.NO_DEADLINE : total.deadline(), () -> {
+        Regex.within(start + LayoutClock.nanos(lim.layoutBudget()),
+            () -> target.renderAll(request.source(), name, lim, resolver, now, start, ids, images, issues));
+        return null;
+      });
+    } catch (Regex.Expired | LayoutClock.Expired e) {
+      issues.add(Issue.budgetExceeded(name, 0));
+    } catch (Exception | StackOverflowError | LinkageError t) {
+      // OutOfMemoryError (like every other VirtualMachineError but a stack overflow) is not caught: in a host's JVM it
+      // may have left other state damaged, and the host must see it (decision 1441)
+      issues.add(Issue.error(Issue.Code.INTERNAL_ERROR, name, 0, internal(t)));
     }
-    return new RenderResult(images.values().stream().map(BlockImage::image).toList(), issues);
+    return new RenderResult(images.values().stream().map(BlockImage::image).toList(), coded(issues, total));
+  }
+
+  /** The error of a render stopped by the total budget ({@link Issue.Code#TOTAL_TIME_BUDGET_EXCEEDED}). */
+  private static Issue totalExceeded(String file, int line) {
+    return Issue.error(Issue.Code.TOTAL_TIME_BUDGET_EXCEEDED, file, line, "The total time budget was exceeded");
+  }
+
+  /**
+   * The issues with their codes: a time budget error from any part of the renderer has
+   * {@link Issue.Code#TIME_BUDGET_EXCEEDED}, an internal error from any part {@link Issue.Code#INTERNAL_ERROR}, and once the total budget has run out it is the total budget's error
+   * instead (decisions 1440, 1441).
+   */
+  private static List<Issue> coded(List<Issue> issues, RenderBudget total) {
+    boolean totalOut = total != null && total.exhausted();
+    List<Issue> out = new ArrayList<>(issues.size());
+    for (Issue i : issues) {
+      Issue.Code code = i.code();
+      if (code == Issue.Code.GENERAL && i.isError() && (i.message().equals(Issue.BUDGET_EXCEEDED)
+          || i.message().startsWith("The macros ran for longer than the time budget"))) {
+        code = Issue.Code.TIME_BUDGET_EXCEEDED;
+      }
+      if (code == Issue.Code.GENERAL && i.isError() && i.message().regionMatches(true, 0, "internal error", 0, 14)) {
+        code = Issue.Code.INTERNAL_ERROR;
+      }
+      if (code == Issue.Code.TIME_BUDGET_EXCEEDED && totalOut) {
+        out.add(totalExceeded(i.file(), i.line()));
+      } else {
+        out.add(code == i.code() ? i : i.with(i.severity(), i.message(), code));
+      }
+    }
+    return out;
   }
 
   private record BlockImage(RenderedImage image, int startLine) {
   }
 
   private void renderAll(String text, String name, Limits lim, IncludeResolver resolver, java.time.Instant now, long start,
-      Map<String, BlockImage> images, List<Issue> issues) {
+      IdPrefix ids, Map<String, BlockImage> images, List<Issue> issues) {
     BlockSplitter.Result split = BlockSplitter.split(name, text, lim);
     issues.addAll(split.issues());
     ImageNames.Counter names = new ImageNames.Counter(name);
     List<RenderedImage> blockImages = new ArrayList<>();
     Preprocessor pre = new Preprocessor(name, resolver, lim, start, now);
-    long sourceDeadline = start + LayoutClock.nanos(lim.layoutBudget());
+    long sourceDeadline = LayoutClock.clamp(start + LayoutClock.nanos(lim.layoutBudget()));
+    int produced = 0;
+    boolean stemReported = false;
     for (SourceBlock block : split.blocks()) {
       ImageNames.BlockName blockName = names.next(block);
+      int first = produced;
+      IntFunction<String> prefixes = page -> ids.forImage(blockName.fileName(page), first + page);
       try {
+        // JSON and YAML blocks do not share the source's budget (decision 1416). Each has one of its own from its start,
+        // and it caps every step of the block, so none runs on without a deadline (decision 1441). Other blocks keep
+        // the deadlines of decisions 1416 and 1430 (a sequence or activity layout has its own budget).
         boolean data = block.kind().equals("json") || block.kind().equals("yaml");
-        long deadline = data ? LayoutClock.NO_DEADLINE : sourceDeadline;
-        Regex.within(deadline,
-            () -> renderBlock(block, blockName, pre, lim, deadline, blockImages, issues));
-      } catch (Regex.Expired e) {
+        long deadline = data ? LayoutClock.after(lim.layoutBudget()) : sourceDeadline;
+        LayoutClock.capped(data ? deadline : LayoutClock.NO_DEADLINE, () -> {
+          Regex.within(deadline, () -> IdScope.within(prefixes, () -> {
+            renderBlock(block, blockName, pre, lim, deadline, blockImages, issues);
+            return null;
+          }));
+          return null;
+        });
+      } catch (Regex.Expired | LayoutClock.Expired e) {
         blockImages.clear();
         budgetExceeded(block, issues);
-      } catch (Exception | StackOverflowError | OutOfMemoryError | LinkageError t) {
-        issues.add(Issue.error(name, block.startLine(), internal(t)));
+      } catch (Exception | StackOverflowError | LinkageError t) {
+        issues.add(Issue.error(Issue.Code.INTERNAL_ERROR, name, block.startLine(), internal(t)));
       }
       names.advance(blockName, blockImages.size());
+      produced += blockImages.size();
+      if (!blockImages.isEmpty() && blockName.changed() && (blockName.named() || !stemReported)) {
+        stemReported |= !blockName.named();
+        issues.add(nameChanged(block, blockName));
+      }
+      if (blockImages.stream().anyMatch(image -> ImageNames.tooLong(image.name()))) {
+        issues.add(Issue.error(Issue.Code.IMAGE_NAME_TOO_LONG, block.file(), block.startLine(), "The image name \""
+            + blockImages.get(blockImages.size() - 1).name() + "\" is longer than " + ImageNames.MAX_FILE_NAME_BYTES
+            + " bytes in UTF-8, the longest file name every platform stores; the block has no image"));
+        blockImages.clear();
+      }
       for (RenderedImage image : blockImages) {
         keepImage(block, image, images, issues);
       }
       blockImages.clear();
     }
+  }
+
+  /** The warning that the block's image name was changed to be a file name on every platform (decision 1440). */
+  private static Issue nameChanged(SourceBlock block, ImageNames.BlockName name) {
+    String what = name.named() ? "The image name \"" + name.original() + "\""
+        : "The source name \"" + name.original() + "\", which names this block's image,";
+    return Issue.warning(Issue.Code.IMAGE_NAME_CHANGED, block.file(), name.named() ? block.startLine() : 0, what
+        + " is not allowed as a file name on every platform; the image is named \""
+        + name.fileName(0) + "\"");
   }
 
   /**
@@ -251,8 +355,8 @@ public final class UmlRenderer {
       String earlier = previous.image().name();
       String clash = earlier.equals(name) ? " is used again"
           : " equals \"" + earlier + "\" ignoring case and Unicode normalisation";
-      issues.add(Issue.warning(block.file(), block.startLine(), "The image name \"" + name + "\"" + clash
-          + "; the image from the block at line " + previous.startLine() + " is replaced"));
+      issues.add(Issue.warning(Issue.Code.IMAGE_NAME_REUSED, block.file(), block.startLine(), "The image name \"" + name
+          + "\"" + clash + "; the image from the block at line " + previous.startLine() + " is replaced"));
     }
     images.put(key, new BlockImage(image, block.startLine()));
   }
@@ -353,7 +457,7 @@ public final class UmlRenderer {
     // the layout budget is for the whole source: later blocks get what the earlier ones left
     long left = end - LayoutClock.nanoTime();
     if (left <= 0) {
-      issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+      issues.add(Issue.budgetExceeded(block.file(), block.startLine()));
       return;
     }
     Limits blockLimits = lim.withLayoutBudget(Duration.ofNanos(left));
@@ -466,7 +570,7 @@ public final class UmlRenderer {
       List<RenderedImage> images, List<Issue> issues) {
     long left = deadline - LayoutClock.nanoTime();
     if (left <= 0) {
-      issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+      issues.add(Issue.budgetExceeded(block.file(), block.startLine()));
       return;
     }
     TreeRenderer.Result r = TreeRenderer.render(pr, lim.withLayoutBudget(Duration.ofNanos(left)), measurer);
@@ -700,7 +804,7 @@ public final class UmlRenderer {
   }
 
   private static boolean budgetExceeded(SourceBlock block, List<Issue> issues) {
-    issues.add(Issue.error(block.file(), block.startLine(), "The layout time budget was exceeded"));
+    issues.add(Issue.budgetExceeded(block.file(), block.startLine()));
     return true;
   }
 
@@ -710,7 +814,7 @@ public final class UmlRenderer {
    */
   static List<Issue> skippedFallbackIssues(List<Issue> activityIssues, String file, int line) {
     List<Issue> out = new ArrayList<>(activityIssues);
-    out.add(Issue.error(file, line, "The layout time budget was exceeded"));
+    out.add(Issue.budgetExceeded(file, line));
     return out;
   }
 

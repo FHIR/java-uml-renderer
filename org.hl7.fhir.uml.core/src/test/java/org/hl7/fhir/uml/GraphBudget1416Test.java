@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
 class GraphBudget1416Test {
 
   private static final String BUDGET = "The layout time budget was exceeded";
-  private static final Issue BUDGET_AT_1 = Issue.error("f.puml", 1, BUDGET);
+  private static final Issue BUDGET_AT_1 = Issue.budgetExceeded("f.puml", 1);
 
   /** Long enough that the machine's speed never decides a test: expiry comes from the test clocks. */
   private static final long BUDGET_MS = 60_000;
@@ -354,7 +354,7 @@ class GraphBudget1416Test {
       RenderResult r = LayoutClock.with(clock, () -> render(source, budget(BUDGET_MS), m));
       assertTrue(m.reached, body);
       assertEquals(1, r.images().size(), body);
-      assertEquals(List.of(Issue.error("f.puml", second, BUDGET)), r.issues(), body);
+      assertEquals(List.of(Issue.budgetExceeded("f.puml", second)), r.issues(), body);
     }
   }
 
@@ -371,9 +371,9 @@ class GraphBudget1416Test {
     var s = StateParser.parse(lines(STATE), "f.puml", Map.of(), lim).diagram().orElseThrow();
     var o = OldActivityParser.parse(lines(LEGACY), "f.puml", Map.of(), lim).diagram().orElseThrow();
     Counting m = new Counting();
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), DescriptionRenderer.render(d, null, lim, m, past).issues());
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), StateRenderer.render(s, null, lim, m, past).issues());
-    assertEquals(List.of(Issue.error("", 0, BUDGET)), OldActivityRenderer.render(o, null, lim, m, past).issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), DescriptionRenderer.render(d, null, lim, m, past).issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), StateRenderer.render(s, null, lim, m, past).issues());
+    assertEquals(List.of(Issue.budgetExceeded("", 0)), OldActivityRenderer.render(o, null, lim, m, past).issues());
     assertEquals(0, m.calls);
     assertTrue(DescriptionRenderer.render(d, null, lim, FIXED, far).svg().startsWith("<"));
     assertTrue(StateRenderer.render(s, null, lim, FIXED, far).svg().startsWith("<"));
@@ -647,7 +647,7 @@ class GraphBudget1416Test {
         + "@startjson\n{\"b\": 2}\n@endjson\n" + "@startuml\nclass A\n@enduml\n";
     RenderResult r = render(source, budget(100), slowTitle);
     assertEquals(3, r.images().size(), r.issues().toString());
-    assertEquals(List.of(Issue.error("f.puml", 11, "The layout time budget was exceeded")), r.issues());
+    assertEquals(List.of(Issue.budgetExceeded("f.puml", 11)), r.issues());
   }
 
   @Test

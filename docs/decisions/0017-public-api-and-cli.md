@@ -23,6 +23,7 @@ block still uses up its counter.
 
 ## Containment (ERR-04) and limits (SEC-02)
 
+- (Since decision 1441, `OutOfMemoryError` is no longer caught; it reaches the caller.)
 - `render` catches `Exception`, `StackOverflowError`, `OutOfMemoryError` and `LinkageError` per block and for the whole
   call, and reports "Internal error: ..." (a stack overflow says the diagram is nested too deeply). Other `Error`s
   (for example `ThreadDeath`) are not caught. A throwing resolver is contained the same way.

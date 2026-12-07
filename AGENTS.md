@@ -134,7 +134,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1353 tests in `core`, 100 in `cli` and 181 in
+`FONT-EVIDENCE ` line, and shows 1377 tests in `core`, 107 in `cli` and 181 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 
@@ -149,7 +149,7 @@ On a host without the corpus baseline host's OS, architecture and JDK font
 families (any host but the macOS reference host), `core` skips one more test
 (decision 1433).
 
-Counts as of `b9eb84dc` (`conformance`; `core` and `cli` as of decision 1438, `UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
+Counts as of `b9eb84dc` (`conformance`; `core` and `cli` as of decisions 1440 to 1443, corpus in the checkout, 2026-12-07; the skip counts of
 the other setups as measured for decision 1426 at `f0d703f3` and `abc5aad3`,
 the extra off-host skip per decision 1433); they grow
 with each work package. If you see anything
@@ -285,7 +285,10 @@ adds missing headers. See `docs/decisions/0001-build-scaffold.md`.
 
 The thin CLI (`org.hl7.fhir.uml.cli`) renders files; how to build and run
 it, and its options (`--built-in-font-metrics`, `--clock`, one option per
-`Limits` setting, decision 1423), are in `docs/user/README.md`.
+`Limits` setting, decision 1423; `--total-budget`, `--id-prefix` and the
+`SOURCE_DATE_EPOCH` variable, decisions 1441 and 1442), are in
+`docs/user/README.md`. Settings recommended for a host such as the IG
+publisher are in `docs/user/hosting.md`.
 
 ---
 
