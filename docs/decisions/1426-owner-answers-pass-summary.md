@@ -296,7 +296,7 @@ export PLANTUML_JAR=${PLANTUML_JAR:-/opt/plantuml/plantuml-1.2026.10.jar}
 
 mkdir results-linux
 R=$PWD/results-linux
-git clone https://github.com/GinoCanessa/java-uml-renderer.git jur
+git clone https://github.com/FHIR/java-uml-renderer.git jur
 cd jur
 git checkout "$COMMIT"
 { git rev-parse HEAD; java -version; python3 --version; ./mvnw -v; } 2>&1 | tee "$R/versions.txt"
@@ -360,7 +360,7 @@ function Check([string]$What) {
 
 $R = "C:\results-windows"
 New-Item -ItemType Directory $R -ErrorAction Stop | Out-Null
-git clone -c core.autocrlf=false https://github.com/GinoCanessa/java-uml-renderer.git C:\jur; Check "git clone"
+git clone -c core.autocrlf=false https://github.com/FHIR/java-uml-renderer.git C:\jur; Check "git clone"
 Set-Location C:\jur
 git checkout $Commit; Check "git checkout"
 & { git rev-parse HEAD; java -version; py -3 --version; .\mvnw.cmd -v } *>&1 | Tee-Object "$R\versions.txt"

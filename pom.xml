@@ -11,6 +11,18 @@
 
   <name>java-uml-renderer</name>
   <description>Clean-room Java renderer for the PlantUML diagrams used in FHIR implementation guides.</description>
+  <url>https://github.com/FHIR/java-uml-renderer</url>
+
+  <scm>
+    <connection>scm:git:https://github.com/FHIR/java-uml-renderer.git</connection>
+    <developerConnection>scm:git:git@github.com:FHIR/java-uml-renderer.git</developerConnection>
+    <url>https://github.com/FHIR/java-uml-renderer</url>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/FHIR/java-uml-renderer/issues</url>
+  </issueManagement>
 
   <!--
     The project's own code is MIT. The core jar also bundles third-party data under its own licences, so every licence

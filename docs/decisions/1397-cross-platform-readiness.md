@@ -269,7 +269,7 @@ cp -R org.hl7.fhir.uml.conformance/target/conformance ../results-macos
 ### Linux
 
 ```sh
-git clone https://github.com/GinoCanessa/java-uml-renderer.git jur && cd jur && git checkout <commit>
+git clone https://github.com/FHIR/java-uml-renderer.git jur && cd jur && git checkout <commit>
 java -version; python3 --version
 python3 tools/corpus/fetch.py && python3 tools/corpus/fetch.py --check
 PLANTUML_JAR=/opt/plantuml/plantuml-1.2026.10.jar python3 tools/oracle/run corpus
@@ -288,7 +288,7 @@ tar czf results-linux.tgz $C/scorecard-corpus*.json $C/digests-corpus*.json $C/h
 ### Windows (PowerShell)
 
 ```powershell
-git clone -c core.autocrlf=false https://github.com/GinoCanessa/java-uml-renderer.git C:\jur
+git clone -c core.autocrlf=false https://github.com/FHIR/java-uml-renderer.git C:\jur
 cd C:\jur; git checkout <commit>
 java -version; py -3 --version
 py -3 tools\corpus\fetch.py; py -3 tools\corpus\fetch.py --check
