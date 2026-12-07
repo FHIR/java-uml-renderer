@@ -63,7 +63,7 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `tools/stdlib/` | Rerunnable generators for bundled third-party icon/library resources from pinned upstream checkouts, plus `lock/*.lock.json` (decision 1300). OpenIconic: `python3 tools/stdlib/gen_openiconic.py`, ArchiMate sprites: `python3 tools/stdlib/gen_archimate_sprites.py`, ArchiMate library `.puml` files: `python3 tools/stdlib/gen_archimate_puml.py` (`--check` is read-only; all read the pinned commit's blobs); see its `README.md`. Built-in font metrics: `python3 tools/stdlib/gen_fontmetrics.py --dejavu-archive A --liberation-archive B` (two local pinned release archives, never downloaded by the tool; decisions 1395, 1396). Material icons: `python3 tools/stdlib/gen_material.py` (two pinned checkouts, `../MaterialDesign-SVG` at tag `v2.1.19` and `../material-design-icons`, two lock files; decisions 1348, 1349, 1355) |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every bundled third-party work; update in the same change that bundles one |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
-| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library, CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423), conformance tooling (see plan §6.1) |
+| `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library (no file, network or process API, checked by `NoFileOrNetworkAccessTest`), CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423; every file access through the `ManagedFileAccess` stand-in in `org.hl7.fhir.utilities.filesystem`, decision 1438), conformance tooling (see plan §6.1) |
 | `.github/workflows/ci.yml` | CI on push and PR (Temurin 17): `./mvnw verify -Dmaven.test.failure.ignore=true -Dmaven.test.redirectTestOutputToFile=true` (log teed to `maven.log`, test output in `target/surefire-reports/*-output.txt`) so every module runs its tests, prints every `FONT-EVIDENCE ` line from the test output files into the job log, uploads `maven.log` and each module's `target/surefire-reports/` and `target/font-evidence/` as the `test-evidence-attempt-<n>` artifact, then gates with `tools/ci/check_surefire.py` (decision 1429) |
 | `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
 
@@ -133,7 +133,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1352 tests in `core`, 93 in `cli` and 181 in
+`FONT-EVIDENCE ` line, and shows 1353 tests in `core`, 100 in `cli` and 181 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 
@@ -148,7 +148,7 @@ On a host without the corpus baseline host's OS, architecture and JDK font
 families (any host but the macOS reference host), `core` skips one more test
 (decision 1433).
 
-Counts as of `b9eb84dc` (`conformance`; the others as of `36c38564`, `UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
+Counts as of `b9eb84dc` (`conformance`; `core` and `cli` as of decision 1438, `UML_CORPUS_DIR` set, 2026-12-06; the skip counts of
 the other setups as measured for decision 1426 at `f0d703f3` and `abc5aad3`,
 the extra off-host skip per decision 1433); they grow
 with each work package. If you see anything

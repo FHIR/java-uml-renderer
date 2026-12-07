@@ -35,7 +35,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 
 /**
  * The file operations the command line's image writer performs (docs/spec/image-names.md 8.4, test seam). The
- * default, {@link #SYSTEM}, calls {@link Files}; tests wrap it to fail a chosen call, or to change a file at a chosen
+ * default, {@link #SYSTEM}, calls {@link Files} on each path as the file access policy returns it
+ * ({@link ManagedPaths}, decision 1438); tests wrap it to fail a chosen call, or to change a file at a chosen
  * call, so every failure path of the staged write is deterministic on every host.
  */
 interface FileOperations {
@@ -66,27 +67,27 @@ interface FileOperations {
   FileOperations SYSTEM = new FileOperations() {
     @Override
     public WritableByteChannel createNew(Path path) throws IOException {
-      return Files.newByteChannel(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+      return Files.newByteChannel(ManagedPaths.gate(path), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
     }
 
     @Override
     public void move(Path source, Path target, CopyOption... options) throws IOException {
-      Files.move(source, target, options);
+      Files.move(ManagedPaths.gate(source), ManagedPaths.gate(target), options);
     }
 
     @Override
     public void delete(Path path) throws IOException {
-      Files.delete(path);
+      Files.delete(ManagedPaths.gate(path));
     }
 
     @Override
     public BasicFileAttributes readAttributes(Path path) throws IOException {
-      return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+      return Files.readAttributes(ManagedPaths.gate(path), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
     }
 
     @Override
     public InputStream openForReading(Path path) throws IOException {
-      return Files.newInputStream(path, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+      return Files.newInputStream(ManagedPaths.gate(path), StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
     }
   };
 }

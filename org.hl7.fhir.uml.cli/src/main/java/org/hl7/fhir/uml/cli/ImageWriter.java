@@ -206,7 +206,7 @@ final class ImageWriter {
 
   private static boolean sameSource(Path a, Path b) {
     try {
-      return Files.isSameFile(a, b);
+      return Files.isSameFile(ManagedPaths.gate(a), ManagedPaths.gate(b));
     } catch (IOException | SecurityException e) {
       return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
     }
