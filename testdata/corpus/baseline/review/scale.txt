@@ -8,3 +8,8 @@
 testdata/corpus/src/hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml
 # fhir-sdhr-resource-model.plantuml: fails T1 T2 T3, exception T1 T2 (partial: T1)
 testdata/corpus/src/tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml
+
+# Layout and T3 review
+# sample.plantuml: fails T3
+# State1 shifts to the left of the composite and State2 straddles its right edge in ours. The oracle puts both states to the right, where a curve sets the fit width.
+testdata/corpus/src/TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml

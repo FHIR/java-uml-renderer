@@ -165,7 +165,7 @@ public final class ClassSuite {
   /** Renders the corpus class files and compares them. */
   static SuiteRunner.Run compareCorpus(Path corpus, Path out) throws IOException {
     Path off = renderCorpus(corpus, out);
-    return SequenceSuite.compare("corpus-class", off, out.resolve("ours-corpus-class"), out, true);
+    return SequenceSuite.compare("corpus-class", off, out.resolve("ours-corpus-class"), out, true, corpus);
   }
 
   /** Runs the comparator and returns the run. */
@@ -207,7 +207,7 @@ public final class ClassSuite {
         case "corpus" -> {
           Path cout = FontMetricsMode.corpusOut(out);
           Path off = renderCorpus(corpus, cout);
-          print("corpus", compare("corpus-class", off, cout.resolve("ours-corpus-class"), cout, raster));
+          print("corpus", SequenceSuite.compare("corpus-class", off, cout.resolve("ours-corpus-class"), cout, raster, corpus));
         }
         default -> throw new IllegalArgumentException(w);
       }

@@ -202,7 +202,7 @@ public final class TreeSuite {
         case "corpus" -> {
           Path cout = FontMetricsMode.corpusOut(out);
           Path off = renderCorpus(corpus, cout);
-          print("corpus", compare("corpus-tree", off, cout.resolve("ours-corpus-tree"), cout, raster));
+          print("corpus", SequenceSuite.compare("corpus-tree", off, cout.resolve("ours-corpus-tree"), cout, raster, corpus));
         }
         default -> throw new IllegalArgumentException(w);
       }

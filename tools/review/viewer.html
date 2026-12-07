@@ -233,14 +233,19 @@ function showReview(it) {
       ' · same rank ' + rank(d.sameRankViolationsUnderAlternative));
   }
   if (scale) {
-    append('h2', scale.directive + ' (' + scale.form + ')');
+    if (scale.layoutReview) append('h2', 'Layout and T3 review');
+    append(scale.layoutReview ? 'h3' : 'h2', scale.directive + ' (' + scale.form + ')');
     append('p', scale.diagnosis);
     const summary = s => s.width + ' × ' + s.height + ' · viewBox ' + (s.viewBox || 'absent') +
       ' · font sizes ' + s.fontSizes.join(', ') + ' px';
     append('p', 'Oracle · ' + summary(scale.oracle));
     append('p', 'Ours · ' + summary(scale.ours));
-    append('p', scale.layoutUnitBasis ? 'I10 layout units · oracle ' + scale.layoutUnitOfficial + ' · ours ' +
-      scale.layoutUnitOurs + ' · basis ' + scale.layoutUnitBasis : 'I10 layout unit · not applicable to rule-based activity');
+    if (scale.layoutUnitBasis) {
+      append('p', 'I10 layout units · oracle ' + scale.layoutUnitOfficial + ' · ours ' +
+        scale.layoutUnitOurs + ' · basis ' + scale.layoutUnitBasis);
+    } else if (!scale.layoutReview) {
+      append('p', 'I10 layout unit · not applicable to rule-based activity');
+    }
     if (scale.positionViolations != null) {
       const percent = delta => (100 * delta).toFixed(2) + '%';
       append('p', 'T2 · canvas width difference ' + percent(scale.canvasWidthDelta) + ' · height difference ' +

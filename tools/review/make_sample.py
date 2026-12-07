@@ -15,7 +15,7 @@ Lists (one viewer reference per line, `testdata/corpus/src/<repo>/<path>`; open 
   m1-failing-tN.txt         sequence files failing tier N (gate M1), one list per tier that has failures
   m2-failing-tN.txt         mindmap, activity, JSON, YAML and WBS files failing tier N (gate M2)
   direction.txt             graph T2 axis changes and same-rank failures (requires fresh corpus scorecards)
-  scale.txt                 the T1 width-fit failures (of the owners' seven) that still fail
+  scale.txt                 the owners' width-fit T1 failures and layout/T3 review cases
 
 Families are read per image (decision 1368): a file with a description image and a sequence image is in the component
 pool for the first and in the M1 list when the second fails. --out removes only `.txt` files that carry this tool's own
@@ -42,7 +42,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import CONF, REVIEW_HEADER, SCALE_CASES, parse_exceptions  # noqa: E402
+from build import CONF, REVIEW_HEADER, SCALE_CASES, SCALE_LAYOUT_CASES, parse_exceptions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "testdata" / "corpus"
@@ -226,7 +226,7 @@ def direction_outcomes(case):
 
 
 def owner_lists(baseline, cases, exceptions):
-    """Use corpus-run diagnostics for direction and the committed T1 failures for the width-fit list."""
+    """Use corpus-run diagnostics for direction and the committed results for the fit review."""
     for cid, c in baseline.items():
         if c["rendered"] and any(f == "GRAPH" for f, _, _ in units(c)):
             current = cases.get(cid)
@@ -260,6 +260,10 @@ def owner_lists(baseline, cases, exceptions):
             raise ValueError("stale scale-width review entry: " + cid)
     scale = HEADER + [REVIEW_HEADER + "scale", "# Owner review (decisions 1370 and 1375)."]
     scale += section("width-fit T1 failures", SCALE_CASES, baseline, exceptions)
+    scale += ["", "# Layout and T3 review"]
+    for cid, (_, diagnosis) in SCALE_LAYOUT_CASES.items():
+        scale += ["# %s: %s" % (cid.rsplit("/", 1)[-1], describe(cid, baseline, exceptions)),
+                  "# " + diagnosis, ref(cid)]
     return {"direction.txt": "\n".join(lines) + "\n", "scale.txt": "\n".join(scale) + "\n"}
 
 

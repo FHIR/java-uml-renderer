@@ -24,6 +24,7 @@
 package org.hl7.fhir.uml.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -66,6 +67,39 @@ class SequenceSuiteTest {
     List<String> problems = SequenceSuite.snapshots(suiteRoot, oursRoot, approve);
     assertTrue(problems.isEmpty(),
         "ours/ snapshots differ (run ./mvnw verify -Dconformance.approve and review the diff): " + problems);
+  }
+
+  @Test
+  void comparisonUsesTheCorpusSourceWhenSymlinksFallBackToCopies(@TempDir Path dir) throws IOException {
+    String key = "org/repo/diagram.puml";
+    Path corpus = dir.resolve("corpus");
+    Path source = corpus.resolve("src").resolve(key);
+    Files.createDirectories(source.getParent());
+    Files.writeString(source, "@startuml\nscale 600 width\nA -> B\n@enduml\n");
+    Path original = Files.createDirectories(corpus.resolve("official").resolve(key));
+    Path staged = dir.resolve("target/conformance/official-sequence");
+    Path copied = Files.createDirectories(staged.resolve(key));
+    Path ours = dir.resolve("target/conformance/ours-corpus");
+    Path generated = Files.createDirectories(ours.resolve(key));
+    Files.writeString(original.resolve("oracle.json"),
+        "{\"status\":\"ok\",\"repo\":\"org/repo\",\"source\":\"diagram.puml\"}");
+    String svg = """
+        <svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="SEQUENCE" width="600" height="80">
+          <text font-size="22.520">label</text><line x2="10" stroke="black" stroke-width="1.609"/>
+        </svg>
+        """;
+    Files.writeString(original.resolve("diagram.svg"), svg);
+    Files.writeString(generated.resolve("diagram.svg"), svg.replace("22.520", "22.581").replace("1.609", "1.613"));
+    for (String name : List.of("oracle.json", "diagram.svg")) {
+      SequenceSuite.linkOrCopy(copied.resolve(name), original.resolve(name), (link, target) -> {
+        throw new UnsupportedOperationException("symlinks unavailable");
+      });
+      assertFalse(Files.isSymbolicLink(copied.resolve(name)));
+    }
+    var withoutSource = SequenceSuite.compare("corpus-copy", staged, ours, dir.resolve("without"), false);
+    assertEquals(Boolean.FALSE, withoutSource.scorecard().cases.get(key).get("t1"));
+    var withSource = SequenceSuite.compare("corpus-copy", staged, ours, dir.resolve("with"), false, corpus);
+    assertEquals(Boolean.TRUE, withSource.scorecard().cases.get(key).get("t1"));
   }
 
   @Test
@@ -157,7 +191,8 @@ class SequenceSuiteTest {
         "corpus not fetched");
     Path out = FontMetricsMode.corpusOut(OUT);
     Path official = SequenceSuite.renderCorpus(corpus, out);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus", official, out.resolve("ours-corpus"), out, true);
+    SuiteRunner.Run run = SequenceSuite.compare(
+        "corpus", official, out.resolve("ours-corpus"), out, true, corpus);
     if (FontMetricsMode.reportOnly("SEQUENCE", run)) {
       return;
     }

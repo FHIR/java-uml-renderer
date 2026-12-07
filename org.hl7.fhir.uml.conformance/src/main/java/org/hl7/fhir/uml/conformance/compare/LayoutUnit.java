@@ -312,13 +312,17 @@ public final class LayoutUnit {
   /** The hints of one image of the case in {@code officialDir}; {@link Hints#NONE} when the source is not found. */
   public static Hints forCase(Path officialDir, String imageName) {
     Path src = DeclaredDirection.locate(officialDir);
+    return forSource(src, DeclaredDirection.rootOf(officialDir, src), imageName);
+  }
+
+  static Hints forSource(Path src, Path root, String imageName) {
     if (src == null) {
       return Hints.NONE;
     }
     try {
       String text = DeclaredDirection.readCapped(src);
       DeclaredDirection.Block b = text == null ? null : DeclaredDirection.blockFor(text, imageName);
-      return b == null ? Hints.NONE : scan(b.text(), src.getParent(), DeclaredDirection.rootOf(officialDir, src));
+      return b == null ? Hints.NONE : scan(b.text(), src.getParent(), root);
     } catch (IOException e) {
       return Hints.NONE;
     }

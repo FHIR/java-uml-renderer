@@ -231,15 +231,22 @@ targets under the original comparator. Item 6 describes the current T1 rule.
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
    **Implemented in decision [1364](../decisions/1364-non-graph-rules-implementation.md) (rules 6 and 7).** **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
 
-6. **T1 comparison for scaled diagrams.** A fit may change with font metrics. T1 accepts font sizes and dash
-   lengths if one ratio between the SVGs accounts for every matched value within the rounding of both SVG writers
-   (0.0005 on each side). The reported cross-host differences showed ratios of about 0.936 to 1.093.
-   T1 allows ratios from `1 / 1.10` to `1.10` on that evidence. Replaying the same files in the Windows built-in
-   archive found ratios as low as 0.854. T1 allows up to `1.18` and down to `1 / 1.18` when the most common
-   positive visible stroke width on each side corroborates that ratio within SVG rounding. A declared fixed
-   factor or a `max` fit that constrains neither drawing uses a ratio of 1. Text, colours, styles, weights,
-   decorations, links and objects still use exact matching. T1 retains its original tenth-unit text comparison
-   and literal dash comparison for unscaled diagrams. Canvas and layout remain T2 checks.
+6. **T1 comparison for scaled diagrams.** A variable fit can change with the natural canvas size. The comparator reads
+   the effective preprocessed block, using the same include resolver and clock as the conformance render. It compares
+   corresponding visible strokes by structural owner, shape kind, fill and stroke paint. It pairs the sorted widths
+   within each group whose counts agree. Each pair constrains one common ratio for the whole drawing, including ratios
+   close to 1. T1 then checks every font size and dash length at that ratio. Each number has a rounding interval of
+   0.0005 on either side. The ratio stays between `1 / 1.18` and `1.18`, covering the largest archived Windows built-in
+   fit differences (about a factor of 1.171). A fit with no comparable strokes uses a ratio of 1. Its text and dashes
+   can agree within SVG rounding, and neither can establish a different ratio by itself. The replay found matching
+   strokes in all 64 macOS reference variable-fit cases and all variable-fit cases in the other five archived runs.
+   Exact font sizes and dash sets need no ratio inference. A fixed factor, a zero fit target or a `max` fit that
+   constrains neither drawing uses the original tenth-unit font keys and literal dash sets. Words, colours, styles,
+   weights, decorations, links and objects still use exact matching.
+
+   Stroke and content measurements can establish a common scale for a fit whose natural canvas changed for any reason.
+   The TEHIK-EE `sample` gains T1 because our layout moves State1 and State2 relative to their composite and changes
+   the natural width. The layout and appearance remain visible in the layout/T3 section of the owner's fit review.
 
 ## 8. Not measured, not derived
 

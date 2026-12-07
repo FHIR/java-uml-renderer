@@ -55,6 +55,7 @@ public final class SuiteRunner {
   private final boolean allPictures;
   private final int threads;
   private boolean builtInFontMetrics;
+  private Path corpusSources;
 
   public SuiteRunner(Tolerances tol, boolean raster, boolean allPictures, int threads) {
     this(tol, raster ? RasterMode.PREVIEW : RasterMode.SKIP, allPictures, threads);
@@ -74,6 +75,12 @@ public final class SuiteRunner {
    */
   public SuiteRunner builtInFontMetrics(boolean builtIn) {
     this.builtInFontMetrics = builtIn;
+    return this;
+  }
+
+  /** The source root for corpus output whose official files may be copies rather than links. */
+  public SuiteRunner corpusSources(Path root) {
+    this.corpusSources = root.toAbsolutePath().normalize();
     return this;
   }
 
@@ -153,7 +160,12 @@ public final class SuiteRunner {
                   CaseComparator cc = new CaseComparator(tol, raster);
                   Path diff = diffRoot == null ? null : diffRoot.resolve(l.id());
                   try {
-                    return cc.compare(l.id(), l.official(), l.ours(), diff, allPictures, measurement);
+                    Path source = corpusSources == null ? null : corpusSources.resolve(l.id()).normalize();
+                    if (source != null && !source.startsWith(corpusSources)) {
+                      throw new IOException("case source is outside the corpus source root");
+                    }
+                    return cc.compare(l.id(), l.official(), l.ours(), diff, allPictures, measurement, source,
+                        corpusSources);
                   } catch (IOException | RuntimeException e) {
                     CaseResult r = new CaseResult(l.id());
                     r.t0 = new TierResult("T0").fail("comparator error: " + e);

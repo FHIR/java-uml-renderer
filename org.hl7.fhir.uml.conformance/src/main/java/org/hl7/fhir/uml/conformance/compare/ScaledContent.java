@@ -36,25 +36,30 @@ import org.hl7.fhir.uml.conformance.svg.SvgModel;
 /** Checks whether the same drawing scale explains both font sizes and dash lengths. */
 final class ScaledContent {
 
-  // The reported differences span 0.936 to 1.093 (ours / official). Replaying those cases in every archive
-  // also found Windows built-in ratios as low as 0.854, all corroborated by the dominant stroke width.
-  private static final double MAX_RATIO_WITHOUT_STROKES = 1.10;
+  // The archived Windows built-in fit ratios reach 1 / 0.854.
   private static final double MAX_RATIO = 1.18;
   // Both SVG writers round to three decimals. Include the half-step at each end, with floating-point slack.
   private static final double HALF_STEP = 0.0005 + 1e-12;
 
   private ScaledContent() {}
 
-  static boolean matches(SvgModel off, SvgModel ours, Set<String> offDashes, Set<String> ourDashes,
-      LayoutUnit.Hints hints) {
+  static boolean variableFit(SvgModel off, SvgModel ours, LayoutUnit.Hints hints) {
     LayoutUnit.Fit fit = hints.fit();
-    boolean variable = fit != null && fit.width() != 0 && fit.height() != 0
+    return fit != null && fit.width() != 0 && fit.height() != 0
         && (Double.isNaN(LayoutUnit.exact(off, hints)) || Double.isNaN(LayoutUnit.exact(ours, hints)));
-    Ratio ratio = variable ? new Ratio(1 / MAX_RATIO, MAX_RATIO) : new Ratio(1, 1);
+  }
 
+  static boolean matches(SvgModel off, SvgModel ours, Set<String> offDashes, Set<String> ourDashes) {
     Map<Word, List<Double>> a = sizes(off);
     Map<Word, List<Double>> b = sizes(ours);
     if (!a.keySet().equals(b.keySet())) {
+      return false;
+    }
+    if (a.equals(b) && offDashes.equals(ourDashes)) {
+      return true;
+    }
+    Ratio ratio = strokeRatio(off, ours);
+    if (ratio.empty()) {
       return false;
     }
     for (var entry : a.entrySet()) {
@@ -63,9 +68,6 @@ final class ScaledContent {
       if (left.size() != right.size()) {
         return false;
       }
-      // For one word and style, positive scaling preserves the order of its sizes.
-      left.sort(Double::compare);
-      right.sort(Double::compare);
       for (int i = 0; i < left.size(); i++) {
         ratio = ratio.restrict(left.get(i), right.get(i));
         if (ratio.empty()) {
@@ -74,28 +76,10 @@ final class ScaledContent {
       }
     }
 
-    List<Ratio> candidates = new ArrayList<>();
-    Ratio close = ratio.limit(1 / MAX_RATIO_WITHOUT_STROKES, MAX_RATIO_WITHOUT_STROKES);
-    if (!close.empty()) {
-      candidates.add(close);
-    }
-    if (variable && (ratio.min() < close.min() || ratio.max() > close.max())) {
-      // A larger ratio needs independent evidence. Font sizes alone cannot distinguish such a fit
-      // from a uniform size change (for example, 12 to 14).
-      double offStroke = dominantStrokeWidth(off);
-      double ourStroke = dominantStrokeWidth(ours);
-      if (offStroke > 0 && ourStroke > 0) {
-        Ratio supported = ratio.restrict(offStroke, ourStroke);
-        if (!supported.empty()) {
-          candidates.add(supported);
-        }
-      }
-    }
-
     List<Pattern> left = offDashes.stream().map(Pattern::parse).toList();
     List<Pattern> right = ourDashes.stream().map(Pattern::parse).toList();
     // Dashes are compared as a set. Each pattern needs a counterpart at the same ratio in both directions.
-    List<Ratio> ratios = cover(candidates, left, right, false);
+    List<Ratio> ratios = cover(List.of(ratio), left, right, false);
     return !cover(ratios, right, left, true).isEmpty();
   }
 
@@ -111,21 +95,52 @@ final class ScaledContent {
         }
       }
     }
+    // For one word and style, positive scaling preserves the order of its sizes.
+    sizes.values().forEach(values -> values.sort(Double::compare));
     return sizes;
   }
 
-  private static double dominantStrokeWidth(SvgModel model) {
-    Map<Double, Integer> counts = new HashMap<>();
+  private record Stroke(String owner, String kind, String fill, String paint) {}
+
+  private static Map<Stroke, List<Double>> strokes(SvgModel model) {
+    Map<Stroke, List<Double>> widths = new HashMap<>();
+    Map<Integer, String> owners = new HashMap<>();
     for (SvgModel.Shape shape : model.shapes) {
       double width = shape.strokeWidth();
       if (width > 0 && Double.isFinite(width) && !shape.stroke().isEmpty()
           && !shape.stroke().equals("none") && !shape.stroke().equals("transparent")) {
-        counts.merge(width, 1, Integer::sum);
+        String owner = shape.owner() < 0 ? "" : owners.computeIfAbsent(shape.owner(), i ->
+            ModelComparator.objKey(model, i));
+        Stroke key = new Stroke(owner, shape.kind(), shape.fill(), shape.stroke());
+        widths.computeIfAbsent(key, k -> new ArrayList<>()).add(width);
       }
     }
-    return counts.entrySet().stream()
-        .max(Map.Entry.<Double, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
-        .map(Map.Entry::getKey).orElse(0.0);
+    return widths;
+  }
+
+  private static Ratio strokeRatio(SvgModel off, SvgModel ours) {
+    Map<Stroke, List<Double>> a = strokes(off);
+    Map<Stroke, List<Double>> b = strokes(ours);
+    Ratio ratio = new Ratio(1 / MAX_RATIO, MAX_RATIO);
+    boolean found = false;
+    for (var entry : a.entrySet()) {
+      List<Double> left = entry.getValue();
+      List<Double> right = b.get(entry.getKey());
+      // Across corresponding groups positive scaling preserves the complete ordered width inventory.
+      if (right == null || left.size() != right.size()) {
+        continue;
+      }
+      found = true;
+      left.sort(Double::compare);
+      right.sort(Double::compare);
+      for (int i = 0; i < left.size(); i++) {
+        ratio = ratio.restrict(left.get(i), right.get(i));
+        if (ratio.empty()) {
+          return ratio;
+        }
+      }
+    }
+    return found ? ratio : new Ratio(1, 1);
   }
 
   private record Ratio(double min, double max) {

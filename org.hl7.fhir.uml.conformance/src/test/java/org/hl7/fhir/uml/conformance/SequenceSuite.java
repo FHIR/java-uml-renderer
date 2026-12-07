@@ -87,7 +87,7 @@ public final class SequenceSuite {
     String text = SourceText.decode(Files.readAllBytes(source));
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
-    Preprocessor pre = new Preprocessor(name, resolver(includeRoot), limits, System.nanoTime(), FIXED_NOW);
+    Preprocessor pre = preprocessor(name, includeRoot, limits);
     ImageNames.Counter names = new ImageNames.Counter(name);
     LinkedHashSet<String> images = new LinkedHashSet<>();
     List<String> notes = new ArrayList<>();
@@ -161,6 +161,11 @@ public final class SequenceSuite {
           .append(org.hl7.fhir.uml.conformance.Json.quote(e.message())).append("}");
     }
     return b.append(errors.isEmpty() ? "]" : "\n  ]").toString();
+  }
+
+  /** Preprocesses conformance sources with the same resolver and clock as the suite render. */
+  public static Preprocessor preprocessor(String name, Path root, Limits limits) {
+    return new Preprocessor(name, resolver(root), limits, System.nanoTime(), FIXED_NOW);
   }
 
   static IncludeResolver resolver(Path root) {
@@ -387,6 +392,11 @@ public final class SequenceSuite {
   /** Runs the comparator and returns the run. */
   public static SuiteRunner.Run compare(String suite, Path official, Path ours, Path out, boolean raster)
       throws IOException {
+    return compare(suite, official, ours, out, raster, null);
+  }
+
+  static SuiteRunner.Run compare(String suite, Path official, Path ours, Path out, boolean raster, Path corpus)
+      throws IOException {
     System.setProperty("java.awt.headless", "true");
     var mode = !raster ? RasterMode.SKIP
         : suite.equals("corpus") || suite.startsWith("corpus-")
@@ -394,6 +404,9 @@ public final class SequenceSuite {
             : RasterMode.PREVIEW;
     SuiteRunner runner = new SuiteRunner(Tolerances.defaults(), mode, false, 4)
         .builtInFontMetrics(mode == RasterMode.MEASURE && FontMetricsMode.builtIn());
+    if (corpus != null) {
+      runner.corpusSources(corpus.resolve("src"));
+    }
     SuiteRunner.Run run = runner.run(suite, official, ours, out.resolve("diff").resolve(suite), null);
     run.scorecard().write(out.resolve("scorecard-" + suite + ".json"), Tolerances.defaults());
     if (mode == RasterMode.MEASURE) {
@@ -453,7 +466,7 @@ public final class SequenceSuite {
         case "corpus" -> {
           Path cout = FontMetricsMode.corpusOut(out);
           Path off = renderCorpus(corpus, cout);
-          print("corpus", compare("corpus", off, cout.resolve("ours-corpus"), cout, raster));
+          print("corpus", SequenceSuite.compare("corpus", off, cout.resolve("ours-corpus"), cout, raster, corpus));
         }
         default -> {
           if (w.startsWith("src:")) {

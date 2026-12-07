@@ -311,12 +311,16 @@ public final class DeclaredDirection {
   /** The declared direction of one image of the case in {@code officialDir}, or null (see {@link #locate}). */
   public static Boolean forCase(Path officialDir, String imageName) {
     Path src = locate(officialDir);
+    return forSource(src, rootOf(officialDir, src), imageName);
+  }
+
+  static Boolean forSource(Path src, Path root, String imageName) {
     if (src == null) {
       return null;
     }
     try {
       String text = readCapped(src);
-      return text == null ? null : forImage(text, imageName, src.getParent(), rootOf(officialDir, src));
+      return text == null ? null : forImage(text, imageName, src.getParent(), root);
     } catch (IOException e) {
       return null;
     }

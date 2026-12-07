@@ -93,7 +93,8 @@ class TreeSuiteTest {
         "corpus not fetched");
     Path out = FontMetricsMode.corpusOut(OUT);
     Path official = TreeSuite.renderCorpus(corpus, out);
-    SuiteRunner.Run run = TreeSuite.compare("corpus-tree", official, out.resolve("ours-corpus-tree"), out, true);
+    SuiteRunner.Run run = SequenceSuite.compare(
+        "corpus-tree", official, out.resolve("ours-corpus-tree"), out, true, corpus);
     if (FontMetricsMode.reportOnly("TREE", run)) {
       return;
     }

@@ -147,7 +147,7 @@ public final class GraphFamilySuite {
   /** Renders the corpus files and compares them. */
   public SuiteRunner.Run compareCorpus(Path corpus, Path out) throws IOException {
     Path off = renderCorpus(corpus, out);
-    return SequenceSuite.compare("corpus-" + name, off, out.resolve("ours-corpus-" + name), out, true);
+    return SequenceSuite.compare("corpus-" + name, off, out.resolve("ours-corpus-" + name), out, true, corpus);
   }
 
   /** Command line: {@code GraphFamilySuite state|oldactivity OUTDIR [probes] [corpus CORPUSDIR]}. */

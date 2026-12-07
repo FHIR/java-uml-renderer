@@ -38,7 +38,7 @@ TIER_NAMES = ("t0", "t1", "t2", "t3")
 REVIEW_HEADER = "# Review page: "
 # The owner's seven width-fit cases (decision 1370 §4) that still fail T1; see decision 1375 for the SVG evidence.
 # Four have since been fixed and left the list: cgm flow (1385), order-statuses (1384), microbiology-workflow (1389),
-# gfe_coordination (1379). The scale-aware T1 comparison clears the TEHIK-EE sample.
+# gfe_coordination (1379). The TEHIK-EE sample now passes T1 and remains in the layout review.
 SCALE_CASES = {
     "hl7ch/ch-vacd/input/images-source/concept-mappings.plantuml":
         ("scale max 800 width", "The URL labels and the ranks of the opposing links occupy less width in ours, "
@@ -46,6 +46,12 @@ SCALE_CASES = {
     "tewhatuora/fhir-sdhr/input/images-source/fhir-sdhr-resource-model.plantuml":
         ("scale max 340 width", "A different class arrangement increases the natural width before the dpi adjustment. "
                                 "The T1 clock exception covers the date alone."),
+}
+
+SCALE_LAYOUT_CASES = {
+    "TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml":
+        ("scale 600 width", "State1 shifts to the left of the composite and State2 straddles its right edge in ours. "
+                            "The oracle puts both states to the right, where a curve sets the fit width."),
 }
 
 
@@ -217,11 +223,13 @@ def svg_dimensions(path):
 
 
 def scale_annotation(cid, diag, official, ours):
-    directive, diagnosis = SCALE_CASES[cid]
+    layout = cid in SCALE_LAYOUT_CASES
+    directive, diagnosis = (SCALE_LAYOUT_CASES if layout else SCALE_CASES)[cid]
     return {
         "directive": directive,
         "form": "capped width fit" if directive.startswith("scale max ") else "width fit",
         "diagnosis": diagnosis,
+        "layoutReview": layout,
         "oracle": svg_dimensions(official),
         "ours": svg_dimensions(ours),
         **{key: value for key, value in diag.items() if key != "direction"},
@@ -277,7 +285,7 @@ class Builder:
             diag = (tier or {}).get("review", {}).get(image, {})
             if self.review == "direction" and "direction" in diag:
                 annotation["direction"] = diag["direction"]
-            elif self.review == "scale" and cid in SCALE_CASES and "t1Issues" in diag:
+            elif self.review == "scale" and (cid in SCALE_LAYOUT_CASES or (cid in SCALE_CASES and "t1Issues" in diag)):
                 annotation["scale"] = scale_annotation(cid, diag, official, ours)
             else:
                 raise ValueError("missing " + self.review + " diagnostics for " + ref + "; run the corpus suites first")

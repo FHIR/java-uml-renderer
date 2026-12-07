@@ -61,8 +61,7 @@ public final class DataSuite {
     String text = SourceText.decode(Files.readAllBytes(source));
     Limits limits = Limits.defaults();
     BlockSplitter.Result split = BlockSplitter.split(name, text, limits);
-    Preprocessor pre = new Preprocessor(name, SequenceSuite.resolver(includeRoot), limits, System.nanoTime(),
-        SequenceSuite.FIXED_NOW);
+    Preprocessor pre = SequenceSuite.preprocessor(name, includeRoot, limits);
     ImageNames.Counter names = new ImageNames.Counter(name);
     LinkedHashSet<String> images = new LinkedHashSet<>();
     List<String> notes = new ArrayList<>();
@@ -217,7 +216,7 @@ public final class DataSuite {
         case "corpus" -> {
           Path cout = FontMetricsMode.corpusOut(out);
           Path off = renderCorpus(corpus, cout);
-          print("corpus", SequenceSuite.compare("corpus-data", off, cout.resolve("ours-corpus-data"), cout, raster));
+          print("corpus", SequenceSuite.compare("corpus-data", off, cout.resolve("ours-corpus-data"), cout, raster, corpus));
         }
         default -> throw new IllegalArgumentException(w);
       }

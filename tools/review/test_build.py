@@ -241,6 +241,15 @@ class OwnerPagesTest(unittest.TestCase):
             self.assertEqual(diag["layoutUnitBasis"], "stroke ratio")
             self.assertEqual(builder.items[0]["fail"], [1])
 
+            layout_case = next(iter(build.SCALE_LAYOUT_CASES))
+            layout = build.Builder(out, [layout_case], review="scale")
+            layout.add("corpus", layout_case, src, "sample.svg", out / "official", out / "ours",
+                       {"t1": True, "t3": False}, [])
+            annotation = layout.items[0]["scale"]
+            self.assertTrue(annotation["layoutReview"])
+            self.assertIn("State2 straddles its right edge", annotation["diagnosis"])
+            self.assertEqual(layout.items[0]["fail"], [3])
+
 
 if __name__ == "__main__":
     unittest.main()

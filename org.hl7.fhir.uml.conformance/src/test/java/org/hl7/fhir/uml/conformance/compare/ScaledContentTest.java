@@ -39,8 +39,8 @@ import org.junit.jupiter.api.io.TempDir;
 class ScaledContentTest {
 
   private static final String FIT = "scale 320 width";
-  private static final String OFF = text("12.049", "label") + text("8", "label") + dash("0.609,1.219");
-  private static final String OURS = text("12.073", "label") + text("8.016", "label") + dash("0.611,1.221");
+  private static final String OFF = text("12.049", "label") + text("8", "label") + dash("0.609,1.219") + stroke("1");
+  private static final String OURS = text("12.073", "label") + text("8.016", "label") + dash("0.611,1.221") + stroke("1.002");
   private final ModelComparator comparator = new ModelComparator(Tolerances.defaults());
 
   @TempDir Path tmp;
@@ -49,14 +49,32 @@ class ScaledContentTest {
   void fitsShareOneRatioWithinSvgRounding() throws IOException {
     assertTrue(compare(OFF, OURS, FIT).pass);
     assertTrue(compare(OURS, OFF, FIT).pass);
-    // The corpus includes fit ratios near 1.093 (9.3% larger), even though most are close to 1.
-    assertTrue(compare(text("9.092", "label"), text("9.931", "label"), FIT).pass);
+    for (String form : List.of("scale max 320 width", "scale 10 height", "scale 320*10")) {
+      assertTrue(compare(OFF, OURS, form).pass, form);
+    }
   }
 
   @Test
-  void rejectsLargeRatioEvenForSingleSize() throws IOException {
+  void aChangedSizeOrDashCannotEstablishItsOwnRatio() throws IOException {
     assertFalse(compare(text("12", "label"), text("14", "label"), FIT).pass);
-    assertFalse(compare(text("14", "label"), text("12", "label"), FIT).pass);
+    assertFalse(compare(text("12", "label"), text("13", "label"), FIT).pass);
+    assertFalse(compare(dash("2,4"), dash("2.1,4.2"), FIT).pass);
+    assertTrue(compare(dash("2,4"), dash("2.001,4"), FIT).pass);
+  }
+
+  @Test
+  void correspondingStrokesConstrainEvenSmallChanges() throws IOException {
+    String off = text("12", "label") + stroke("1");
+    assertFalse(compare(off, text("13", "label") + stroke("1"), FIT).pass);
+    assertFalse(compare(OFF, OURS.replace("stroke-width='1.002'", "stroke-width='1'"), FIT).pass);
+    assertTrue(compare(off, text("13", "label") + stroke("1.083"), FIT).pass);
+    assertTrue(compare(off, text("12", "label") + stroke("1.083"), FIT).pass);
+  }
+
+  @Test
+  void changingTheModeOfAnUnchangedStrokeInventoryCannotExplainAScale() throws IOException {
+    assertFalse(compare(text("12", "label") + stroke("6") + stroke("6") + stroke("7"),
+        text("14", "label") + stroke("6") + stroke("7") + stroke("7"), FIT).pass);
   }
 
   @Test
@@ -99,11 +117,12 @@ class ScaledContentTest {
   }
 
   @Test
-  void fixedScaleAllowsRoundingAtRatioOneOnly() throws IOException {
-    assertFalse(compare(OFF, OURS, "scale 1/2").pass);
-    assertFalse(compare(OFF, OURS, "scale max 400 width").pass);
-    assertFalse(compare(OFF, OURS, "scale 0 width").pass);
-    assertTrue(compare(dash("1.2,3"), dash("1.201,3"), "scale 1/2").pass);
+  void fixedAndUnreducedScalesKeepTheUnscaledRule() throws IOException {
+    for (String form : List.of("scale 1.5", "scale 2/3", "scale max 400 width", "scale 0 width")) {
+      assertTrue(compare(text("12.01", "label"), text("12.04", "label"), form).pass, form);
+      assertEquals(compare(OFF, OURS, "").issues, compare(OFF, OURS, form).issues, form);
+      assertFalse(compare(dash("1.2,3"), dash("1.201,3"), form).pass, form);
+    }
   }
 
   @Test
@@ -122,10 +141,13 @@ class ScaledContentTest {
     Files.writeString(official.resolve("diagram.svg"), svg(OFF));
     Files.writeString(ours.resolve("diagram.svg"), svg(OURS));
     Path source = tmp.resolve("case.puml");
-    Files.writeString(source, "@startuml\n' " + FIT + "\nA -> B\n@enduml\n");
+    Files.writeString(tmp.resolve("fit.puml"), "!define WIDTH 320\nscale WIDTH width\n");
     CaseComparator cases = new CaseComparator(Tolerances.defaults(), false);
+    String start = "@startuml diagram\n";
+    String end = "A -> B\n@enduml\n";
+    Files.writeString(source, start + "!if 0\n" + FIT + "\n!include fit.puml\n!endif\n" + end);
     assertFalse(cases.compare("diagram", official, ours, null, false).t1());
-    Files.writeString(source, "@startuml\n" + FIT + "\nA -> B\n@enduml\n");
+    Files.writeString(source, start + "!include fit.puml\n" + end);
     assertTrue(cases.compare("diagram", official, ours, null, false).t1());
   }
 
@@ -147,6 +169,6 @@ class ScaledContentTest {
   }
 
   private static String dash(String lengths) {
-    return "<line x2='10' stroke='black' stroke-dasharray='" + lengths + "'/>";
+    return "<line x2='10' stroke='none' stroke-dasharray='" + lengths + "'/>";
   }
 }
