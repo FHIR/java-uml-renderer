@@ -31,9 +31,14 @@ import org.hl7.fhir.uml.source.SourceText;
 
 /**
  * Resolves includes against the file system, relative to the including file and confined to one root folder (symbolic
- * links are followed before the check). This is the caller's policy; the library itself never opens a file.
+ * links are followed before the check). A target outside the folder by its name alone is refused before the file
+ * system is asked anything. Every path goes through the file access policy first ({@link ManagedPaths}, decision
+ * 1438); a path the policy refuses is reported as refused. This is the caller's policy; the library itself never
+ * opens a file.
  */
 final class FolderIncludeResolver implements IncludeResolver {
+
+  private static final String OUTSIDE = "the file is outside the folder of the diagram";
 
   private final Path root;
 
@@ -44,21 +49,44 @@ final class FolderIncludeResolver implements IncludeResolver {
   @Override
   public Result resolve(String includingFile, String target) {
     try {
-      Path realRoot = root.toRealPath();
       Path from = root.resolve(includingFile).normalize();
       Path dir = from.getParent() == null ? root : from.getParent();
       Path p = (Path.of(target).isAbsolute() ? Path.of(target) : dir.resolve(target)).normalize();
-      if (!Files.isRegularFile(p)) {
+      // refused before any probe, so a target such as a network share is never looked up
+      if (!p.startsWith(root)) {
+        return Result.refused(OUTSIDE);
+      }
+      Path realRoot = gate(root).toRealPath();
+      if (!Files.isRegularFile(gate(p))) {
         return Result.notFound();
       }
-      Path real = p.toRealPath();
+      Path real = gate(p).toRealPath();
       if (!real.startsWith(realRoot)) {
-        return Result.refused("the file is outside the folder of the diagram");
+        return Result.refused(OUTSIDE);
       }
       return Result.found(realRoot.relativize(real).toString().replace('\\', '/'),
-          SourceText.decode(Files.readAllBytes(real)));
+          SourceText.decode(Files.readAllBytes(gate(real))));
+    } catch (PolicyRefusal e) {
+      return Result.refused(e.getMessage());
     } catch (IOException | RuntimeException e) {
       return Result.notFound();
+    }
+  }
+
+  /** The path as the file access policy returns it; a refusal is reported to the author, not as "not found". */
+  private static Path gate(Path path) throws PolicyRefusal {
+    try {
+      return ManagedPaths.gate(path);
+    } catch (IOException e) {
+      throw new PolicyRefusal(e.getMessage());
+    }
+  }
+
+  private static final class PolicyRefusal extends Exception {
+    private static final long serialVersionUID = 1L;
+
+    PolicyRefusal(String message) {
+      super(message, null, false, false);
     }
   }
 }

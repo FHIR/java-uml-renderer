@@ -338,7 +338,7 @@ public final class Main {
       FileOperations fileOperations) {
     int status = 0;
     try {
-      Files.createDirectories(outDir);
+      Files.createDirectories(ManagedPaths.gate(outDir));
     } catch (IOException e) {
       err.println("Cannot create " + outDir + ": " + e.getMessage());
       return 1;
@@ -349,7 +349,7 @@ public final class Main {
       String argument = input.argument();
       String text;
       try {
-        text = SourceText.decode(Files.readAllBytes(file));
+        text = SourceText.decode(Files.readAllBytes(ManagedPaths.gate(file)));
       } catch (IOException e) {
         err.println(argument + ": error: cannot read the file: " + e.getMessage());
         status = 1;
