@@ -39,6 +39,7 @@ import javax.imageio.ImageIO;
 import org.hl7.fhir.uml.conformance.Json;
 import org.hl7.fhir.uml.conformance.svg.SvgExtractor;
 import org.hl7.fhir.uml.conformance.svg.SvgModel;
+import org.hl7.fhir.uml.source.ImageNames;
 
 /** Compares one case: an official directory (with oracle.json) against our directory. */
 public final class CaseComparator {
@@ -93,12 +94,12 @@ public final class CaseComparator {
   public CaseResult compare(String id, Path officialDir, Path oursDir, Path diffDir, boolean allPictures)
       throws IOException {
     if (raster != RasterMode.MEASURE) {
-      return compare(id, officialDir, oursDir, diffDir, allPictures, null);
+      return compare(id, officialDir, oursDir, diffDir, allPictures, null, null, null);
     }
     try (RasterWorkers workers = new RasterWorkers(1)) {
       List<RasterRetry> retries = new ArrayList<>();
       CaseResult result = compare(id, officialDir, oursDir, diffDir, allPictures,
-          new Measurement(workers, retries::add));
+          new Measurement(workers, retries::add), null, null);
       for (RasterRetry retry : retries) {
         retry.run();
       }
@@ -114,7 +115,7 @@ public final class CaseComparator {
   record Measurement(RasterWorkers workers, Consumer<RasterRetry> retryLater) {}
 
   CaseResult compare(String id, Path officialDir, Path oursDir, Path diffDir, boolean allPictures,
-      Measurement measurement) throws IOException {
+      Measurement measurement, Path source, Path includeRoot) throws IOException {
     CaseResult cr = new CaseResult(id);
     Side off = read(officialDir, "oracle.json");
     Side ours = read(oursDir, "result.json");
@@ -135,8 +136,12 @@ public final class CaseComparator {
     if (!off.status().equals("ok")) {
       return cr;
     }
+    Path src = source == null ? DeclaredDirection.locate(officialDir) : source;
+    Path root = source == null ? DeclaredDirection.rootOf(officialDir, src) : includeRoot;
+    Map<String, LayoutUnit.Hints> fits = EffectiveScale.read(src, root);
     for (String name : off.images()) {
-      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures, measurement));
+      cr.images.add(compareImage(cr, name, officialDir, oursDir.resolve(name), diffDir, allPictures, measurement,
+          fits.getOrDefault(ImageNames.key(name), LayoutUnit.Hints.NONE), src, root));
     }
     if (!cr.images.isEmpty()) {
       cr.family = cr.images.get(0).family.name();
@@ -213,7 +218,7 @@ public final class CaseComparator {
   }
 
   private CaseResult.Image compareImage(CaseResult cr, String name, Path officialDir, Path oursSvg, Path diffDir,
-      boolean all, Measurement measurement) throws IOException {
+      boolean all, Measurement measurement, LayoutUnit.Hints fit, Path source, Path includeRoot) throws IOException {
     Path offSvg = officialDir.resolve(name);
     CaseResult.Image im = new CaseResult.Image();
     im.name = name;
@@ -244,10 +249,13 @@ public final class CaseComparator {
       write(cr, im, diffDir);
       return im;
     }
-    im.t1 = models.content(off, ours);
-    im.t2 = models.geometry(im.family, off, ours,
-        im.family == Family.GRAPH ? DeclaredDirection.forCase(officialDir, name) : null,
-        im.family == Family.GRAPH ? LayoutUnit.forCase(officialDir, name) : LayoutUnit.Hints.NONE);
+    im.t1 = models.content(off, ours, fit);
+    if (im.family == Family.GRAPH) {
+      im.t2 = models.geometry(im.family, off, ours, DeclaredDirection.forSource(source, includeRoot, name),
+          LayoutUnit.forSource(source, includeRoot, name));
+    } else {
+      im.t2 = models.geometry(im.family, off, ours);
+    }
     im.t3 = new TierResult("T3");
     if (raster == RasterMode.MEASURE) {
       SvgModel ourModel = ours;

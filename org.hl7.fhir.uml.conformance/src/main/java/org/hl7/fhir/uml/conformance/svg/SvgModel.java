@@ -85,6 +85,9 @@ public final class SvgModel {
 
   public double width;
   public double height;
+  /** A floored viewport extent, used when the SVG omits an explicit dimension. */
+  public boolean widthFromViewBox;
+  public boolean heightFromViewBox;
   public String diagramType = "";
   public String background = "";
   public String generator = "";

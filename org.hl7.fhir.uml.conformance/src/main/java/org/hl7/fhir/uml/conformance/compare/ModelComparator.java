@@ -52,6 +52,10 @@ public final class ModelComparator {
   // ------------------------------------------------------------------ T1
 
   public TierResult content(SvgModel off, SvgModel ours) {
+    return content(off, ours, LayoutUnit.Hints.NONE);
+  }
+
+  public TierResult content(SvgModel off, SvgModel ours, LayoutUnit.Hints units) {
     TierResult r = new TierResult("T1");
     if (!off.diagramType.equalsIgnoreCase(ours.diagramType)) {
       r.fail("diagram type: official " + off.diagramType + ", ours " + ours.diagramType);
@@ -62,14 +66,27 @@ public final class ModelComparator {
     if (tol.requireMarkers() && off.objects.size() > 0 && ours.objects.isEmpty()) {
       r.fail("ours carries no structural markers (g class / data-qualified-name) but the official does");
     }
-    diff(r, "text", count(off, ours, true), count(off, ours, false));
+    Set<String> offDashes = dashes(off);
+    Set<String> ourDashes = dashes(ours);
+    Map<String, Integer> offWords = count(off);
+    Map<String, Integer> ourWords = count(ours);
+    boolean legacyContent = offWords.equals(ourWords) && offDashes.equals(ourDashes);
+    boolean scaleMatch = !legacyContent && ScaledContent.variableFit(off, ours, units)
+        && ScaledContent.matches(off, ours, offDashes, ourDashes, units);
+    if (scaleMatch) {
+      r.metric("textMissing", 0).metric("textExtra", 0);
+    } else {
+      diff(r, "text", offWords, ourWords);
+    }
     diff(r, "link", linkCounts(off), linkCounts(ours));
     if (tol.requireMarkers()) {
       diff(r, "object", objectCounts(off), objectCounts(ours));
     }
     set(r, "fill colour", palette(off, true), palette(ours, true));
     set(r, "stroke colour", palette(off, false), palette(ours, false));
-    set(r, "dash pattern", dashes(off), dashes(ours));
+    if (!scaleMatch) {
+      set(r, "dash pattern", offDashes, ourDashes);
+    }
     r.metric("texts", off.texts.size()).metric("links", off.links.size()).metric("objects", off.objects.size());
     return r;
   }
@@ -78,9 +95,9 @@ public final class ModelComparator {
    * Words with their style. Text is compared word by word, not run by run, because where a long label
    * wraps depends on font metrics and must not decide T1.
    */
-  private Map<String, Integer> count(SvgModel off, SvgModel ours, boolean official) {
+  private Map<String, Integer> count(SvgModel model) {
     Map<String, Integer> m = new TreeMap<>();
-    for (SvgModel.Text t : (official ? off : ours).texts) {
+    for (SvgModel.Text t : model.texts) {
       for (String w : t.text().split(" ")) {
         if (!w.isEmpty()) {
           m.merge(textKey(w, t), 1, Integer::sum);

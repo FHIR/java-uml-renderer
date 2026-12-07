@@ -21,8 +21,8 @@ Older statements about `scale` in activity.md 16, state.md 9a and mindmap.md are
    integer canvas is `floor(X) + 1`. Where the drawing has a link crossing a composite state's border, the written canvas is a further
    5 wider than that (section 3.3).
 5. The consequence for text: a font size is `base size x N / X`, so it is a function of the **layout width** of the diagram. Two
-   layouts whose widths differ by 1 % give sizes that differ by 1 %. The T1 comparator rounds a size to 0.1, which is the only
-   slack there is (section 7).
+   layouts whose widths differ by 1 % give sizes that differ by 1 %. T1 can account for one common scale ratio
+   when it compares font sizes and dash lengths (section 7).
 
 ## 2. The statement
 
@@ -100,7 +100,7 @@ gives 0.84034 x 2 = 1.68067 (root 201.681). (defaults.md 5 already has `dpi` as 
 In **state** diagrams, when a link joins a state **inside** a composite state to something **outside** it, entering or leaving
 through the top or bottom of the composite (an arrow from `[*]`, from another state, a `-d->` hint), the integer canvas is
 `floor(X) + 6` instead of `floor(X) + 1`: the border adds 5 to the written width and the scale does not see them. The
-extra 5 is in the **width only**; the height has the usual 1.
+extra 5 is in the **width only**. The height has the usual 1.
 
 | Block (COM-09) | Natural canvas | `X` | `canvas - X` |
 |---|---|---|---|
@@ -117,7 +117,7 @@ extra 5 is in the **width only**; the height has the usual 1.
 
 The rule is stated from these probes only; which link geometries trigger it (a side link does not, a vertical one does) was not
 derived. Class and component packages do not have it. The effect on a scaled drawing is only the root size (`f` is `N / X`); the
-effect on T1 is none; it matters when an implementation takes `X` from its own written canvas (then `order-statuses` would be 6
+extra width matters to the fitted-root check in section 7 and when an implementation takes `X` from its own written canvas (then `order-statuses` would be 6
 wide in `X`, 1.7 %, which is eight times the T1 slack).
 
 ## 4. What a scaled output looks like
@@ -190,8 +190,9 @@ Reading the table:
   **-1.5 %** (`microbiology-workflow`), **+43 %** (`concept-mappings`: ours natural 730 against 1046; with `max 800` it only starts
   to scale once ours is above 800, and then `f` = 800 / `X`), **-0.3 %** (`2023genderharmony`, 1 to 2 px), **-0.7 %**
   (`gfe_coordination`).
-- The windows are narrow because T1 compares the size at 0.1 (a 12 px base: +-0.4 % of `f`; a 23 px size: +-0.2 %). Each file has
-  several sizes and all must round the same way; the window is their intersection.
+- These historical windows used the original T1 rule, which compared the size at 0.1 (a 12 px base: +-0.4 % of `f`;
+  a 23 px size: +-0.2 %). Each file has several sizes, and the window is the intersection of the ranges that let
+  each size round the same way.
 - `2023genderharmony`: ours `Y` is 503.0, an integer equal to the written canvas height. If our layout is integral there and the
   oracle's convention (section 3.1: `canvas = floor(Y) + 1`) is applied, `Y` becomes 502, still above the 501.96 bound; it needs the
   layout 1 px lower as well. It is the only one of the seven where the rule's rounding is of the same size as the gap.
@@ -200,7 +201,8 @@ Reading the table:
 
 ## 7. For the implementer (what to change, what cannot be changed)
 
-Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1 to 3 are implemented; item 4 stands.
+Decision [1356](../decisions/1356-scale-fit-implementation.md) implemented items 1 to 3. Item 4 records the layout
+targets under the original comparator. Item 6 describes the current T1 rule.
 
 1. **Cap the plain factor at 4.** Done: `ScaleSpec.factor` caps every form (`scale 5`, `scale 8/2`, `*-plain-5`, `-ratio-8-2` and the dpi
    combinations of section 3.2 now equal the oracle). No corpus file is affected (the largest plain factor is 0.9 and 2/3 in the corpus).
@@ -228,6 +230,35 @@ Status (decision [1356](../decisions/1356-scale-fit-implementation.md)): items 1
    oracle reports the line after the statement (a class-mixing message at the `state` line, COM-10 err-negative), ours reports the statement
    line itself; T0 compares the first error line only for the block, and COM-10 passes every tier.
    **Implemented in decision [1364](../decisions/1364-non-graph-rules-implementation.md) (rules 6 and 7).** **Superseded by section 11:** `scale -3` is not a scale statement at all (it is the link `scale - 3`), class and object blocks do reject `scale abc`, and a plain `scale 0` is an error too.
+
+6. **T1 comparison for scaled diagrams.** The original T1 rules still accept font sizes rounded to tenths and
+   literal dash sets. A variable fit gets a second comparison when those rules fail. The comparator reads directives
+   from the effective preprocessed diagram and excludes note, furniture and multiline text bodies. It pairs visible
+   strokes by structural owner, shape kind, fill, stroke paint and solid or dashed role. Within each role, dash
+   patterns must agree under the same scale as the paired widths. The stroke measurements constrain a single ratio
+   for font sizes and dash lengths within SVG rounding (0.0005 on each side). The ratio stays between
+   `1 / 1.18` and `1.18`, covering the largest archived Windows built-in fit differences (a factor of about 1.171).
+   Fit diagrams with no comparable strokes use ratio 1. Colours, words, styles, links and objects still use exact checks.
+
+   A nonunit ratio also requires compatible fitted roots. After removing DPI, the binding side lands between the
+   target and that target plus one natural canvas unit multiplied by the factor (§4). In a box fit, each drawing
+   may bind on a different axis, and both sides must respect their limits. A measurable source-defined link width
+   narrows the absolute factor. Otherwise the factor is bounded by the scale cap and the rounding implied by the
+   SVG root. The check uses the floored interval for a viewBox-only dimension. An unreduced `max` can pair with a
+   reduced drawing at factor 1 on the unreduced side. State widths account for the extra canvas at a vertical
+   composite-border crossing (§3.3). In our drawing, a rightmost transition label can also set the fitted width
+   at its right edge plus 7 while the canvas reserves the regular right margin of 16 (§10 and §12). That case
+   requires the measured label edge to account for both the target and the written root.
+
+   The rule is cause-agnostic. If our output scales all fonts, strokes and dashes by the same supported ratio and
+   the fitted root still lands on target, T1 cannot distinguish it from a change to the natural canvas. For example,
+   a label at 12 becoming 13 and its declared stroke of 2 becoming 2.167 can pass even when their coordinates and
+   the canvas are identical. T2 compares geometry and T3 compares the rendered appearance. The TEHIK-EE `sample`
+   gains T1 because our state layout changes the natural width, and it remains in the layout and T3 review.
+
+   Corpus comparisons explicitly pass the source path for T1 and T2. This gives copied Windows fixtures the same
+   source hints as symlinked fixtures on macOS and Linux. Windows T2 outcomes can change when a source hint was
+   previously missing, for example when a declared left-to-right direction determines the rank axis.
 
 ## 8. Not measured, not derived
 

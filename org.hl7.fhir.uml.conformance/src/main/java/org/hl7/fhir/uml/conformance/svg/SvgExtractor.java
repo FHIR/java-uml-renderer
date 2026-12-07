@@ -94,6 +94,8 @@ public final class SvgExtractor {
     String h = attr(root, "height");
     String vb = attr(root, "viewBox");
     List<Double> vbn = numbers(vb);
+    model.widthFromViewBox = w.isEmpty() && vbn.size() == 4;
+    model.heightFromViewBox = h.isEmpty() && vbn.size() == 4;
     model.width = w.isEmpty() ? (vbn.size() == 4 ? vbn.get(2) : 0) : num(w, 0);
     model.height = h.isEmpty() ? (vbn.size() == 4 ? vbn.get(3) : 0) : num(h, 0);
     String style = attr(root, "style");

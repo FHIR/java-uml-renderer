@@ -106,6 +106,7 @@ class ListsTest(unittest.TestCase):
 class OwnerListsTest(unittest.TestCase):
     def test_inferred_change_declared_change_and_same_rank_appear_once(self):
         cases = {cid: case("ACTIVITY", family="RULE", fail=("t1",)) for cid in ms.SCALE_CASES}
+        cases.update({cid: case("STATE", family="RULE", fail=("t3",)) for cid in ms.SCALE_LAYOUT_CASES})
         cases["o/r/gain.puml"] = self.graph(False, True, "inferred", "LR", 1)
         cases["o/r/loss.puml"] = self.graph(True, False, "inferred", "LR", 0)
         cases["o/r/declared.puml"] = self.graph(True, False, "declared", "LR", 0)
@@ -119,7 +120,11 @@ class OwnerListsTest(unittest.TestCase):
         self.assertIn("rank.puml: fails T2, exception T2", text)
         self.assertEqual(refs(text), [ms.ref("o/r/" + name) for name in
                                      ("declared.puml", "gain.puml", "loss.puml", "rank.puml")])
-        self.assertEqual(refs(lists["scale.txt"]), [ms.ref(cid) for cid in ms.SCALE_CASES])
+        scale = lists["scale.txt"]
+        self.assertEqual(refs(scale), [ms.ref(cid) for cid in (*ms.SCALE_CASES, *ms.SCALE_LAYOUT_CASES)])
+        self.assertIn("Layout and T3 review", scale)
+        self.assertIn("State2 straddles its right edge", scale)
+        self.assertIn("# sample.plantuml: fails T3", scale)
         with self.assertRaisesRegex(ValueError, "missing graph direction diagnostics"):
             cases["o/r/pass.puml"].pop("review")
             ms.owner_lists(cases, cases, exc)

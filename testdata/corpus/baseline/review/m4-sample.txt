@@ -81,7 +81,7 @@ testdata/corpus/src/IHE-Germany/ITI.XDS.VS/input/images-source/workflow.plantuml
 testdata/corpus/src/hl7-be/referral/input/images-source/servicerequeststatus.plantuml
 # state-diagram.plantuml: fails T3
 testdata/corpus/src/HL7/fhir-patient-correction/input/images-source/state-diagram.plantuml
-# sample.plantuml: fails T1 T3
+# sample.plantuml: fails T3
 testdata/corpus/src/TEHIK-EE/ig-ee-allergy/input/images-source/sample.plantuml
 # microbiology-workflow.plantuml: fails T3
 testdata/corpus/src/hl7-eu/laboratory/input/images-source/microbiology-workflow.plantuml

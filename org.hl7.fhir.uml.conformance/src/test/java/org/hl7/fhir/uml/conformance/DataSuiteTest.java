@@ -175,7 +175,8 @@ class DataSuiteTest {
         "corpus not fetched");
     Path out = FontMetricsMode.corpusOut(OUT);
     Path official = DataSuite.renderCorpus(corpus, out);
-    SuiteRunner.Run run = SequenceSuite.compare("corpus-data", official, out.resolve("ours-corpus-data"), out, true);
+    SuiteRunner.Run run = SequenceSuite.compare(
+        "corpus-data", official, out.resolve("ours-corpus-data"), out, true, corpus);
     if (FontMetricsMode.reportOnly("DATA", run)) {
       return;
     }
