@@ -1,6 +1,6 @@
 # java-uml-renderer
 
-A clean-room Java library that renders the PlantUML-syntax diagrams FHIR implementation guides use to SVG, in pure
+An **EXPERIMENTAL** clean-room Java library that renders the PlantUML-syntax diagrams FHIR implementation guides use to SVG, in pure
 Java, with no runtime dependency beyond the JDK.
 
 It exists so that the [FHIR IG publisher](https://github.com/HL7/fhir-ig-publisher) and
@@ -15,7 +15,7 @@ of 1,730 diagram files from 232 FHIR IG repositories. Scope is set by that corpu
 
 ## FHIR Foundation Project Statement
 
-- Maintainers: Gino Canessa, Josh Mandel and Grahame Grieve.
+- Maintainers: Gino Canessa and Grahame Grieve.
 - Issues / Discussion: submit issues on [GitHub](https://github.com/FHIR/java-uml-renderer/issues). Discussion can
   happen here on GitHub or on the [#tooling stream on chat.fhir.org](https://chat.fhir.org/#narrow/channel/179239-tooling).
 - License: this software is offered under the [MIT License](LICENSE); bundled third-party data keeps its own licences
