@@ -66,6 +66,14 @@ no file, network or process access. Input size, layout time and other work are b
 
 ### Command line
 
+Download `java-uml-renderer-cli-<version>.jar` from the [releases](https://github.com/FHIR/java-uml-renderer/releases):
+
+```sh
+java -jar java-uml-renderer-cli-<version>.jar render flow.plantuml -o out
+```
+
+From a source build:
+
 ```sh
 CP=org.hl7.fhir.uml.core/target/org.hl7.fhir.uml.core-0.1.0-SNAPSHOT.jar:org.hl7.fhir.uml.cli/target/org.hl7.fhir.uml.cli-0.1.0-SNAPSHOT.jar
 java -cp "$CP" org.hl7.fhir.uml.cli.Main render flow.plantuml -o out

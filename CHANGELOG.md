@@ -39,6 +39,9 @@ No version has been released yet. The current development version is `0.1.0-SNAP
   a value; CLI `--id-prefix`); the CLI reads `SOURCE_DATE_EPOCH` when `--clock` is not given; a user guide page on
   hosting the renderer. `Issue` equality now includes the code, so an `Issue` built without one (`GENERAL`) no longer
   equals a coded issue with the same text.
+- **Release builds:** publishing a GitHub release tagged `v<version>` builds that version and attaches the core jar,
+  its sources and javadoc jars, a standalone CLI jar (`java -jar`) and `SHA256SUMS` to the release
+  ([docs/releasing.md](docs/releasing.md)).
 
 ### Changed
 
@@ -49,6 +52,8 @@ No version has been released yet. The current development version is `0.1.0-SNAP
 - JSON and YAML blocks stop at their own layout budget instead of only bounding each step separately.
 - Raw SVG attribute values are checked against a safe alphabet before they are written.
 - The CLI writes paths under its start folder relative to it in diagnostics.
+- `Version.get()` reports the Maven project version the jar was built with, so the pom is the only place the version
+  is set.
 
 - The repository moved from a personal account to the [FHIR organisation](https://github.com/FHIR/java-uml-renderer).
 - CI uses the current GitHub Actions releases, pinned to commit SHAs, with Dependabot proposing updates. Test failures

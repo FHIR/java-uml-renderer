@@ -32,6 +32,12 @@
       </testResource>
     </testResources>
     <resources>
+      <!-- version.properties gets the Maven project version, so the pom is the only place the version is written
+           (decision 1444); only this folder is filtered, never the binary resources -->
+      <resource>
+        <directory>src/main/resources-filtered</directory>
+        <filtering>true</filtering>
+      </resource>
       <resource>
         <directory>src/main/resources</directory>
         <!-- the retired single-file font metrics layout mixed two licences in one file (decisions 1402, 1405) -->
@@ -69,6 +75,15 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <uml.expectedVersion>${project.version}</uml.expectedVersion>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <configuration>
           <!-- the resources step never deletes old output, so a build over a target/ directory made before the split
@@ -82,4 +97,43 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- -Prelease: the sources and javadoc jars attached to a GitHub release (decision 1444) -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <configuration>
+              <doclint>none</doclint>
+              <quiet>true</quiet>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
