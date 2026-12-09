@@ -1,0 +1,130 @@
+name: Release
+
+# Builds the release jars from a release tag and attaches them to the GitHub release (decision 1444).
+#
+# - Publishing a GitHub release whose tag is v<version> (for example v0.1.0 or v0.2.0-rc.1) builds that tag with
+#   the Maven version set to <version>, runs the tests like CI does, and uploads the jars and SHA256SUMS to the release.
+# - Running the workflow by hand (workflow_dispatch) is a dry run: it builds a ref with the version you give and keeps
+#   the jars as a workflow artifact; nothing is attached to any release.
+#
+# Third-party actions are pinned to full commit SHAs, as in ci.yml (decision 1439).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to stamp into the dry-run build (for example 0.1.0-dryrun)
+        required: true
+        default: 0.0.0-dryrun
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      # gh release upload; only used on a release event
+      contents: write
+    steps:
+      - name: Resolve the version
+        id: version
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = release ]; then
+            if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Release tag '$TAG' is not v<major>.<minor>.<patch>[-<suffix>]"
+              exit 1
+            fi
+            version="${TAG#v}"
+          else
+            if [[ ! "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Version '$INPUT_VERSION' is not <major>.<minor>.<patch>[-<suffix>]"
+              exit 1
+            fi
+            version="$INPUT_VERSION"
+          fi
+          if [[ "$version" == *-SNAPSHOT ]]; then
+            echo "::error::A release version cannot be a SNAPSHOT"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # The pom is the only place the version is written; Version.get() reads it from a filtered resource.
+      - name: Set the Maven version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress
+          org.codehaus.mojo:versions-maven-plugin:2.18.0:set
+          -DnewVersion="$VERSION" -DgenerateBackupPoms=false -DprocessAllModules=true
+
+      # Same test run and gate as ci.yml (decisions 1429, 1439), with the release profile's extra jars.
+      - name: Build and test
+        id: build
+        shell: bash
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -Prelease verify
+          -Dmaven.test.failure.ignore=true -Dmaven.test.redirectTestOutputToFile=true
+          2>&1 | tee maven.log
+      - name: Check test results
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: >-
+          python3 tools/ci/check_surefire.py --log maven.log --build-outcome "$BUILD_OUTCOME"
+          --informational-failures
+
+      - name: Collect the release files
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir dist
+          core=org.hl7.fhir.uml.core/target/org.hl7.fhir.uml.core-$VERSION
+          cp "$core.jar" "$core-sources.jar" "$core-javadoc.jar" dist/
+          cp "org.hl7.fhir.uml.cli/target/org.hl7.fhir.uml.cli-$VERSION-jar-with-dependencies.jar" \
+            "dist/java-uml-renderer-cli-$VERSION.jar"
+          actual="$(java -jar "dist/java-uml-renderer-cli-$VERSION.jar" --version)"
+          if [ "$actual" != "java-uml-renderer $VERSION" ]; then
+            echo "::error::CLI reports '$actual', expected 'java-uml-renderer $VERSION'"
+            exit 1
+          fi
+          (cd dist && sha256sum -- *.jar > SHA256SUMS)
+          ls -l dist
+          cat dist/SHA256SUMS
+
+      - name: Keep the files as a workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Attach the files to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" dist/* --repo "$REPO" --clobber

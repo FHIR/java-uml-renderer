@@ -177,14 +177,23 @@ Points to know:
 
 ## Quick start: command line
 
-The module `org.hl7.fhir.uml.cli` is a thin runner over the library. Build both jars with the Maven wrapper from the
-repository root (Java 17 or later):
+The module `org.hl7.fhir.uml.cli` is a thin runner over the library. Each
+[GitHub release](https://github.com/FHIR/java-uml-renderer/releases) has a standalone CLI jar with the library inside
+(Java 17 or later):
+
+```sh
+java -jar java-uml-renderer-cli-<version>.jar render input/images-source/flow.plantuml -o out
+```
+
+The commands below use a source build instead. Build both jars with the Maven wrapper from the repository root (Java
+17 or later):
 
 ```sh
 ./mvnw -q -DskipTests -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.cli -am package
 ```
 
-The CLI jar has no `Main-Class` entry and is not a fat jar, so put both jars on the class path:
+The CLI jar of a plain build has no `Main-Class` entry and is not a fat jar, so put both jars on the class path (or add
+`-Prelease` to the build for the standalone `org.hl7.fhir.uml.cli-<version>-jar-with-dependencies.jar`):
 
 ```sh
 CP=org.hl7.fhir.uml.core/target/org.hl7.fhir.uml.core-0.1.0-SNAPSHOT.jar:org.hl7.fhir.uml.cli/target/org.hl7.fhir.uml.cli-0.1.0-SNAPSHOT.jar

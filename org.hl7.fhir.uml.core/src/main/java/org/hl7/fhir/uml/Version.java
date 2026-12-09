@@ -23,11 +23,18 @@
  */
 package org.hl7.fhir.uml;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
 /** Identifies the library. */
 public final class Version {
 
-  /** Library version, kept in step with the Maven project version. */
-  public static final String VERSION = "0.1.0-SNAPSHOT";
+  /**
+   * Library version: the Maven project version the jar was built with, read from {@code version.properties}, which the
+   * build fills in (decision 1444). {@code "unknown"} if that resource is missing or unreadable.
+   */
+  public static final String VERSION = load();
 
   private Version() {
   }
@@ -35,5 +42,19 @@ public final class Version {
   /** Returns the library version string. */
   public static String get() {
     return VERSION;
+  }
+
+  private static String load() {
+    try (InputStream in = Version.class.getResourceAsStream("version.properties")) {
+      if (in == null) {
+        return "unknown";
+      }
+      Properties p = new Properties();
+      p.load(in);
+      String v = p.getProperty("version", "").strip();
+      return v.isEmpty() || v.startsWith("${") ? "unknown" : v;
+    } catch (IOException | IllegalArgumentException e) {
+      return "unknown";
+    }
   }
 }

@@ -66,6 +66,7 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `etc/` | Parent POM, Maven wrapper, licence-header template |
 | `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library (no file, network or process API, checked by `NoFileOrNetworkAccessTest`), CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423; every file access through the `ManagedFileAccess` stand-in in `org.hl7.fhir.utilities.filesystem`, decision 1438), conformance tooling (see plan §6.1) |
 | `.github/workflows/ci.yml` | CI on push and PR (Temurin 17): `./mvnw verify -Dmaven.test.failure.ignore=true -Dmaven.test.redirectTestOutputToFile=true` (log teed to `maven.log`, test output in `target/surefire-reports/*-output.txt`) so every module runs its tests, prints every `FONT-EVIDENCE ` line from the test output files into the job log, uploads `maven.log` and each module's `target/surefire-reports/` and `target/font-evidence/` as the `test-evidence-attempt-<n>` artifact, then gates with `tools/ci/check_surefire.py --informational-failures` (decision 1429; test failures are warnings on Linux until the cross-platform work, decision 1439). Actions are pinned to commit SHAs; `.github/dependabot.yml` proposes updates |
+| `.github/workflows/release.yml` | On a published GitHub release tagged `v<version>`: sets the Maven version from the tag, builds with `-Prelease` (core sources and javadoc jars, standalone CLI jar), runs the CI test gate and uploads the jars and `SHA256SUMS` to the release; run by hand it is a dry run that keeps them as a workflow artifact. How to release: `docs/releasing.md` (decision 1444) |
 | `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
 
 Ignored by `.gitignore`: `target/`, `__pycache__/`, `.DS_Store`,
@@ -120,6 +121,12 @@ duplicate/convergence checks) do fail the build.
 
 ```sh
 ./mvnw verify
+```
+
+Release files (decision 1444; the version comes from the release tag in CI, see `docs/releasing.md`):
+
+```sh
+./mvnw -Prelease -DskipTests -pl org.hl7.fhir.uml.core,org.hl7.fhir.uml.cli -am package
 ```
 
 Scoped to a single module (add `-am` if it depends on another module):

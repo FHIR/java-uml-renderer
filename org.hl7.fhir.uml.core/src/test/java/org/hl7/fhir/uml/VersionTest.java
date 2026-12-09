@@ -24,13 +24,17 @@
 package org.hl7.fhir.uml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 
 class VersionTest {
 
+  /** The build passes the Maven project version in; the library reports exactly that (decision 1444). */
   @Test
   void versionIsExposed() {
-    assertEquals("0.1.0-SNAPSHOT", Version.get());
+    String expected = System.getProperty("uml.expectedVersion");
+    assertNotNull(expected, "surefire passes uml.expectedVersion");
+    assertEquals(expected, Version.get());
   }
 }
