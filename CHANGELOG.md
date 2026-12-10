@@ -27,17 +27,15 @@ The current development version is `0.1.0-SNAPSHOT`.
 ### Fixed
 
 - `url of X is [[...]]` now links a class in a class diagram, as `class X [[...]]` does; before, the line was accepted
-  and the class got no link (decision 1446). The user documentation now says that the line is an error in sequence
-  diagrams, that a qualifier (`A [key] -- B`) is read and not drawn (as in PlantUML's stored output), and what happens
-  to a bare participant or class name that starts with `$`.
-
-### Fixed
-
-- Draw Creole `<back:colour>` highlights in labels, notes, legends and table cells, and accept single-column
-  tables and header cells in sequence notes.
-
-### Fixed
-
+  and the class got no link. `url of` and `url for` in class and object diagrams resolve a short name from the package
+  the line is written in, as a relation does, and work before the element's declaration in object diagrams too
+  (decision 1446). The user documentation now says that the line is an error in sequence diagrams, that a qualifier
+  (`A [key] -- B`) is read and not drawn (as in PlantUML's stored output), and what happens to a bare participant or
+  class name that starts with `$`.
+- Draw Creole `<back:colour>` highlights in labels, notes, legends and table cells, and accept single-column tables
+  in sequence notes; before, only tables of one-cell rows failed (decision 1447).
+- Preserve single-column tables in multi-line notes, including stereotyped notes, and keep pipe rows in member bodies
+  and Creole text in bracketed descriptions from selecting the activity diagram family (decision 1447).
 - Plain component and deployment diagrams draw `port`, `portin` and `portout` on container borders, with their
   labels and links. [Decision 1445](docs/decisions/1445-description-diagram-ports.md)
 

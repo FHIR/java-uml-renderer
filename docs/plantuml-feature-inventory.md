@@ -170,7 +170,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `[norank]` on a link | Ignored | no features.md row | Output identical to the same link without it. |
 | Link colour and style, bracket and inline forms | Supported | [CLS-16][s7] | |
 | Links between members (`A::x --> B::y`) | Supported | [LAY-15][s14] | The link draws; row anchoring not compared. |
-| Qualified associations (`A [key] --> B`) | Ignored | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier is read and not drawn; same as PlantUML per [spec/class.md](spec/class.md) §14 (CLS-24/g and h official output). |
+| Qualified associations (`A [key] -- B`) | Ignored | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier is read and not drawn; same as PlantUML per [spec/class.md](spec/class.md) §14 (CLS-24/g and h official output). Directed forms (`A [key] --> B`) are not recorded on PlantUML's side. |
 | Lollipop interfaces, association classes | Supported | [CLS-24][s7] | |
 | `hide` and `show`: circle, empty members, fields, methods, stereotype, one class by name, one class's fields | Supported | [CLS-17][s7], [STY-14][s4] | |
 | `hide private members` and other visibility-filtered hiding | Ignored | [CLS-17][s7] | The private member stays. Documented on plantuml.com. |
@@ -185,7 +185,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Notes: on a class, floating, on a link, on a member | Supported | [CLS-21][s7] | |
 | `together` | Supported | [CLS-22][s7] | |
 | Links on classes and members | Supported | [CLS-23][s7] | |
-| `url of X is [[...]]` | Supported | [TXT-05][s3] (~15 overall) | Links the whole class or object, as in the stored TXT-05 official output ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
+| `url of X is [[...]]` | Supported | [TXT-05][s3] (~15 overall) | Links the whole class or object, as in the stored TXT-05 official output: `url of` / `url for`, with or without `is`, before or after the declaration; a short name is looked up from the line's package as a relation's end is ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
 | `linetype ortho` and `polyline` | Supported | [CLS-25][s7] | |
 | `nodesep`, `ranksep`, `sameClassWidth`, `minClassWidth` | Supported | [CLS-26][s7], [CLS-27][s7] | |
 | `skinparam class { ... }` with stereotype variants | Supported | [CLS-28][s7] | |
@@ -372,7 +372,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 |-|-|-|-|
 | Bold, italic, monospace, underline, strike, wave | Supported | [TXT-06][s3] | |
 | Tags `<b> <i> <u> <s> <color> <size> <font>` | Supported | [TXT-07][s3] | |
-| `<back:colour>` | Supported | [TXT-07][s3] (`back` 19 files) | Named and six-digit hex colours highlight individual text runs. State transition labels accept the six-digit hex form. See [decision 1447](decisions/1447-creole-backgrounds-and-note-tables.md). |
+| `<back:colour>` | Supported | [TXT-07][s3] (`back` 19 files) | Named and six-digit hex colours highlight individual text runs; the short-hex (`#abc`) and `#name` forms render literally. State transition labels accept the six-digit hex form. See [decision 1447](decisions/1447-creole-backgrounds-and-note-tables.md). |
 | Coloured underline, strike and wave (`<u:#red>`, `<s:#red>`, `<w:#red>`) | Not supported | no features.md row | *Drawn as literal text*. Plain `<w>` works. |
 | `<sub>`, `<sup>`, `<code>`, `<plain>` | Not supported | [TXT-17][s3] (~2) | *Drawn as literal text*. |
 | Code blocks (`<code>` ... `</code>` on their own lines) | Not supported | [TXT-17][s3] | *Drawn as literal text*, tags included. |
@@ -380,7 +380,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Headings `===` and deeper | Not supported | no features.md row | *Drawn as literal text*. |
 | Horizontal rules, titled rules | Supported | [TXT-10][s3] | |
 | Bullet and numbered lists, nested | Supported | [TXT-09][s3] | |
-| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Legends and notes draw tables with header cells (`\|=`) and cell colours, including single-column tables in sequence notes. Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. |
+| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Legends and notes draw tables with header cells (`\|=`) and cell colours, including single-column tables in sequence notes and multi-line notes. Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. |
 | Tree drawing `\|_` | Supported | [TXT-11][s3] | |
 | Unicode escapes `<U+XXXX>`, `&#NNN;` | Supported | [TXT-12][s3] | |
 | Named HTML entities (`&lt;`, `&copy;`) | Not supported | no features.md row | *Drawn as literal text*. |
