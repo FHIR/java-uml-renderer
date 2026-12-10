@@ -16,8 +16,8 @@ from `76010e99` (ad hoc, not committed). The oracle was not run.
    `classDiagram` wrapper; properties `BackgroundColor` (not on `arrow`), `LineColor`, `LineThickness`, the four font
    properties and `RoundCorner`. Probes: class, `.foo`, `root { FontColor }`, `note`, `arrow { LineColor }`,
    `package { BackgroundColor }` and `class { RoundCorner }` changed the image; `LineStyle`, `MinimumWidth`,
-   `root { BackgroundColor }` and `classDiagram { BackgroundColor }` did not. In an object diagram `object { ... }` and
-   `class { ... }` leave the object boxes unchanged, while `root` font rules and `note` rules act. The table in
+   `root { BackgroundColor }` and `classDiagram { BackgroundColor }` did not. In an object diagram `object { ... }` leaves the
+   object boxes unchanged and `class { ... }` reaches them only through `RoundCorner` (corrected after review), while `root` font rules and `note` rules act. The table in
    styling.md now has separate class and object rows. [spec/style-blocks.md](../spec/style-blocks.md) is unchanged: it
    records the class rules as unmeasured (section 3), which is still true of the oracle side, and class.md section 11
    already records `classDiagram { class { ... } }` as working like skinparam (CLS-28/k).

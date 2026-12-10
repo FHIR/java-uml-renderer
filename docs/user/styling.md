@@ -78,7 +78,7 @@ Which rules act depends on the diagram type:
 | Activity (current syntax) | `activityDiagram`, `activity`, `diamond`, `arrow`, `partition`, `swimlane`, `note`, `start`, `element`, `.class` |
 | Description | element selectors such as `rectangle { BackgroundColor pink }` |
 | Class | `class` (also written `interface`, `enum`, `abstract` or `entity`), `.class` alone or nested in `class` (matched by `<<class>>`), `note`, `arrow`, `package` (also `folder`, `namespace`, `rectangle`, `frame`), `stereotype`, `root` / `element` / `document` (font properties only), and the page furniture `title`, `header`, `footer`, `caption`, `legend`; optionally inside `classDiagram { ... }`. Properties read: `BackgroundColor` (not on `arrow`), `LineColor`, `LineThickness`, `FontColor`, `FontSize`, `FontName`, `FontStyle`, `RoundCorner`. A `class` font rule also reaches the members and the stereotype; `header { FontSize }` also sets the class names |
-| Object | the same rules, but none reaches the object boxes except `header { FontSize }` (object names) and the `root` font properties: `object { ... }` and `class { ... }` leave them unchanged |
+| Object | the same rules, but none reaches the object boxes except `header { FontSize }` (object names) and the `root` font properties: `object { ... }` leaves them unchanged, and of `class { ... }` only `RoundCorner` reaches them (it rounds the object boxes' corners too) |
 | JSON | `jsonDiagram { node { BackgroundColor ... } }` |
 | Sequence | only `HorizontalAlignment` in a `note` rule; every other rule is ignored (PlantUML honours more here: see [Known differences](differences.md#styling-and-theme-gaps)) |
 
