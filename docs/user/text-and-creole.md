@@ -18,7 +18,7 @@ note over A
   ** nested
   # numbered
   ----
-  | **Code** | **Meaning** |
+  |= Code |= Meaning |
   | A | active |
   | I | inactive |
 end note
@@ -40,7 +40,7 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Prefix for relative links | `skinparam topurl https://build.fhir.org/ig/example/` | COM-07 |
 | Wiki-style emphasis | `**bold**`, `//italic//`, `""monospace""`, `__underline__`, `--strike--`, `~~wave~~` | TXT-06 |
 | HTML-like tags | `<b>`, `<i>`, `<u>`, `<s>`, `<color:#hex>` or `<color:name>`, `<back:colour>`, `<size:18>`, `<font:Courier>` | TXT-07 |
-| Tables | rows of `| cell | cell |`, header cells in `**...**`, in notes and legends | TXT-08 |
+| Tables | rows of `\| cell \| cell \|` and bold header cells starting with `\|=`, in notes and legends | TXT-08 |
 | Lists | `*` bullets, `#` numbers, nested by repeating the character | TXT-09 |
 | Horizontal rules | `----` (the rule legends use), `====`, `....`, titled `..title..` | TXT-10 (legend rules done; other rule forms partial) |
 | Unicode escapes | `<U+2192>`, `&#8594;` | TXT-12 |
@@ -48,6 +48,11 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Icons and sprites | `<&icon>`, `<$sprite>`; see [Icons, sprites and libraries](icons-and-libraries.md) | TXT-14, TXT-15 |
 | Wrapping | `skinparam maxMessageSize` (sequence), `skinparam wrapWidth` (graph diagrams), `MaximumWidth` in `<style>` (mindmap) | TXT-18 |
 | Escapes and guillemets | `~` before markup shows it literally; quoted names; `<<x>>` is shown as `«x»` | TXT-19 |
+
+Use `<back:yellow>marked</back>` or `<back:#FFFF00>marked</back>` to highlight a text run, including
+inside a table cell. A cell colour such as `<#yellow>` fills the whole cell. Background tags with a short
+hex colour or a name prefixed with `#` appear as literal text in tables. State transition labels accept
+the six-digit hex form.
 
 A title, header, footer, caption and legend take Creole too:
 

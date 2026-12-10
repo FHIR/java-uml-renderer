@@ -155,12 +155,6 @@ public final class TextDrawing {
     return draw(layout, ox, oy, defaultFill, measurer, Paint.NONE);
   }
 
-  /** Draws the positioned text with each run's Creole background enabled (state transition labels). */
-  public static List<Element> drawWithRunBackgrounds(TextLayout layout, double ox, double oy, Paint defaultFill,
-      TextMeasurer measurer) {
-    return draw(layout, ox, oy, defaultFill, measurer, Paint.NONE, false, 0, 1, true);
-  }
-
   /** As above; the small squares of tree items are filled with {@code backdrop} (the block's background). */
   public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
       TextMeasurer measurer, Paint backdrop) {
@@ -185,12 +179,6 @@ public final class TextDrawing {
   /** As above; the lines of a table are {@code gridWidth} wide (0.5 in a sequence diagram's note, 1 elsewhere). */
   public static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
       TextMeasurer measurer, Paint backdrop, boolean edgeSpaces, double ruleBleed, double gridWidth) {
-    return draw(layout, ox, oy, defaultFill, measurer, backdrop, edgeSpaces, ruleBleed, gridWidth, false);
-  }
-
-  private static List<Element> draw(TextLayout layout, double ox, double oy, Paint defaultFill,
-      TextMeasurer measurer, Paint backdrop, boolean edgeSpaces, double ruleBleed, double gridWidth,
-      boolean runBackgrounds) {
     List<Element> out = new ArrayList<>();
     int nextBox = 0;
     int nextGrid = 0;
@@ -225,6 +213,8 @@ public final class TextDrawing {
       }
       String s = t.text();
       String core = s.strip();
+      TextStyle st = t.style();
+      Paint background = st.background() == null ? Paint.NONE : Paint.of(st.background().toSvg());
       if (core.isEmpty()) {
         if (s.indexOf(' ') >= 0) {
           // a blank next to a sprite is written as a no-break space (spec/sprites.md 4.4)
@@ -232,7 +222,7 @@ public final class TextDrawing {
           out.add(new TextRun(ox + t.x(), oy + t.baseline(), t.cellBlank() ? "\u00A0".repeat(s.length()) : besideSprite ? "\u00A0" : s,
               FontSpec.DEFAULT_FAMILY.equals(t.font().family()) ? null : t.font().family(), t.font().size(),
               defaultFill, t.font().bold(), t.font().italic(), Decoration.NONE,
-              s.length() == 1 ? Double.NaN : t.width()));
+              s.length() == 1 ? Double.NaN : t.width(), background));
         }
         continue;
       }
@@ -244,7 +234,6 @@ public final class TextDrawing {
       boolean trimmed = !core.equals(s);
       double x = ox + t.x() + (lead > 0 ? measurer.width(s.substring(0, lead), font) : 0);
       double width = trimmed ? measurer.width(core, font) : t.width();
-      TextStyle st = t.style();
       Paint fill = st.color() == null ? defaultFill
           : Paint.orElse(st.color().toSvg(), defaultFill);
       Decoration deco = Decoration.NONE;
@@ -262,7 +251,6 @@ public final class TextDrawing {
       String family = FontSpec.DEFAULT_FAMILY.equals(font.family()) ? null : font.family();
       // the spaces inside a monospace run are no-break spaces (spec/text-nonlatin.md section 10.1)
       String shown = st.mono() ? core.replace(' ', '\u00A0') : core;
-      Paint background = runBackgrounds && st.background() != null ? Paint.of(st.background().toSvg()) : Paint.NONE;
       TextRun run = new TextRun(x, oy + t.baseline(), shown, family, font.size(), fill, font.bold(),
           font.italic(), deco, width, background);
       if (edgeSpaces && lead > 0 && s.charAt(0) == ' ') {

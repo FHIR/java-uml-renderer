@@ -47,14 +47,14 @@ Counts of table rows per status. One row can stand for a family of related forms
 | Mind maps and work breakdown structures | 9 | 2 | 0 | 1 | 0 | 12 |
 | JSON and YAML data | 4 | 1 | 0 | 1 | 0 | 6 |
 | Common commands | 16 | 0 | 5 | 1 | 0 | 22 |
-| Text and Creole | 11 | 1 | 1 | 6 | 2 | 21 |
+| Text and Creole | 12 | 1 | 0 | 6 | 2 | 21 |
 | Icons, sprites and images | 4 | 1 | 1 | 0 | 1 | 7 |
 | Styling: colours, skin parameters, `<style>` and themes | 6 | 8 | 2 | 3 | 1 | 20 |
 | Preprocessor | 13 | 4 | 1 | 14 | 1 | 33 |
 | Standard library | 2 | 0 | 0 | 0 | 2 | 4 |
 | Layout engines and pragmas | 1 | 1 | 1 | 0 | 2 | 5 |
 | Output formats and command line | 2 | 0 | 0 | 9 | 2 | 13 |
-| **Total** | **198** | **29** | **34** | **62** | **24** | **347** |
+| **Total** | **198** | **30** | **33** | **62** | **24** | **347** |
 
 ## 1. Diagram types
 
@@ -372,7 +372,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 |-|-|-|-|
 | Bold, italic, monospace, underline, strike, wave | Supported | [TXT-06][s3] | |
 | Tags `<b> <i> <u> <s> <color> <size> <font>` | Supported | [TXT-07][s3] | |
-| `<back:colour>` | Ignored | [TXT-07][s3] (`back` 19 files) | No background drawn, with named or hex colours, in sequence and class probes. See the discrepancies. |
+| `<back:colour>` | Supported | [TXT-07][s3] (`back` 19 files) | Named and six-digit hex colours highlight individual text runs. State transition labels accept the six-digit hex form. See [decision 1447](decisions/1447-creole-backgrounds-and-note-tables.md). |
 | Coloured underline, strike and wave (`<u:#red>`, `<s:#red>`, `<w:#red>`) | Not supported | no features.md row | *Drawn as literal text*. Plain `<w>` works. |
 | `<sub>`, `<sup>`, `<code>`, `<plain>` | Not supported | [TXT-17][s3] (~2) | *Drawn as literal text*. |
 | Code blocks (`<code>` ... `</code>` on their own lines) | Not supported | [TXT-17][s3] | *Drawn as literal text*, tags included. |
@@ -380,7 +380,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Headings `===` and deeper | Not supported | no features.md row | *Drawn as literal text*. |
 | Horizontal rules, titled rules | Supported | [TXT-10][s3] | |
 | Bullet and numbered lists, nested | Supported | [TXT-09][s3] | |
-| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Work in legends and class notes, and in sequence notes with plain rows; header and cell colours apply. A header row (`\|=`) in a sequence note is *error, no image* (`Syntax Error?` reported at line 2). Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. See the discrepancies. |
+| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Legends and notes draw tables with header cells (`\|=`) and cell colours, including single-column tables in sequence notes. Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. |
 | Tree drawing `\|_` | Supported | [TXT-11][s3] | |
 | Unicode escapes `<U+XXXX>`, `&#NNN;` | Supported | [TXT-12][s3] | |
 | Named HTML entities (`&lt;`, `&copy;`) | Not supported | no features.md row | *Drawn as literal text*. |
@@ -565,10 +565,9 @@ Mind maps, WBS, JSON:
 
 Text, Creole and sprites:
 
-- **`<back:colour>`** ([TXT-07][s3], `back` 19 files): highlighted text appears without its highlight.
 - **`<sub>`, `<sup>`, `<code>`, `<plain>`, code blocks** ([TXT-17][s3], ~2): tags appear as text.
 - **Coloured `<u>`/`<s>`/`<w>`, `===` headings, named entities, `%newline()`** (no row): markup appears as text.
-- **Tables** ([TXT-08][s3]): a header row in a sequence note makes the diagram fail; table rows in a class body show as text; a second cell colour does nothing.
+- **Tables** ([TXT-08][s3]): table rows in a class body show as text; a second cell colour does nothing.
 - **Sprite `<text>`** ([TXT-15][s3], [decision 1315](decisions/1315-sprites-implementation.md)): text in a sprite is missing.
 - **Pixel sprites** ([TXT-15][s3]): old-style icons are missing, with a warning.
 
@@ -632,8 +631,6 @@ Layout:
 Places where a probe disagreed with this repository's documentation. The tables above report the probe result.
 
 1. **Ports.** [features.md CMP-09][s9] says ports are "drawn for plain description diagrams", and [user/syntax-description.md](user/syntax-description.md) lists them as supported. In a plain component diagram, ports and every link to them are dropped without a message; the committed `ours/` snapshots of the CMP-09 feature case under `testdata/features/description/` also lack the ports that the stored official output has. Ports do draw, with their links, in an `allowmixing` diagram that contains a class.
-3. **`<back:colour>`.** [user/text-and-creole.md](user/text-and-creole.md) lists it ([TXT-07][s3]). Sequence and class probes drew no background, with named and hex colours.
-9. **Tables in sequence notes.** [features.md TXT-08][s3] says tables are done for legends and notes. A header row (`|=`) in a sequence note makes the whole diagram fail with `Syntax Error?`; plain rows work.
 
 [s1]: features.md#1-source-handling
 [s2]: features.md#2-preprocessor

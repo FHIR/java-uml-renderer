@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="CLASS" style="width:418px;height:143px;background:#FFF;" width="418px" height="143px" viewBox="0 0 418 143" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
-<defs/>
+<defs><filter id="text-bg-1" x="0" y="0" width="1" height="1"><feFlood flood-color="#FF0" result="background"/><feComposite in="SourceGraphic" in2="background" operator="over"/></filter><filter id="text-bg-2" x="0" y="0" width="1" height="1"><feFlood flood-color="#ABCDEF" result="background"/><feComposite in="SourceGraphic" in2="background" operator="over"/></filter></defs>
 <g font-family="sans-serif" lengthAdjust="spacing">
 <g class="entity" data-qualified-name="A" id="ent0001" data-source-line="29">
 <rect x="183.326" y="12" width="41.659" height="48" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
@@ -11,11 +11,11 @@
 </g>
 <g class="legend" data-source-line="31">
 <rect x="12" y="82" width="387.651" height="42.977" fill="#DDD" style="stroke:#000;stroke-width:1;" rx="7.5" ry="7.5"/>
-<text x="17" y="100.535" fill="#000" font-size="14">a</text>
+<text x="17" y="100.535" fill="#000" font-size="14" filter="url(#text-bg-1)">a</text>
 <text x="24.731" y="100.535" fill="#000" font-size="14"> </text>
-<text x="29.161" y="100.535" fill="#000" font-size="14">b</text>
+<text x="29.161" y="100.535" fill="#000" font-size="14" filter="url(#text-bg-1)">b</text>
 <text x="42.402" y="100.535" fill="#000" font-size="14" textLength="340.02">&lt;back:#ff0&gt;c&lt;/back&gt; &lt;back:#yellow&gt;d&lt;/back&gt;</text>
-<text x="386.852" y="100.535" fill="#000" font-size="14">e</text>
+<text x="386.852" y="100.535" fill="#000" font-size="14" filter="url(#text-bg-2)">e</text>
 <text x="17" y="117.023" fill="#F00" font-size="14">f</text>
 <text x="22.147" y="117.023" fill="#000" font-size="14"> </text>
 <text x="26.577" y="117.023" fill="#F00" font-size="14">g</text>

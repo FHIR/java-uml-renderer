@@ -31,6 +31,11 @@ The current development version is `0.1.0-SNAPSHOT`.
   diagrams, that a qualifier (`A [key] -- B`) is read and not drawn (as in PlantUML's stored output), and what happens
   to a bare participant or class name that starts with `$`.
 
+### Fixed
+
+- Draw Creole `<back:colour>` highlights in labels, notes, legends and table cells, and accept single-column
+  tables and header cells in sequence notes.
+
 ## [0.0.1] - 2026-12-09
 
 First release, marked experimental in the README. Work in this release, by milestone:

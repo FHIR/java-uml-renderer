@@ -664,13 +664,13 @@ final class StateScene {
       double ny = above ? Math.round(lb.y() + 2.3) : Math.round(lb.bottom() - 3 - note.height);
       if (!t.label().isEmpty()) {
         TextLayout tl = labelText(t.label());
-        els.addAll(TextDrawing.drawWithRunBackgrounds(tl, nx + (note.width - tl.width()) / 2, lb.y(),
+        els.addAll(TextDrawing.draw(tl, nx + (note.width - tl.width()) / 2, lb.y(),
             look.arrowFontColour(), m));
       }
       els.addAll(note.draw(new Box(nx, ny, nw, Math.floor(note.height)), null, false));
     } else if (!t.label().isEmpty() && route.label() != null) {
       TextLayout tl = labelText(t.label());
-      els.addAll(TextDrawing.drawWithRunBackgrounds(tl, route.label().x(), route.label().y(),
+      els.addAll(TextDrawing.draw(tl, route.label().x(), route.label().y(),
           look.arrowFontColour(), m));
     }
     return new org.hl7.fhir.uml.draw.Group(mk, null, els);

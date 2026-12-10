@@ -187,7 +187,7 @@ public final class ActivityParser {
         return true;
       }
     }
-    return bulletStatement(lines);
+    return laneOrBulletStatement(lines);
   }
 
   /** A bullet action: {@code * a}, {@code ** b} (spec activity 21); not an arrow such as {@code *-->}. */
@@ -196,17 +196,18 @@ public final class ActivityParser {
   /** The words that open a multi-line block whose lines are text, not statements, and the words that close it. */
   private static final Pattern TEXT_BLOCK_OPEN = Regex.compile(
       "^(?:(?:left|right|center|centered|top|bottom)\\s++)*+(?:legend|header|footer|title|caption)"
-          + "(?:\\s++(?:left|right|center|top|bottom))*+\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
+          + "(?:\\s++(?:left|right|center|top|bottom))*+\\s*$"
+          + "|^(?:[&/]\\s*)?(?:[rh]?note|ref)\\b(?:[^\":]++|\"[^\"]*+\")*+$",
+      Pattern.CASE_INSENSITIVE);
   private static final Pattern TEXT_BLOCK_CLOSE = Regex.compile(
       "^end\\s*(?:legend|header|footer|title|caption|[rh]?note|ref)\\s*$", Pattern.CASE_INSENSITIVE);
 
   /**
-   * True when a statement outside every multi-line note, legend, header, footer or title and outside every braced
-   * body is a bullet action: in a {@code @startuml} block the oracle reads {@code * a} as an activity action (spec
-   * activity 21). Lines inside such a block are Creole list items or members ({@code object X { * a }}) and decide
-   * nothing.
+   * Swimlanes and bullet actions decide the family only outside multi-line text blocks, where a one-cell table
+   * row or a Creole list item can look like an activity statement. Bullets inside braced bodies can be members
+   * ({@code object X { * a }}) and also decide nothing.
    */
-  private static boolean bulletStatement(List<SourceLine> lines) {
+  private static boolean laneOrBulletStatement(List<SourceLine> lines) {
     boolean inText = false;
     int depth = 0;
     for (SourceLine sl : lines) {
@@ -230,7 +231,8 @@ public final class ActivityParser {
         inText = true;
         continue;
       }
-      if (depth == 0 && Regex.on(BULLET, t).matches()) {
+      if (t.charAt(0) == '|' && !Regex.on(LANE_NUMERIC, t).matches() && Regex.on(LANE, t).matches()
+          || depth == 0 && Regex.on(BULLET, t).matches()) {
         return true;
       }
     }
@@ -263,10 +265,6 @@ public final class ActivityParser {
     }
     if (l.startsWith("partition ") || l.startsWith("floating note")) {
       return true;
-    }
-    if (c == '|' && !Regex.on(LANE_NUMERIC, t).matches()) {
-      Matcher m = Regex.on(LANE, t);
-      return m.matches();
     }
     if (c == '#' && Regex.on(DEPRECATED_COLOR, t).matches()) {
       return t.indexOf(':') > 0 && t.endsWith(";") || t.indexOf(":") > 0 && t.contains(";");
