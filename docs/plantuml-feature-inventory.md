@@ -629,6 +629,7 @@ Layout:
 
 Places where a probe disagreed with this repository's documentation. The tables above report the probe result.
 
+The ten found on 2026-12-09 are resolved: ports in plain description diagrams, `url of` on a class and `<back:colour>` highlights are now drawn, and a header row in a sequence-note table no longer fails ([decisions 1445](decisions/1445-description-diagram-ports.md), [1446](decisions/1446-url-of-qualifiers-dollar-names.md) and [1447](decisions/1447-creole-backgrounds-and-note-tables.md)). The documentation now says what the renderer does for qualified associations, names that start with `$`, `url of` in sequence diagrams, `<style>` in class and object diagrams, the out-of-date "only sequence diagrams" message, `!definelong` with arguments and `skinparam lifelineStrategy` (decisions 1446 and [1448](decisions/1448-doc-corrections-style-errors-definelong-lifeline.md)).
 
 [s1]: features.md#1-source-handling
 [s2]: features.md#2-preprocessor
