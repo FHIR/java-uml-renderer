@@ -111,10 +111,11 @@ Salt draws wireframes of forms and windows. It is not supported (plan D10):
 @endsalt
 ```
 
-Result: `diagram.puml:1: error: The diagram type '@startsalt' is not yet supported`, and no image. A `salt` block inside
-`@startuml` is also an error at the `@startuml` line; its message currently reads
+Result: `diagram.puml:1: error: The diagram type '@startsalt' is not yet supported`, and no image. A `salt` block that
+starts a `@startuml` block is also an error at the `@startuml` line; its message currently reads
 `This diagram type is not yet supported (only sequence diagrams can be rendered)`, which is out of date (the renderer
-draws far more than sequence diagrams) but has the same meaning.
+draws far more than sequence diagrams) but has the same meaning; other inputs get the same message
+([below](#the-only-sequence-diagrams-message)).
 
 **Workaround.** Make the mock-up with a drawing tool and commit it as a static image. If a simple table is enough, a
 note with a Creole table and Open Iconic icons renders:
@@ -142,6 +143,31 @@ They are not losses in the sense above, because no IG depends on them, but they 
 | A diagram type written inside `@startuml` that is not drawn | Depends on the first lines: `salt` gives `This diagram type is not yet supported (only sequence diagrams can be rendered)` at the `@startuml` line; a timing diagram (`robust "Web" as W`) gives `Syntax Error?` at its first line |
 
 See [Blocks, pages and output file names](pages-and-file-names.md#blocks).
+
+### The "only sequence diagrams" message
+
+`This diagram type is not yet supported (only sequence diagrams can be rendered)` dates from before the other diagram
+types were drawn, and its wording was never updated. It is reported at the `@startuml` line, with no image, when the
+first statement that decides the diagram type rules out a sequence diagram and no other drawn type (class, object,
+description, state, legacy activity) takes the block either. Which message an unsupported construct gets therefore
+depends on what comes before it:
+
+| Input inside `@startuml` | Result |
+|-|-|
+| `salt` as the first statement | The message, at the `@startuml` line |
+| A slanted message with a duration (`A ->(10) B : x`) before any participant declaration or other message | The message, at the `@startuml` line |
+| The same message after `participant A` or after another message | `Syntax Error?` at the slanted message |
+| `digraph G { a -> b }` on one line | The message, at the `@startuml` line |
+| `digraph G {` with the body on the following lines | `Syntax Error?` at the `digraph` line |
+| A `json J { ... }` block as the first statement | The message, at the `@startuml` line |
+| The same block after a message or a class, component, use case, node or state element | `Syntax Error?` at the `json` line |
+| `salt` or a one-line `digraph` after a message | `Syntax Error?` at that line |
+
+In every case the construct is not drawn (see the [feature inventory](../plantuml-feature-inventory.md)), and the
+message is to be read as "this construct is not supported here". What to do: for JSON, use a separate
+`@startjson` block ([JSON and YAML](syntax-json-yaml.md)); for a slanted message, write a plain message (`A -> B : x`)
+and, if the delay matters, a `...` delay line or a note; Graphviz DOT input and Salt have no replacement in this
+renderer.
 
 ## Evidence
 

@@ -202,17 +202,19 @@ The duration label is written twice at the same position in the SVG, as PlantUML
 ## Appearance settings
 
 These `skinparam` settings are read for sequence diagrams (SEQ-30 to SEQ-37; general styling is on
-[Styling](styling.md)): `responseMessageBelowArrow`, `sequenceMessageAlign`, `lifelineStrategy solid`/`nosolid`,
+[Styling](styling.md)): `responseMessageBelowArrow`, `sequenceMessageAlign`,
 `boxPadding`, `style strictuml`, `maxMessageSize`, the `skinparam sequence { ... }` group (arrow, lifeline,
 participant, actor and group colours, fonts and thickness), `actorStyle awesome` and `actorStyle hollow`, plus the page
 settings shared by all diagrams (`backgroundColor`, `shadowing`, fonts, `scale`, `dpi`, `svgDimensionStyle`,
 `topurl`).
 
+`skinparam lifelineStrategy solid` and `nosolid` are accepted and have no effect: lifelines stay dashed, as they do in
+PlantUML (SEQ-32; [spec/sequence.md](../spec/sequence.md) §10.3).
+
 ```plantuml
 @startuml
 skinparam style strictuml
 skinparam sequenceMessageAlign center
-skinparam lifelineStrategy solid
 skinparam actorStyle awesome
 actor U
 participant P

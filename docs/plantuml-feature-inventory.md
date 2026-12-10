@@ -77,14 +77,14 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Work breakdown structure (`@startwbs`) | Supported | [WBS-01][s13] | Section 10. |
 | JSON data (`@startjson`) | Supported | [JSN-01][s13], [JSN-03][s13] | Section 11. |
 | YAML data (`@startyaml`) | Supported | [JSN-02][s13] | Section 11. |
-| JSON data inside another diagram (`json X { ... }`) | Not supported | no features.md row | *Error, no image* in every probe. When the `json` block comes first in the block the message is the stale "This diagram type is not yet supported (only sequence diagrams can be rendered)"; after a class, component, use case, node or state element it is `Syntax Error?` at the `json` line. |
+| JSON data inside another diagram (`json X { ... }`) | Not supported | no features.md row | *Error, no image* in every probe. When the `json` block comes first in the block the message is the stale "This diagram type is not yet supported (only sequence diagrams can be rendered)"; after a message or a class, component, use case, node or state element it is `Syntax Error?` at the `json` line. Both are documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message). |
 | Timing diagram (`robust`, `concise`, `clock`, `binary` in `@startuml`; `@starttiming` †) | Out of scope | [§17][s17] | *Error, no image*: `Syntax Error?` for the lines in `@startuml`; "Unknown diagram type" at line 0 for `@starttiming`. |
 | Gantt chart (`@startgantt`, task lines in `@startuml`) | Out of scope | [§17][s17] | *Error, no image*: "The diagram type '@startgantt' is not yet supported" at line 1; `Syntax Error?` for task lines. |
 | Chronology (`@startchronology`) | Out of scope | [§17][s17] | *Error, no image*: "Unknown diagram type" at line 0, as PlantUML reports it per [decision 1336](decisions/1336-start-kind-provenance.md). |
 | Network diagram (`@startnwdiag`, `nwdiag { ... }`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" for the block kind, `Syntax Error?` inside `@startuml`. `@startpacketdiag` † gives "Unknown diagram type". |
 | Salt wireframe (`@startsalt`, `salt` in `@startuml`) | Out of scope | [§17][s17], D10 in [plan.md](plan.md), [decision 1414](decisions/1414-owner-answers-after-m7.md) item 17 | *Error, no image*. The in-diagram form's message still says only sequence diagrams can be rendered (recorded in [user/accepted-losses.md](user/accepted-losses.md)). |
 | Ditaa (`@startditaa`, `ditaa` in `@startuml`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" or `Syntax Error?`. |
-| Graphviz DOT (`@startdot`, `digraph` in `@startuml`) | Not supported | no features.md row | *Error, no image*. `@startdot`: "not yet supported" at line 1. `digraph` on one line gives the stale "only sequence diagrams" message; spread over several lines, `Syntax Error?`. [§17][s17] excludes external Graphviz as a layout engine, not DOT input. |
+| Graphviz DOT (`@startdot`, `digraph` in `@startuml`) | Not supported | no features.md row | *Error, no image*. `@startdot`: "not yet supported" at line 1. `digraph` on one line gives the stale "only sequence diagrams" message; spread over several lines, `Syntax Error?` (both documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message)). [§17][s17] excludes external Graphviz as a layout engine, not DOT input. |
 | EBNF (`@startebnf`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" at line 1. |
 | Regular expression (`@startregex`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" at line 1. |
 | Entity relationship, Chen notation (`@startchen`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported", or `Syntax Error?` for Chen lines in `@startuml`. |
@@ -114,7 +114,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Arrow heads: thin, half, lost, circle-ended, bidirectional, crossed | Supported | [SEQ-09][s6] | |
 | Incoming and outgoing messages (`[->`, `->]`), short form `?` | Supported | [SEQ-10][s6] | |
 | Arrow colour, bold and dashed styles | Supported | [SEQ-11][s6] | |
-| Slanted messages with a duration (`->(10)`) | Not supported | no features.md row | *Error, no image*. With implicit participants the message is the stale "only sequence diagrams can be rendered"; after declared participants it is `Syntax Error?`. |
+| Slanted messages with a duration (`->(10)`) | Not supported | no features.md row | *Error, no image*. With implicit participants the message is the stale "only sequence diagrams can be rendered"; after declared participants it is `Syntax Error?` (both documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message)). |
 | Activation, deactivation, nesting, activation colour | Supported | [SEQ-12][s6] | |
 | Lifeline shortcuts `++ -- ** !!` and combinations | Supported | [SEQ-13][s6] | |
 | `autoactivate`, `return` | Supported | [SEQ-14][s6], [SEQ-15][s6] | |
@@ -141,7 +141,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Teoz `partition` † | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. The teoz page on plantuml.com does not describe this form. |
 | `skinparam style strictuml` | Supported | [SEQ-34][s6] | |
 | `responseMessageBelowArrow`, `sequenceMessageAlign`, `maxMessageSize` | Supported | [SEQ-30][s6], [SEQ-31][s6], [SEQ-35][s6] | |
-| `skinparam lifelineStrategy solid` / `nosolid` | Ignored | [SEQ-32][s6] | Output identical to the control apart from source-line attributes; same as PlantUML per [spec/sequence.md](spec/sequence.md) §10.3. See the discrepancies. |
+| `skinparam lifelineStrategy solid` / `nosolid` | Ignored | [SEQ-32][s6] | Output identical to the control apart from source-line attributes; same as PlantUML per [spec/sequence.md](spec/sequence.md) §10.3, and so documented in [user/syntax-sequence.md](user/syntax-sequence.md). |
 | `skinparam boxPadding` | Supported | [SEQ-33][s6] | The box moves. |
 | `skinparam participantPadding` | Ignored | [SEQ-33][s6] | Spacing unchanged, with a notice banner; same as PlantUML per [spec/sequence.md](spec/sequence.md) §1.4 and §10.5. |
 | `skinparam sequence { ... }` and sequence colour, line and font parameters | Supported | [SEQ-36][s6] | Participant background, arrow colour and lifeline colour checked. |
@@ -189,7 +189,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `linetype ortho` and `polyline` | Supported | [CLS-25][s7] | |
 | `nodesep`, `ranksep`, `sameClassWidth`, `minClassWidth` | Supported | [CLS-26][s7], [CLS-27][s7] | |
 | `skinparam class { ... }` with stereotype variants | Supported | [CLS-28][s7] | |
-| `<style>` class rules (background, stereotype classes, root font colour) | Supported | [STY-07][s4] | See the discrepancies. |
+| `<style>` class rules (background, stereotype classes, root font colour) | Supported | [STY-07][s4] | Class, stereotype, note, arrow, package, root and furniture selectors; colour, line, font and corner properties ([user/styling.md](user/styling.md#style-blocks)). `LineStyle` and `MinimumWidth` have no effect. |
 | `skinparam groupInheritance` | Ignored | no features.md row | Output identical to the control apart from source-line attributes. |
 | `newpage` | Not supported | no features.md row | *Error, no image*: `Syntax Error?` (documented in [user/syntax-class-object.md](user/syntax-class-object.md)). |
 | `page NxM` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
@@ -434,7 +434,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | PlantUML feature | Status | features.md ID | Notes / evidence |
 |-|-|-|-|
 | `!define`, `!undef`, function-like `!define` | Supported | [PRE-06][s2] | |
-| `!definelong` ... `!enddefinelong`, with and without arguments | Supported | [PRE-06][s2] | `!definelong D(x)` called as `D(1)` drew `1`. See the discrepancies. |
+| `!definelong` ... `!enddefinelong`, with and without arguments | Supported | [PRE-06][s2] | `!definelong D(x)` called as `D(1)` drew `1`. Exact arity, positional arguments only, no default values ([user/preprocessor.md](user/preprocessor.md)). |
 | Variables `!$x =`, `?=`, global | Supported | [PRE-07][s2] | |
 | `!local` | Not supported | no features.md row | *Error, no image*: "not supported". |
 | `!ifdef`, `!ifndef`, `!if`, `!elseif`, `!else`, `!endif`, expressions | Supported | [PRE-12][s2] | |
@@ -636,13 +636,9 @@ Places where a probe disagreed with this repository's documentation. The tables 
 1. **Ports.** [features.md CMP-09][s9] says ports are "drawn for plain description diagrams", and [user/syntax-description.md](user/syntax-description.md) lists them as supported. In a plain component diagram, ports and every link to them are dropped without a message; the committed `ours/` snapshots of the CMP-09 feature case under `testdata/features/description/` also lack the ports that the stored official output has. Ports do draw, with their links, in an `allowmixing` diagram that contains a class.
 2. **`url of`.** [user/text-and-creole.md](user/text-and-creole.md) lists `url of X is [[...]]` ([TXT-05][s3]) as supported and shows it on a class. A class gets no link; a component does; in a sequence diagram the line is `Syntax Error?`.
 3. **`<back:colour>`.** [user/text-and-creole.md](user/text-and-creole.md) lists it ([TXT-07][s3]). Sequence and class probes drew no background, with named and hex colours.
-4. **`<style>` in class diagrams.** [user/styling.md](user/styling.md) says only page furniture and arrow font size act. A class background rule, a stereotype class rule and a root font colour rule all changed the image.
 5. **Qualified associations.** [user/syntax-class-object.md](user/syntax-class-object.md) says they are accepted and unmeasured; the qualifier text is not drawn at all.
-6. **Stale error wording.** Depending on the input, slanted sequence messages (with implicit participants), a one-line `digraph` and a `json` block that comes first give "This diagram type is not yet supported (only sequence diagrams can be rendered)"; other arrangements of the same constructs give `Syntax Error?`. [user/accepted-losses.md](user/accepted-losses.md) records the stale wording only for Salt.
 7. **Names that start with `$`.** A bare `participant $p` or `class $p` turns the block into a description diagram that draws the keyword as an element name. The user documentation does not mention it.
-8. **`!definelong` with arguments.** [user/preprocessor.md](user/preprocessor.md) (the table of unsupported statements) says it is an error; `!definelong D(x)` ... `!enddefinelong` called as `D(1)` rendered the substituted text.
 9. **Tables in sequence notes.** [features.md TXT-08][s3] says tables are done for legends and notes. A header row (`|=`) in a sequence note makes the whole diagram fail with `Syntax Error?`; plain rows work.
-10. **`lifelineStrategy`.** [user/syntax-sequence.md](user/syntax-sequence.md) lists `lifelineStrategy solid`/`nosolid` among the settings read for sequence diagrams and uses it in an example; it has no effect (as in PlantUML, per [spec/sequence.md](spec/sequence.md) §10.3), which the page does not say.
 
 [s1]: features.md#1-source-handling
 [s2]: features.md#2-preprocessor

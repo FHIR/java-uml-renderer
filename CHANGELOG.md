@@ -20,6 +20,9 @@ The current development version is `0.1.0-SNAPSHOT`.
 ### Changed
 
 - `scratch/` is ignored through `.gitignore` instead of each clone's `.git/info/exclude`.
+- User documentation corrected to match the renderer (decision 1448): the `<style>` rules class and object diagrams
+  honour, the inputs that get the out-of-date "only sequence diagrams can be rendered" message, `!definelong` with
+  arguments (supported), and `skinparam lifelineStrategy` (accepted, no effect, as in PlantUML).
 
 ## [0.0.1] - 2026-12-09
 
