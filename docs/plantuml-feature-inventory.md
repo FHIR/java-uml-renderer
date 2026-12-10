@@ -37,7 +37,7 @@ Counts of table rows per status. One row can stand for a family of related forms
 |-|-|-|-|-|-|-|
 | Diagram types | 16 | 1 | 0 | 8 | 13 | 38 |
 | Sequence diagrams | 31 | 2 | 9 | 5 | 0 | 47 |
-| Class diagrams | 24 | 3 | 7 | 6 | 0 | 40 |
+| Class diagrams | 25 | 2 | 7 | 6 | 0 | 40 |
 | Object diagrams | 4 | 1 | 0 | 0 | 0 | 5 |
 | Use case diagrams | 6 | 2 | 1 | 1 | 0 | 10 |
 | Component and deployment diagrams | 14 | 1 | 1 | 0 | 0 | 16 |
@@ -54,7 +54,7 @@ Counts of table rows per status. One row can stand for a family of related forms
 | Standard library | 2 | 0 | 0 | 0 | 2 | 4 |
 | Layout engines and pragmas | 1 | 1 | 1 | 0 | 2 | 5 |
 | Output formats and command line | 2 | 0 | 0 | 9 | 2 | 13 |
-| **Total** | **197** | **30** | **34** | **62** | **24** | **347** |
+| **Total** | **198** | **29** | **34** | **62** | **24** | **347** |
 
 ## 1. Diagram types
 
@@ -109,7 +109,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Alias, quoted names, multi-line names, implicit participants | Supported | [SEQ-01][s6], [SEQ-04][s6] | |
 | Participant colour, stereotype, custom spot, `order` | Supported | [SEQ-05][s6] | |
 | Participant body in brackets | Supported | [SEQ-06][s6] | |
-| Participant names that start with `$` | Partial | no features.md row | A quoted label (`participant "$p" as P`) works. A bare `participant $p`, alone or followed by `$p -> B`, makes the block a description diagram that draws the word `participant` as an element name. |
+| Participant names that start with `$` | Partial | no features.md row | A quoted label (`participant "$p" as P`) works. A bare `$p` is no sequence name: with other sequence lines it is `Syntax Error?`; `participant $p` alone or with `$p -> B` reads as a bare element `participant` with the tag `$p` and makes a description diagram. PlantUML's behaviour is not recorded; documented in [user/syntax-sequence.md](user/syntax-sequence.md), [decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md). |
 | Messages: solid, dotted, reversed, self | Supported | [SEQ-07][s6], [SEQ-08][s6] | |
 | Arrow heads: thin, half, lost, circle-ended, bidirectional, crossed | Supported | [SEQ-09][s6] | |
 | Incoming and outgoing messages (`[->`, `->]`), short form `?` | Supported | [SEQ-10][s6] | |
@@ -133,7 +133,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `hide unlinked` | Supported | [SEQ-29][s6] | |
 | `hide stereotype` | Ignored | [STY-15][s4] | Stereotypes stay visible. |
 | Links on participants and in messages and notes | Supported | [SEQ-38][s6] | |
-| `url of P is [[...]]` | Not supported | [TXT-05][s3] (~15 overall) | *Error, no image*: `Syntax Error?` at that line. |
+| `url of P is [[...]]` | Not supported | [TXT-05][s3] (~15 overall) | *Error, no image*: `Syntax Error?` at that line. Documented; whether PlantUML accepts it here is not recorded ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
 | `newpage` (several images), with a title | Supported | [SEQ-39][s6], [SRC-04][s1] | |
 | `ignore newpage` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
 | `mainframe` | Ignored | [COM-11][s5] (0) | Frame not drawn; output identical to the control. |
@@ -170,7 +170,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `[norank]` on a link | Ignored | no features.md row | Output identical to the same link without it. |
 | Link colour and style, bracket and inline forms | Supported | [CLS-16][s7] | |
 | Links between members (`A::x --> B::y`) | Supported | [LAY-15][s14] | The link draws; row anchoring not compared. |
-| Qualified associations (`A [key] --> B`) | Partial | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier text is *silently dropped*. |
+| Qualified associations (`A [key] --> B`) | Ignored | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier is read and not drawn; same as PlantUML per [spec/class.md](spec/class.md) §14 (CLS-24/g and h official output). |
 | Lollipop interfaces, association classes | Supported | [CLS-24][s7] | |
 | `hide` and `show`: circle, empty members, fields, methods, stereotype, one class by name, one class's fields | Supported | [CLS-17][s7], [STY-14][s4] | |
 | `hide private members` and other visibility-filtered hiding | Ignored | [CLS-17][s7] | The private member stays. Documented on plantuml.com. |
@@ -178,14 +178,14 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `hide @unlinked` | Ignored | [STY-14][s4] | The unlinked class stays. |
 | `restore` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
 | Tags on elements (`class A $tag`) and hiding by tag | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
-| Class names that start with `$` | Partial | no features.md row | `class $Cedar` with a relation, and a quoted label, draw a class diagram. A bare `class $p` alone makes a description diagram that draws the word `class` as an element name. |
+| Class names that start with `$` | Partial | no features.md row | A quoted label works, and so does `class $Cedar` in a block that declares another class or with a body. `class $p` with nothing else of class syntax (alone, or with links such as `$p --> B`) reads as a bare element `class` with the tag `$p` and makes a description diagram. PlantUML's behaviour is not recorded; documented in [user/syntax-class-object.md](user/syntax-class-object.md), [decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md). |
 | Custom spot | Supported | [CLS-18][s7] | |
 | Packages and their styles, nested packages, `packageStyle` | Supported | [CLS-19][s7] | |
 | `namespace`, `set separator` (including `none`) | Supported | [CLS-20][s7] | |
 | Notes: on a class, floating, on a link, on a member | Supported | [CLS-21][s7] | |
 | `together` | Supported | [CLS-22][s7] | |
 | Links on classes and members | Supported | [CLS-23][s7] | |
-| `url of X is [[...]]` | Ignored | [TXT-05][s3] (~15 overall) | No error and no link in the SVG. See the discrepancies. |
+| `url of X is [[...]]` | Supported | [TXT-05][s3] (~15 overall) | Links the whole class or object, as in the stored TXT-05 official output ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
 | `linetype ortho` and `polyline` | Supported | [CLS-25][s7] | |
 | `nodesep`, `ranksep`, `sameClassWidth`, `minClassWidth` | Supported | [CLS-26][s7], [CLS-27][s7] | |
 | `skinparam class { ... }` with stereotype variants | Supported | [CLS-28][s7] | |
@@ -514,12 +514,12 @@ Built from the tables above: every row that is Partial, Ignored or Not supported
 
 Sequence diagrams:
 
-- **Names starting with `$`** (no features.md row): a bare `participant $p` turns the diagram into a description diagram (class names alike, section 3).
+- **Names starting with `$`** (no features.md row): a bare `participant $p` fails or turns the diagram into a description diagram (class names alike, section 3); quote the name.
 - **Slanted messages `->(10)`** (no row): the diagram fails, sometimes with a misleading message.
 - **`%autonumber%`** (no row): the variable name appears as text.
 - **Group border and background together** ([SEQ-19][s6]): the background is lost and the colour appears in the label.
 - **`hide stereotype`** ([STY-15][s4]): stereotypes stay visible.
-- **`url of P is [[...]]`** ([TXT-05][s3], ~15 overall): the diagram fails.
+- **`url of P is [[...]]`** ([TXT-05][s3], ~15 overall): the diagram fails; PlantUML's behaviour is not recorded.
 - **`ignore newpage`, teoz `partition` †** (no row): the diagram fails.
 - **`mainframe`** ([COM-11][s5], 0): no frame, in any family.
 - **`!pragma sequenceMessageSpan`, `stereotypePosition`, `guillemet false`** (no row): no visible effect.
@@ -529,9 +529,7 @@ Class and object diagrams:
 
 - **`record`, `dataclass`, tags, `restore`, `newpage`, `page`, `rotate`** (no row): the diagram fails.
 - **`[norank]`, `groupInheritance`** (no row): no visible effect on layout.
-- **Qualified associations** ([CLS-24][s7], ~6): the qualifier is missing.
 - **`hide private members` and similar, `hide @unlinked`** ([CLS-17][s7], [STY-14][s4]): the hidden items stay.
-- **`url of X` on a class** ([TXT-05][s3]): the class is not clickable.
 - **`monochrome`** ([STY-11][s4], 4 / 2): colours stay.
 - **Map-row links** ([OBJ-03][s8]): links start from the box, not the row.
 
@@ -634,10 +632,7 @@ Layout:
 Places where a probe disagreed with this repository's documentation. The tables above report the probe result.
 
 1. **Ports.** [features.md CMP-09][s9] says ports are "drawn for plain description diagrams", and [user/syntax-description.md](user/syntax-description.md) lists them as supported. In a plain component diagram, ports and every link to them are dropped without a message; the committed `ours/` snapshots of the CMP-09 feature case under `testdata/features/description/` also lack the ports that the stored official output has. Ports do draw, with their links, in an `allowmixing` diagram that contains a class.
-2. **`url of`.** [user/text-and-creole.md](user/text-and-creole.md) lists `url of X is [[...]]` ([TXT-05][s3]) as supported and shows it on a class. A class gets no link; a component does; in a sequence diagram the line is `Syntax Error?`.
 3. **`<back:colour>`.** [user/text-and-creole.md](user/text-and-creole.md) lists it ([TXT-07][s3]). Sequence and class probes drew no background, with named and hex colours.
-5. **Qualified associations.** [user/syntax-class-object.md](user/syntax-class-object.md) says they are accepted and unmeasured; the qualifier text is not drawn at all.
-7. **Names that start with `$`.** A bare `participant $p` or `class $p` turns the block into a description diagram that draws the keyword as an element name. The user documentation does not mention it.
 9. **Tables in sequence notes.** [features.md TXT-08][s3] says tables are done for legends and notes. A header row (`|=`) in a sequence note makes the whole diagram fail with `Syntax Error?`; plain rows work.
 
 [s1]: features.md#1-source-handling

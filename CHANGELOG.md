@@ -24,6 +24,13 @@ The current development version is `0.1.0-SNAPSHOT`.
   honour, the inputs that get the out-of-date "only sequence diagrams can be rendered" message, `!definelong` with
   arguments (supported), and `skinparam lifelineStrategy` (accepted, no effect, as in PlantUML).
 
+### Fixed
+
+- `url of X is [[...]]` now links a class in a class diagram, as `class X [[...]]` does; before, the line was accepted
+  and the class got no link (decision 1446). The user documentation now says that the line is an error in sequence
+  diagrams, that a qualifier (`A [key] -- B`) is read and not drawn (as in PlantUML's stored output), and what happens
+  to a bare participant or class name that starts with `$`.
+
 ## [0.0.1] - 2026-12-09
 
 First release, marked experimental in the README. Work in this release, by milestone:

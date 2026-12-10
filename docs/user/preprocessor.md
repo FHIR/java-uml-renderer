@@ -69,6 +69,12 @@ P -> S : length %strlen($base)
 
 Variables and definitions start fresh in every block of a file.
 
+A `$name` that no `!$name = ...` has set is left in the line as written. A diagram line that uses such a word as an
+element name, such as `participant $p` or `class $p`, may not mean what it seems: the diagram readers take a `$word`
+after a name as a tag, so the line can turn the block into a description diagram with an element named `participant`
+or `class`. Quote the name (`participant "$p" as P`); see [Sequence diagrams](syntax-sequence.md#not-supported-and-what-happens)
+and [Class and object diagrams](syntax-class-object.md#not-supported-and-what-happens).
+
 ## Includes
 
 ```plantuml

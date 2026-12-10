@@ -351,7 +351,9 @@ Rectangle/Frame/Folder/Node/Cloud/Database each differ by a few pixels in the ti
 - `classAttributeIconSize` between 0 and 20 is sampled at 0, 5, 20 only.
 - Package style sizes are listed, not fitted; `skinparam package*` variants not exhaustive.
 - Creole inside members, link underline and tooltip details belong to the text and links specs.
-- Qualified associations `[q]` were not probed (zero corpus use).
+- Qualified associations `[q]` (zero corpus use): the stored CLS-24/g (`A [key] -- B`) and h (`A [k1] -- [k2] B`)
+  official output (1.2026.10) draws the plain association and no qualifier (no box, no text: two classes and
+  one `association` link path; g and h are byte-identical apart from the source lines). Other placements and styles were not probed.
 - Arrow-head geometry: sizes are measured on a few edge directions; heads on diagonal edges are rotated polygons whose
   exact corner coordinates are not fitted.
 - Name family (`FontName`) routing was measured on name and stereotype only; members under a font family were not part of

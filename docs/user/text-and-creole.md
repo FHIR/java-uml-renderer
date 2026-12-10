@@ -36,7 +36,7 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Line breaks | `\n`; `\l` and `\r` end a line aligned left or right | TXT-02 |
 | Links | `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | TXT-03 |
 | Link on a whole element | `class Patient [[url]]`, `participant P [[url]]` | TXT-04 |
-| Link set separately | `url of Patient is [[url]]` | TXT-05 |
+| Link set separately | `url of Patient is [[url]]` (also `url for`, and without `is`), in class, object and description diagrams; it links the whole element, as `class Patient [[url]]` does. The line may come before or after the element; a name that is no element is ignored. Not in sequence diagrams (see below) | TXT-05 |
 | Prefix for relative links | `skinparam topurl https://build.fhir.org/ig/example/` | COM-07 |
 | Wiki-style emphasis | `**bold**`, `//italic//`, `""monospace""`, `__underline__`, `--strike--`, `~~wave~~` | TXT-06 |
 | HTML-like tags | `<b>`, `<i>`, `<u>`, `<s>`, `<color:#hex>` or `<color:name>`, `<back:colour>`, `<size:18>`, `<font:Courier>` | TXT-07 |
@@ -81,10 +81,12 @@ Patient --> Bad
 
 ## Not supported, and what happens
 
-None of these is an error; the image is produced and no issue is reported.
+None of these is an error, except `url of` in a sequence diagram; otherwise the image is produced and no issue is
+reported.
 
 | Input | Result |
 |-|-|
+| `url of P is [[url]]` in a sequence diagram | Error `Syntax Error?` at that line; no image. Whether PlantUML accepts the line there has not been checked. Write the link on the declaration instead: `participant P [[url]]` (TXT-04). |
 | `<img:...>` or `<img src=...>` | The text `(Cannot decode)` is drawn instead of the image (TXT-16; nothing is ever fetched). |
 | `<sub>`, `<sup>`, `<code>`, `<plain>` | Shown literally, tags included (TXT-17). |
 | Emoji shortcodes `<:smile:>`, LaTeX, AsciiMath | Shown literally (TXT-20, out of scope). Emoji characters typed directly are drawn as text. |

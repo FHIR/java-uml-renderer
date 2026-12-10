@@ -124,6 +124,17 @@ class ClassParserTest {
   }
 
   @Test
+  void urlOfSetsTheEntityLink() {
+    ClassDiagram d = ok("URL OF A is [[http://e.org/b]]", "class A", "class B", "url of B [[http://e.org/b{tip}]]",
+        "url of Nobody is [[http://e.org/x]]");
+    assertEquals("http://e.org/b", entity(d, "A").link().raw());
+    assertEquals("http://e.org/b{tip}", entity(d, "B").link().raw());
+    assertEquals(2, d.entities().size());
+    assertEquals("p.C", entity(ok("package p {", "class C", "}", "url of C is [[u]]"), "p.C").id());
+    assertEquals("u", entity(ok("package p {", "class C", "}", "url of C is [[u]]"), "p.C").link().raw());
+  }
+
+  @Test
   void membersAndModifiers() {
     ClassDiagram d = ok("class A {", "+pub : int", "-priv()", "#prot : int", "~pkg", "{static} +s : int",
         "{abstract} am()", "+ {static} t", "{field} +fm()", "{method} mf : int", "{other} o", "+x", "plain", "", "}");
