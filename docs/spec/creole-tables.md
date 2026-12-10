@@ -124,6 +124,11 @@ Cells accept the usual Creole inline markup (`**bold**`, `//italic//`, `<b>`, `<
   (3-digit hex) are **not** recognised: the whole tag is literal text, the closing `</back>` stays literal too
   (markup/e, f; corpus tewhatuora fhir-sdhr `<back:#GhostWhite>ghost white`). `<color:#red>` is fine (markup/e).
 - A `<back:...>` in a cell is a run, so it splits the cell's blanks into their own texts like any other markup.
+  The filter region starts at (0, 0) and has width and height 1 in the text's object bounding box. The flood
+  fills that region and `feComposite` paints the source text over it. In markup/f the bounds belong to a
+  three-NBSP text run in the first row and to the visible `xx` run in the second. In markup/e both yellow
+  runs reference the same filter. This also appears on ordinary sequence labels in `TXT-07-html-tags` and
+  `DEF-13-font-overrides/g-font-tags`, and in a mindmap node in `MM-08-links-creole/c`.
 
 ## 8. The enclosing legend and note
 
@@ -145,6 +150,8 @@ Cells accept the usual Creole inline markup (`**bold**`, `//italic//`, `<b>`, `<
   7 px below its top (5 + 2 table margin), the note is table height + 14 tall (plain text: lines + 10) and the
   table's right edge is 15 px from the note's right edge (families/j-class-note vs k-class-note-plain, l vs m).
   Cell geometry inside the note is the same as in legends, at the note's 13 px font.
+  The first row of families/l-sequence-note has two bold headers and sits within the same grid as the plain
+  rows beneath it. Families/j-class-note uses the same header treatment.
 
 ## 9. Colour palette quirk
 
@@ -192,8 +199,8 @@ item is `4.758 - 0.212 (size - 13)` above the baseline (4.55 at 14 px), the squa
 
 ## 11. What the implementation did differently before decision 1318 (kept for the record)
 
-Items 1-9 and 10 (partly) were done in decision 1318; open: the `<back:colour>` highlight (`filter` and `feFlood`
-are not drawn), the `legend {}` / `title {}` blocks of `<style>` in class diagrams (IDEA4RC_DATAMODEL,
+Items 1-9 and 10 (partly) were done in decision 1318. Decision 1447 implemented the `<back:colour>` highlight.
+Still open are the `legend {}` / `title {}` blocks of `<style>` in class diagrams (IDEA4RC_DATAMODEL,
 IDEA4RC_ModelOverview-no-colors) and the theme font (`!theme plain` gives the legend Verdana in the oracle; ours has
 no theme in description diagrams).
 

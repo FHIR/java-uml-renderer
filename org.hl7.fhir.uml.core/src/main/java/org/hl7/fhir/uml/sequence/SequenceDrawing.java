@@ -237,7 +237,7 @@ final class SequenceDrawing {
           if (k instanceof TextRun t) {
             kids.add(new TextRun(t.x(), t.y(), t.text(), t.fontFamily(), t.fontSize(),
                 colour == null ? t.fill() : colour, t.bold(), t.italic(),
-                underline ? t.decoration() : org.hl7.fhir.uml.draw.Decoration.NONE, t.textLength()));
+                underline ? t.decoration() : org.hl7.fhir.uml.draw.Decoration.NONE, t.textLength(), t.background()));
           } else {
             kids.add(k);
           }
@@ -324,7 +324,7 @@ final class SequenceDrawing {
           String w = mt.group();
           double wd = m.width(w, f);
           res.add(new TextRun(x, t.y(), w, t.fontFamily(), t.fontSize(), t.fill(), t.bold(), t.italic(),
-              t.decoration(), w.equals(" ") ? Double.NaN : wd));
+              t.decoration(), w.equals(" ") ? Double.NaN : wd, t.background()));
           x += wd;
         }
       } else {

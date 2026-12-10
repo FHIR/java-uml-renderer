@@ -101,6 +101,9 @@ public final class ClassParser {
       "attributes", "description", "unlinked", "footbox", "stereotypes");
   private static final Set<String> SINGLE_DIRECTIVES = Set.of("scale", "mainframe", "skin", "allowmixing",
       "allow_mixing");
+  /** {@code url of X is [[...]]} (TXT-05): the target name and the link text between the brackets. */
+  private static final Pattern URL_OF = Regex.compile("^url\\s+(?:of|for)\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]\\s*$",
+      Pattern.CASE_INSENSITIVE);
 
   private ClassParser() {
   }
@@ -293,6 +296,8 @@ public final class ClassParser {
     private final List<HideShow> visibility = new ArrayList<>();
     private final List<List<String>> together = new ArrayList<>();
     private final List<Directive> directives = new ArrayList<>();
+    /** The {@code url of} lines in source order: enclosing group, target name and link text. */
+    private final List<String[]> urlOf = new ArrayList<>();
     private final Set<String> noteAliases = new java.util.HashSet<>();
     private final Deque<Frame> frames = new ArrayDeque<>();
     /** Something that only a class-family diagram has was seen (it makes foreign statements errors). */
@@ -379,6 +384,13 @@ public final class ClassParser {
       for (Frame f : frames) {
         if (f.kind == 'B') {
           throw new Fail("Syntax Error?", f.opened, false);
+        }
+      }
+      for (String[] u : urlOf) {
+        // resolved from the group the line was written in, as a relation's end is
+        EB target = findFrom(u[0], u[1]);
+        if (target != null) {
+          target.link = new Link(u[2]);
         }
       }
       List<Entity> es = new ArrayList<>();
@@ -544,8 +556,13 @@ public final class ClassParser {
           return hideShow(t, word, sl);
         }
         case "url" -> {
-          if (Regex.matches(lw, "^url\\s+(of|for)\\s+\\S+\\s+(is\\s+)?\\[\\[.*\\]\\]\\s*$")) {
+          Matcher um = Regex.on(URL_OF, t);
+          if (um.matches()) {
             directives.add(new Directive("url", List.of(t), sl));
+            // the link of the whole entity, as class X [[url]] (TXT-04, TXT-05 official output); applied when the
+            // block ends so the line may come before or after the declaration, from the group it is written in; a
+            // name that is no entity is ignored
+            urlOf.add(new String[] {currentGroup(), um.group(1), um.group(2)});
             return true;
           }
           return false;
@@ -795,7 +812,11 @@ public final class ClassParser {
 
     /** Finds the entity a reference names, or null. */
     private EB find(String name) {
-      String g = currentGroup();
+      return findFrom(currentGroup(), name);
+    }
+
+    /** Finds the entity a reference written in group {@code g} names, or null: as {@link #find}, from that group. */
+    private EB findFrom(String g, String name) {
       while (true) {
         EB e = entityAt(g, name);
         if (e != null) {

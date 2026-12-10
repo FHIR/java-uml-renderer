@@ -143,7 +143,7 @@ Modules: `org.hl7.fhir.uml.core` (library, no runtime deps),
 The expected baseline is `BUILD SUCCESS` for all four reactor entries
 (`java-uml-renderer`, `org.hl7.fhir.uml.core`, `org.hl7.fhir.uml.cli`,
 `org.hl7.fhir.uml.conformance`). `./mvnw verify` passes all tests, prints no
-`FONT-EVIDENCE ` line, and shows 1382 tests in `core`, 107 in `cli` and 183 in
+`FONT-EVIDENCE ` line, and shows 1441 tests in `core`, 107 in `cli` and 183 in
 `conformance`; the skipped ones are the corpus tests, and how many depends on
 the corpus setup:
 
@@ -158,7 +158,7 @@ On a host without the corpus baseline host's OS, architecture and JDK font
 families (any host but the macOS reference host), `core` skips one more test
 (decision 1433).
 
-Counts as of decisions 1440 to 1443 and their review fixes (`core`, `cli`, `conformance`, corpus in the checkout, 2026-12-07; the skip counts of
+Counts as of decisions 1445 to 1448 (`core`, `cli`, `conformance`, no corpus, 2026-12-09; the skip counts of
 the other setups as measured for decision 1426 at `f0d703f3` and `abc5aad3`,
 the extra off-host skip per decision 1433); they grow
 with each work package. If you see anything

@@ -88,7 +88,7 @@ public final class ObjectParser {
   private static final Pattern ANCHOR = Regex.compile("\\*(-++)>");
   private static final Pattern DECL_KEYWORD = Regex.compile("^(object|map|diamond|circle)(?=\\s|$)",
       Pattern.CASE_INSENSITIVE);
-  private static final Pattern URL_OF = Regex.compile("^url\\s+of\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]$",
+  private static final Pattern URL_OF = Regex.compile("^url\\s+(?:of|for)\\s+(\\S+)\\s+(?:is\\s+)?\\[\\[(.*)\\]\\]\\s*$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern CLASS_KEYWORD = Regex.compile("^(abstract|class|interface|enum|annotation|entity"
       + "|exception|metaclass|stereotype|struct|protocol)(?=\\s|$)", Pattern.CASE_INSENSITIVE);
@@ -269,6 +269,8 @@ public final class ObjectParser {
     /** The group ids by parent and name (decision 1406). */
     private final QualifiedIds groupIds = new QualifiedIds();
     private final List<ObjectRelation> relations = new ArrayList<>();
+    /** The {@code url of} lines in source order: enclosing group, target name and link text. */
+    private final List<String[]> urlOf = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private final List<HideShow> visibility = new ArrayList<>();
     private final List<List<String>> together = new ArrayList<>();
@@ -328,6 +330,13 @@ public final class ObjectParser {
       for (Frame f : frames) {
         if (f.kind() == 'B') {
           throw GraphFail.syntax(f.opened());
+        }
+      }
+      for (String[] u : urlOf) {
+        // resolved from the group the line was written in, as a relation's end is (decision 1446)
+        NB target = findFrom(u[0], u[1]);
+        if (target != null) {
+          target.link = new Link(u[2]);
         }
       }
       List<ObjectNode> out = new ArrayList<>();
@@ -541,7 +550,11 @@ public final class ObjectParser {
 
     /** Finds the node a name refers to, or null: this package and its parents, then a unique last segment. */
     private NB find(String name) {
-      String g = currentGroup();
+      return findFrom(currentGroup(), name);
+    }
+
+    /** Finds the node a name written in group {@code g} refers to, or null: as {@link #find}, from that group. */
+    private NB findFrom(String g, String name) {
       while (true) {
         NB e = nodeAt(g, name);
         if (e != null) {
@@ -807,10 +820,8 @@ public final class ObjectParser {
       }
       Matcher um = Regex.on(URL_OF, t);
       if (um.matches()) {
-        NB target = find(um.group(1));
-        if (target != null) {
-          target.link = new Link(um.group(2));
-        }
+        // applied when the block ends, as in the class parser: before or after the declaration (decision 1446)
+        urlOf.add(new String[] {currentGroup(), um.group(1), um.group(2)});
         return true;
       }
       Matcher gm = Regex.on(WORD, lw);

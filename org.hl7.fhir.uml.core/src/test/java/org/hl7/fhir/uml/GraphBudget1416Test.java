@@ -383,7 +383,7 @@ class GraphBudget1416Test {
   /**
    * The activity fallback keeps decision 1374 F3 when the activity parse ends in time and the deadline passes before the
    * class fallback starts: the activity's error, then the budget error. The clock expires when the renderer computes
-   * the time left for that fallback.
+   * the time left for that fallback. The class member named {@code stop} selects the activity parser.
    */
   @Test
   void aRejectedActivityWhoseFallbackHasNoTimeKeepsItsError() {
@@ -396,7 +396,7 @@ class GraphBudget1416Test {
       }
       return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
     };
-    RenderResult r = render("class C0 {\n|x|\n}\nC0 --> B\n", clock, FIXED);
+    RenderResult r = render("class C0 {\nstop\n}\nC0 --> B\n", clock, FIXED);
     assertTrue(past[0]);
     assertTrue(r.images().isEmpty());
     assertEquals(List.of(Issue.error("f.puml", 2, "Syntax Error?"), BUDGET_AT_1), r.issues());
@@ -476,7 +476,7 @@ class GraphBudget1416Test {
         }
         return System.nanoTime() + (past[0] ? Duration.ofDays(1).toNanos() : 0);
       };
-      RenderResult r = render("class C0 {\n|x|\n}\nC0 --> B\n", clock, FIXED);
+      RenderResult r = render("class C0 {\nstop\n}\nC0 --> B\n", clock, FIXED);
       assertTrue(past[0], "read " + n);
       assertTrue(r.images().isEmpty(), "read " + n);
       assertEquals(n == 2, inClassParser[0], "read " + n + " is the class parser's only from the second read on");

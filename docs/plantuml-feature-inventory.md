@@ -37,24 +37,24 @@ Counts of table rows per status. One row can stand for a family of related forms
 |-|-|-|-|-|-|-|
 | Diagram types | 16 | 1 | 0 | 8 | 13 | 38 |
 | Sequence diagrams | 31 | 2 | 9 | 5 | 0 | 47 |
-| Class diagrams | 24 | 3 | 7 | 6 | 0 | 40 |
+| Class diagrams | 25 | 2 | 7 | 6 | 0 | 40 |
 | Object diagrams | 4 | 1 | 0 | 0 | 0 | 5 |
 | Use case diagrams | 6 | 2 | 1 | 1 | 0 | 10 |
-| Component and deployment diagrams | 14 | 1 | 1 | 0 | 0 | 16 |
+| Component and deployment diagrams | 15 | 0 | 1 | 0 | 0 | 16 |
 | Activity diagrams, current syntax | 19 | 1 | 3 | 6 | 0 | 29 |
 | Activity diagrams, legacy syntax | 5 | 0 | 0 | 0 | 0 | 5 |
 | State diagrams | 10 | 1 | 2 | 1 | 0 | 14 |
 | Mind maps and work breakdown structures | 9 | 2 | 0 | 1 | 0 | 12 |
 | JSON and YAML data | 4 | 1 | 0 | 1 | 0 | 6 |
 | Common commands | 16 | 0 | 5 | 1 | 0 | 22 |
-| Text and Creole | 11 | 1 | 1 | 6 | 2 | 21 |
+| Text and Creole | 12 | 1 | 0 | 6 | 2 | 21 |
 | Icons, sprites and images | 4 | 1 | 1 | 0 | 1 | 7 |
 | Styling: colours, skin parameters, `<style>` and themes | 6 | 8 | 2 | 3 | 1 | 20 |
 | Preprocessor | 13 | 4 | 1 | 14 | 1 | 33 |
 | Standard library | 2 | 0 | 0 | 0 | 2 | 4 |
 | Layout engines and pragmas | 1 | 1 | 1 | 0 | 2 | 5 |
 | Output formats and command line | 2 | 0 | 0 | 9 | 2 | 13 |
-| **Total** | **197** | **30** | **34** | **62** | **24** | **347** |
+| **Total** | **200** | **28** | **33** | **62** | **24** | **347** |
 
 ## 1. Diagram types
 
@@ -71,20 +71,20 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Component diagram | Supported | [CMP-01][s9] to [CMP-17][s9] | Section 6. |
 | Deployment diagram | Supported | [CMP-04][s9] | Section 6: every deployment element keyword drew in a probe. |
 | State diagram | Supported | [STA-01][s10] to [STA-07][s10] | Section 9. |
-| Mixed class and description elements (`allowmixing`) | Partial | [SRC-11][s1] | Class and component elements draw together, and so do ports declared in a component body with links to them, also by alias. The `[C]` bracket shorthand in a mixed diagram is *error, no image* (`Syntax Error?` at that line). |
+| Mixed class and description elements (`allowmixing`) | Partial | [SRC-11][s1], [CMP-09][s9] | Class and component elements draw together. Ports and their links draw in both plain description and class-mixed diagrams. The `[C]` bracket shorthand in a mixed diagram is *error, no image* (`Syntax Error?` at that line). |
 | ArchiMate diagram (`archimate` keyword and the library) | Supported | [CMP-16][s9], [PRE-11][s2] | |
 | Mind map (`@startmindmap`) | Supported | [MM-01][s13] to [MM-10][s13] | Section 10. |
 | Work breakdown structure (`@startwbs`) | Supported | [WBS-01][s13] | Section 10. |
 | JSON data (`@startjson`) | Supported | [JSN-01][s13], [JSN-03][s13] | Section 11. |
 | YAML data (`@startyaml`) | Supported | [JSN-02][s13] | Section 11. |
-| JSON data inside another diagram (`json X { ... }`) | Not supported | no features.md row | *Error, no image* in every probe. When the `json` block comes first in the block the message is the stale "This diagram type is not yet supported (only sequence diagrams can be rendered)"; after a class, component, use case, node or state element it is `Syntax Error?` at the `json` line. |
+| JSON data inside another diagram (`json X { ... }`) | Not supported | no features.md row | *Error, no image* in every probe. When the `json` block comes first in the block the message is the stale "This diagram type is not yet supported (only sequence diagrams can be rendered)"; after a message or a class, component, use case, node or state element it is `Syntax Error?` at the `json` line. Both are documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message). |
 | Timing diagram (`robust`, `concise`, `clock`, `binary` in `@startuml`; `@starttiming` †) | Out of scope | [§17][s17] | *Error, no image*: `Syntax Error?` for the lines in `@startuml`; "Unknown diagram type" at line 0 for `@starttiming`. |
 | Gantt chart (`@startgantt`, task lines in `@startuml`) | Out of scope | [§17][s17] | *Error, no image*: "The diagram type '@startgantt' is not yet supported" at line 1; `Syntax Error?` for task lines. |
 | Chronology (`@startchronology`) | Out of scope | [§17][s17] | *Error, no image*: "Unknown diagram type" at line 0, as PlantUML reports it per [decision 1336](decisions/1336-start-kind-provenance.md). |
 | Network diagram (`@startnwdiag`, `nwdiag { ... }`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" for the block kind, `Syntax Error?` inside `@startuml`. `@startpacketdiag` † gives "Unknown diagram type". |
 | Salt wireframe (`@startsalt`, `salt` in `@startuml`) | Out of scope | [§17][s17], D10 in [plan.md](plan.md), [decision 1414](decisions/1414-owner-answers-after-m7.md) item 17 | *Error, no image*. The in-diagram form's message still says only sequence diagrams can be rendered (recorded in [user/accepted-losses.md](user/accepted-losses.md)). |
 | Ditaa (`@startditaa`, `ditaa` in `@startuml`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" or `Syntax Error?`. |
-| Graphviz DOT (`@startdot`, `digraph` in `@startuml`) | Not supported | no features.md row | *Error, no image*. `@startdot`: "not yet supported" at line 1. `digraph` on one line gives the stale "only sequence diagrams" message; spread over several lines, `Syntax Error?`. [§17][s17] excludes external Graphviz as a layout engine, not DOT input. |
+| Graphviz DOT (`@startdot`, `digraph` in `@startuml`) | Not supported | no features.md row | *Error, no image*. `@startdot`: "not yet supported" at line 1. `digraph` on one line gives the stale "only sequence diagrams" message; spread over several lines, `Syntax Error?` (both documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message)). [§17][s17] excludes external Graphviz as a layout engine, not DOT input. |
 | EBNF (`@startebnf`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" at line 1. |
 | Regular expression (`@startregex`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported" at line 1. |
 | Entity relationship, Chen notation (`@startchen`) | Out of scope | [§17][s17] | *Error, no image*: "not yet supported", or `Syntax Error?` for Chen lines in `@startuml`. |
@@ -109,12 +109,12 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Alias, quoted names, multi-line names, implicit participants | Supported | [SEQ-01][s6], [SEQ-04][s6] | |
 | Participant colour, stereotype, custom spot, `order` | Supported | [SEQ-05][s6] | |
 | Participant body in brackets | Supported | [SEQ-06][s6] | |
-| Participant names that start with `$` | Partial | no features.md row | A quoted label (`participant "$p" as P`) works. A bare `participant $p`, alone or followed by `$p -> B`, makes the block a description diagram that draws the word `participant` as an element name. |
+| Participant names that start with `$` | Partial | no features.md row | A quoted label (`participant "$p" as P`) works. A bare `$p` is no sequence name: with other sequence lines it is `Syntax Error?`; `participant $p` alone or with `$p -> B` reads as a bare element `participant` with the tag `$p` and makes a description diagram. PlantUML's behaviour is not recorded; documented in [user/syntax-sequence.md](user/syntax-sequence.md), [decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md). |
 | Messages: solid, dotted, reversed, self | Supported | [SEQ-07][s6], [SEQ-08][s6] | |
 | Arrow heads: thin, half, lost, circle-ended, bidirectional, crossed | Supported | [SEQ-09][s6] | |
 | Incoming and outgoing messages (`[->`, `->]`), short form `?` | Supported | [SEQ-10][s6] | |
 | Arrow colour, bold and dashed styles | Supported | [SEQ-11][s6] | |
-| Slanted messages with a duration (`->(10)`) | Not supported | no features.md row | *Error, no image*. With implicit participants the message is the stale "only sequence diagrams can be rendered"; after declared participants it is `Syntax Error?`. |
+| Slanted messages with a duration (`->(10)`) | Not supported | no features.md row | *Error, no image*. With implicit participants the message is the stale "only sequence diagrams can be rendered"; after declared participants it is `Syntax Error?` (both documented in [user/accepted-losses.md](user/accepted-losses.md#the-only-sequence-diagrams-message)). |
 | Activation, deactivation, nesting, activation colour | Supported | [SEQ-12][s6] | |
 | Lifeline shortcuts `++ -- ** !!` and combinations | Supported | [SEQ-13][s6] | |
 | `autoactivate`, `return` | Supported | [SEQ-14][s6], [SEQ-15][s6] | |
@@ -133,7 +133,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `hide unlinked` | Supported | [SEQ-29][s6] | |
 | `hide stereotype` | Ignored | [STY-15][s4] | Stereotypes stay visible. |
 | Links on participants and in messages and notes | Supported | [SEQ-38][s6] | |
-| `url of P is [[...]]` | Not supported | [TXT-05][s3] (~15 overall) | *Error, no image*: `Syntax Error?` at that line. |
+| `url of P is [[...]]` | Not supported | [TXT-05][s3] (~15 overall) | *Error, no image*: `Syntax Error?` at that line. Documented; whether PlantUML accepts it here is not recorded ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
 | `newpage` (several images), with a title | Supported | [SEQ-39][s6], [SRC-04][s1] | |
 | `ignore newpage` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
 | `mainframe` | Ignored | [COM-11][s5] (0) | Frame not drawn; output identical to the control. |
@@ -141,7 +141,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Teoz `partition` † | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. The teoz page on plantuml.com does not describe this form. |
 | `skinparam style strictuml` | Supported | [SEQ-34][s6] | |
 | `responseMessageBelowArrow`, `sequenceMessageAlign`, `maxMessageSize` | Supported | [SEQ-30][s6], [SEQ-31][s6], [SEQ-35][s6] | |
-| `skinparam lifelineStrategy solid` / `nosolid` | Ignored | [SEQ-32][s6] | Output identical to the control apart from source-line attributes; same as PlantUML per [spec/sequence.md](spec/sequence.md) §10.3. See the discrepancies. |
+| `skinparam lifelineStrategy solid` / `nosolid` | Ignored | [SEQ-32][s6] | Output identical to the control apart from source-line attributes; same as PlantUML per [spec/sequence.md](spec/sequence.md) §10.3, and so documented in [user/syntax-sequence.md](user/syntax-sequence.md). |
 | `skinparam boxPadding` | Supported | [SEQ-33][s6] | The box moves. |
 | `skinparam participantPadding` | Ignored | [SEQ-33][s6] | Spacing unchanged, with a notice banner; same as PlantUML per [spec/sequence.md](spec/sequence.md) §1.4 and §10.5. |
 | `skinparam sequence { ... }` and sequence colour, line and font parameters | Supported | [SEQ-36][s6] | Participant background, arrow colour and lifeline colour checked. |
@@ -170,7 +170,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `[norank]` on a link | Ignored | no features.md row | Output identical to the same link without it. |
 | Link colour and style, bracket and inline forms | Supported | [CLS-16][s7] | |
 | Links between members (`A::x --> B::y`) | Supported | [LAY-15][s14] | The link draws; row anchoring not compared. |
-| Qualified associations (`A [key] --> B`) | Partial | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier text is *silently dropped*. |
+| Qualified associations (`A [key] -- B`) | Ignored | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier is read and not drawn; same as PlantUML per [spec/class.md](spec/class.md) §14 (CLS-24/g and h official output). Directed forms (`A [key] --> B`) are not recorded on PlantUML's side. |
 | Lollipop interfaces, association classes | Supported | [CLS-24][s7] | |
 | `hide` and `show`: circle, empty members, fields, methods, stereotype, one class by name, one class's fields | Supported | [CLS-17][s7], [STY-14][s4] | |
 | `hide private members` and other visibility-filtered hiding | Ignored | [CLS-17][s7] | The private member stays. Documented on plantuml.com. |
@@ -178,18 +178,18 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | `hide @unlinked` | Ignored | [STY-14][s4] | The unlinked class stays. |
 | `restore` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
 | Tags on elements (`class A $tag`) and hiding by tag | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
-| Class names that start with `$` | Partial | no features.md row | `class $Cedar` with a relation, and a quoted label, draw a class diagram. A bare `class $p` alone makes a description diagram that draws the word `class` as an element name. |
+| Class names that start with `$` | Partial | no features.md row | A quoted label works, and so does `class $Cedar` in a block that declares another class or with a body. `class $p` with nothing else of class syntax (alone, or with links such as `$p --> B`) reads as a bare element `class` with the tag `$p` and makes a description diagram. PlantUML's behaviour is not recorded; documented in [user/syntax-class-object.md](user/syntax-class-object.md), [decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md). |
 | Custom spot | Supported | [CLS-18][s7] | |
 | Packages and their styles, nested packages, `packageStyle` | Supported | [CLS-19][s7] | |
 | `namespace`, `set separator` (including `none`) | Supported | [CLS-20][s7] | |
 | Notes: on a class, floating, on a link, on a member | Supported | [CLS-21][s7] | |
 | `together` | Supported | [CLS-22][s7] | |
 | Links on classes and members | Supported | [CLS-23][s7] | |
-| `url of X is [[...]]` | Ignored | [TXT-05][s3] (~15 overall) | No error and no link in the SVG. See the discrepancies. |
+| `url of X is [[...]]` | Supported | [TXT-05][s3] (~15 overall) | Links the whole class or object, as in the stored TXT-05 official output: `url of` / `url for`, with or without `is`, before or after the declaration; a short name is looked up from the line's package as a relation's end is ([decision 1446](decisions/1446-url-of-qualifiers-dollar-names.md)). |
 | `linetype ortho` and `polyline` | Supported | [CLS-25][s7] | |
 | `nodesep`, `ranksep`, `sameClassWidth`, `minClassWidth` | Supported | [CLS-26][s7], [CLS-27][s7] | |
 | `skinparam class { ... }` with stereotype variants | Supported | [CLS-28][s7] | |
-| `<style>` class rules (background, stereotype classes, root font colour) | Supported | [STY-07][s4] | See the discrepancies. |
+| `<style>` class rules (background, stereotype classes, root font colour) | Supported | [STY-07][s4] | Class, stereotype, note, arrow, package, root and furniture selectors; colour, line, font and corner properties ([user/styling.md](user/styling.md#style-blocks)). `LineStyle` and `MinimumWidth` have no effect. |
 | `skinparam groupInheritance` | Ignored | no features.md row | Output identical to the control apart from source-line attributes. |
 | `newpage` | Not supported | no features.md row | *Error, no image*: `Syntax Error?` (documented in [user/syntax-class-object.md](user/syntax-class-object.md)). |
 | `page NxM` | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. |
@@ -235,7 +235,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Long descriptions in brackets | Supported | no features.md row | |
 | Nested containers | Supported | [CMP-05][s9] | |
 | Links, `-(0)-` and the other link forms, links to containers | Supported | [CMP-10][s9], [CMP-11][s9] | |
-| Ports: `port`, `portin`, `portout` | Partial | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | In a plain description diagram the ports and every link to them are *silently dropped*. With `allowmixing` and a class in the diagram, ports and links to them draw (section 1). See the discrepancies. |
+| Ports: `port`, `portin`, `portout` | Supported | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | Declarations inside a container draw labelled squares on its border. Named or aliased ports accept links in both directions; sibling ports get their own squares and containers keep clearance around their children. Links to a port route around its container where they can (PlantUML's stored CMP-09/c and d cross it); crowded or nested layouts can still cross ([decision 1445](decisions/1445-description-diagram-ports.md)). |
 | Notes | Supported | [CMP-13][s9] | |
 | `together` | Supported | [CMP-14][s9] | |
 | Sprites and icons in elements | Supported | [CMP-15][s9] | |
@@ -372,7 +372,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 |-|-|-|-|
 | Bold, italic, monospace, underline, strike, wave | Supported | [TXT-06][s3] | |
 | Tags `<b> <i> <u> <s> <color> <size> <font>` | Supported | [TXT-07][s3] | |
-| `<back:colour>` | Ignored | [TXT-07][s3] (`back` 19 files) | No background drawn, with named or hex colours, in sequence and class probes. See the discrepancies. |
+| `<back:colour>` | Supported | [TXT-07][s3] (`back` 19 files) | Named and six-digit hex colours highlight individual text runs; the short-hex (`#abc`) and `#name` forms render literally. State transition labels accept the six-digit hex form. See [decision 1447](decisions/1447-creole-backgrounds-and-note-tables.md). |
 | Coloured underline, strike and wave (`<u:#red>`, `<s:#red>`, `<w:#red>`) | Not supported | no features.md row | *Drawn as literal text*. Plain `<w>` works. |
 | `<sub>`, `<sup>`, `<code>`, `<plain>` | Not supported | [TXT-17][s3] (~2) | *Drawn as literal text*. |
 | Code blocks (`<code>` ... `</code>` on their own lines) | Not supported | [TXT-17][s3] | *Drawn as literal text*, tags included. |
@@ -380,7 +380,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Headings `===` and deeper | Not supported | no features.md row | *Drawn as literal text*. |
 | Horizontal rules, titled rules | Supported | [TXT-10][s3] | |
 | Bullet and numbered lists, nested | Supported | [TXT-09][s3] | |
-| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Work in legends and class notes, and in sequence notes with plain rows; header and cell colours apply. A header row (`\|=`) in a sequence note is *error, no image* (`Syntax Error?` reported at line 2). Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. See the discrepancies. |
+| Tables | Partial | [TXT-08][s3] (~86–133 / 23) | Legends and notes draw tables with header cells (`\|=`) and cell colours, including single-column tables in sequence notes and multi-line notes. Rows in a class body are *drawn as literal text*. A second colour in a cell's colour tag (`<#bg,#second>`) has no effect. |
 | Tree drawing `\|_` | Supported | [TXT-11][s3] | |
 | Unicode escapes `<U+XXXX>`, `&#NNN;` | Supported | [TXT-12][s3] | |
 | Named HTML entities (`&lt;`, `&copy;`) | Not supported | no features.md row | *Drawn as literal text*. |
@@ -434,7 +434,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | PlantUML feature | Status | features.md ID | Notes / evidence |
 |-|-|-|-|
 | `!define`, `!undef`, function-like `!define` | Supported | [PRE-06][s2] | |
-| `!definelong` ... `!enddefinelong`, with and without arguments | Supported | [PRE-06][s2] | `!definelong D(x)` called as `D(1)` drew `1`. See the discrepancies. |
+| `!definelong` ... `!enddefinelong`, with and without arguments | Supported | [PRE-06][s2] | `!definelong D(x)` called as `D(1)` drew `1`. Exact arity, positional arguments only, no default values ([user/preprocessor.md](user/preprocessor.md)). |
 | Variables `!$x =`, `?=`, global | Supported | [PRE-07][s2] | |
 | `!local` | Not supported | no features.md row | *Error, no image*: "not supported". |
 | `!ifdef`, `!ifndef`, `!if`, `!elseif`, `!else`, `!endif`, expressions | Supported | [PRE-12][s2] | |
@@ -514,12 +514,12 @@ Built from the tables above: every row that is Partial, Ignored or Not supported
 
 Sequence diagrams:
 
-- **Names starting with `$`** (no features.md row): a bare `participant $p` turns the diagram into a description diagram (class names alike, section 3).
+- **Names starting with `$`** (no features.md row): a bare `participant $p` fails or turns the diagram into a description diagram (class names alike, section 3); quote the name.
 - **Slanted messages `->(10)`** (no row): the diagram fails, sometimes with a misleading message.
 - **`%autonumber%`** (no row): the variable name appears as text.
 - **Group border and background together** ([SEQ-19][s6]): the background is lost and the colour appears in the label.
 - **`hide stereotype`** ([STY-15][s4]): stereotypes stay visible.
-- **`url of P is [[...]]`** ([TXT-05][s3], ~15 overall): the diagram fails.
+- **`url of P is [[...]]`** ([TXT-05][s3], ~15 overall): the diagram fails; PlantUML's behaviour is not recorded.
 - **`ignore newpage`, teoz `partition` †** (no row): the diagram fails.
 - **`mainframe`** ([COM-11][s5], 0): no frame, in any family.
 - **`!pragma sequenceMessageSpan`, `stereotypePosition`, `guillemet false`** (no row): no visible effect.
@@ -529,15 +529,12 @@ Class and object diagrams:
 
 - **`record`, `dataclass`, tags, `restore`, `newpage`, `page`, `rotate`** (no row): the diagram fails.
 - **`[norank]`, `groupInheritance`** (no row): no visible effect on layout.
-- **Qualified associations** ([CLS-24][s7], ~6): the qualifier is missing.
 - **`hide private members` and similar, `hide @unlinked`** ([CLS-17][s7], [STY-14][s4]): the hidden items stay.
-- **`url of X` on a class** ([TXT-05][s3]): the class is not clickable.
 - **`monochrome`** ([STY-11][s4], 4 / 2): colours stay.
 - **Map-row links** ([OBJ-03][s8]): links start from the box, not the row.
 
 Use case, component and deployment diagrams:
 
-- **Ports in plain description diagrams** ([CMP-09][s9], ~2 / 2): ports and their links vanish without a message.
 - **`[C]` shorthand in an `allowmixing` diagram** ([SRC-11][s1]): the diagram fails.
 - **Business actor alone; business use case** (no row): the actor fails without a link; the use case looks ordinary.
 - **`--` in a use case description** (no row): shown as text, not as a rule.
@@ -567,10 +564,9 @@ Mind maps, WBS, JSON:
 
 Text, Creole and sprites:
 
-- **`<back:colour>`** ([TXT-07][s3], `back` 19 files): highlighted text appears without its highlight.
 - **`<sub>`, `<sup>`, `<code>`, `<plain>`, code blocks** ([TXT-17][s3], ~2): tags appear as text.
 - **Coloured `<u>`/`<s>`/`<w>`, `===` headings, named entities, `%newline()`** (no row): markup appears as text.
-- **Tables** ([TXT-08][s3]): a header row in a sequence note makes the diagram fail; table rows in a class body show as text; a second cell colour does nothing.
+- **Tables** ([TXT-08][s3]): table rows in a class body show as text; a second cell colour does nothing.
 - **Sprite `<text>`** ([TXT-15][s3], [decision 1315](decisions/1315-sprites-implementation.md)): text in a sprite is missing.
 - **Pixel sprites** ([TXT-15][s3]): old-style icons are missing, with a warning.
 
@@ -633,16 +629,7 @@ Layout:
 
 Places where a probe disagreed with this repository's documentation. The tables above report the probe result.
 
-1. **Ports.** [features.md CMP-09][s9] says ports are "drawn for plain description diagrams", and [user/syntax-description.md](user/syntax-description.md) lists them as supported. In a plain component diagram, ports and every link to them are dropped without a message; the committed `ours/` snapshots of the CMP-09 feature case under `testdata/features/description/` also lack the ports that the stored official output has. Ports do draw, with their links, in an `allowmixing` diagram that contains a class.
-2. **`url of`.** [user/text-and-creole.md](user/text-and-creole.md) lists `url of X is [[...]]` ([TXT-05][s3]) as supported and shows it on a class. A class gets no link; a component does; in a sequence diagram the line is `Syntax Error?`.
-3. **`<back:colour>`.** [user/text-and-creole.md](user/text-and-creole.md) lists it ([TXT-07][s3]). Sequence and class probes drew no background, with named and hex colours.
-4. **`<style>` in class diagrams.** [user/styling.md](user/styling.md) says only page furniture and arrow font size act. A class background rule, a stereotype class rule and a root font colour rule all changed the image.
-5. **Qualified associations.** [user/syntax-class-object.md](user/syntax-class-object.md) says they are accepted and unmeasured; the qualifier text is not drawn at all.
-6. **Stale error wording.** Depending on the input, slanted sequence messages (with implicit participants), a one-line `digraph` and a `json` block that comes first give "This diagram type is not yet supported (only sequence diagrams can be rendered)"; other arrangements of the same constructs give `Syntax Error?`. [user/accepted-losses.md](user/accepted-losses.md) records the stale wording only for Salt.
-7. **Names that start with `$`.** A bare `participant $p` or `class $p` turns the block into a description diagram that draws the keyword as an element name. The user documentation does not mention it.
-8. **`!definelong` with arguments.** [user/preprocessor.md](user/preprocessor.md) (the table of unsupported statements) says it is an error; `!definelong D(x)` ... `!enddefinelong` called as `D(1)` rendered the substituted text.
-9. **Tables in sequence notes.** [features.md TXT-08][s3] says tables are done for legends and notes. A header row (`|=`) in a sequence note makes the whole diagram fail with `Syntax Error?`; plain rows work.
-10. **`lifelineStrategy`.** [user/syntax-sequence.md](user/syntax-sequence.md) lists `lifelineStrategy solid`/`nosolid` among the settings read for sequence diagrams and uses it in an example; it has no effect (as in PlantUML, per [spec/sequence.md](spec/sequence.md) §10.3), which the page does not say.
+The ten found on 2026-12-09 are resolved: ports in plain description diagrams, `url of` on a class and `<back:colour>` highlights are now drawn, and a header row in a sequence-note table no longer fails ([decisions 1445](decisions/1445-description-diagram-ports.md), [1446](decisions/1446-url-of-qualifiers-dollar-names.md) and [1447](decisions/1447-creole-backgrounds-and-note-tables.md)). The documentation now says what the renderer does for qualified associations, names that start with `$`, `url of` in sequence diagrams, `<style>` in class and object diagrams, the out-of-date "only sequence diagrams" message, `!definelong` with arguments and `skinparam lifelineStrategy` (decisions 1446 and [1448](decisions/1448-doc-corrections-style-errors-definelong-lifeline.md)).
 
 [s1]: features.md#1-source-handling
 [s2]: features.md#2-preprocessor

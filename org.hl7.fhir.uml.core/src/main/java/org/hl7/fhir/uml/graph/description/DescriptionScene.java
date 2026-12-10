@@ -97,6 +97,9 @@ final class DescriptionScene {
   private final List<Element> elements = new ArrayList<>();
   private final Set<String> clusters = new HashSet<>();
   private final Map<String, Leaf> leaves = new HashMap<>();
+  private final Map<String, List<Element>> ports = new LinkedHashMap<>();
+  private final Set<String> containersWithContents = new HashSet<>();
+  private final Map<String, TextLayout> portLabels = new HashMap<>();
   private final Map<String, ClusterInfo> clusterInfo = new HashMap<>();
   private final Map<Integer, NoteBox> noteBoxes = new LinkedHashMap<>();
   private final Map<String, Integer> noteByAlias = new HashMap<>();
@@ -125,6 +128,9 @@ final class DescriptionScene {
   private record ClusterInfo(TextLayout title, TextLayout stereo, ContainerShapes.ContainerKind kind) {
   }
 
+  private record PortNeighbour(String container, String neighbour) {
+  }
+
   DescriptionScene(DescriptionDiagram d, DescriptionLook look, TextMeasurer m, Limits limits, long deadline) {
     this.deadline = deadline;
     this.d = d;
@@ -133,11 +139,13 @@ final class DescriptionScene {
     this.m = m;
     this.limits = limits;
     for (Element e : d.elements()) {
-      if (e.kind() == ElementKind.PORT) {
-        continue;
-      }
       elements.add(e);
       byId.put(e.id(), e);
+      if (e.kind() == ElementKind.PORT) {
+        ports.computeIfAbsent(e.parent(), k -> new ArrayList<>()).add(e);
+      } else if (!e.parent().isEmpty()) {
+        containersWithContents.add(e.parent());
+      }
     }
     for (Directive dv : d.directives()) {
       if (dv.keyword().equals("url")) {
@@ -557,13 +565,9 @@ final class DescriptionScene {
   Body build() {
     // nothing is measured once the deadline has passed (decision 1416)
     LayoutClock.check(deadline);
-    Map<String, List<Element>> kids = new HashMap<>();
     for (Element e : elements) {
-      kids.computeIfAbsent(e.parent(), k -> new ArrayList<>()).add(e);
-    }
-    for (Element e : elements) {
-      if (kids.containsKey(e.id())) {
-        clusters.add(e.id());
+      if (!e.parent().isEmpty()) {
+        clusters.add(e.parent());
       }
     }
     number();
@@ -575,10 +579,37 @@ final class DescriptionScene {
         noteByAlias.put(n.alias(), i);
       }
     }
+    LayoutOptions opt = LayoutOptions.defaults().withLabelledRankGaps().withLongestPair(true)
+        .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
+            : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
+    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
+    if (nodesep >= 1) {
+      opt = opt.withNodeSep(nodesep);
+    }
+    Map<String, Double> portWidths = new HashMap<>();
+    for (var entry : ports.entrySet()) {
+      List<Element> row = entry.getValue();
+      boolean wideBottomRow = false;
+      for (Element port : row) {
+        checkTime();
+        TextLayout label = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(port.display()))), m,
+            org.hl7.fhir.uml.text.LayoutOptions.of(look.font(port), Align.CENTER));
+        portLabels.put(port.id(), label);
+        wideBottomRow |= label.width() > 16 + opt.nodeSep();
+      }
+      // A long label can fill the gap below a neighbouring square. Reserve the actual label widths for that row.
+      wideBottomRow &= row.size() > 1 && portSide(entry.getKey()) == Side.BOTTOM;
+      for (Element port : row) {
+        double labelWidth = portLabels.get(port.id()).width();
+        double width = d.leftToRight() ? Math.max(12, labelWidth) : wideBottomRow ? Math.max(16, labelWidth) : 16;
+        portWidths.put(port.id(), width);
+      }
+    }
     LayoutGraph.Builder gb = LayoutGraph.builder();
     List<String> order = new ArrayList<>(numbers.keySet());
     order.removeIf(k -> k.startsWith("r:"));
     order.sort((a, b) -> Integer.compare(numbers.get(a), numbers.get(b)));
+    List<NodeSpec> rightPorts = new ArrayList<>();
     for (String k : order) {
       checkTime();
       if (k.startsWith("e:")) {
@@ -587,7 +618,16 @@ final class DescriptionScene {
           continue;
         }
         if (clusters.contains(e.id())) {
-          gb.cluster(clusterSpec(e));
+          gb.cluster(clusterSpec(e, portWidths));
+        } else if (e.kind() == ElementKind.PORT) {
+          Side side = portSide(e.parent());
+          NodeSpec spec = new NodeSpec(k, portWidths.get(e.id()), d.leftToRight() ? 24 : 12, NodeShape.PORT,
+              clusterOf(e.parent())).onBorder(side);
+          if (side == Side.RIGHT) {
+            rightPorts.add(spec);
+          } else {
+            gb.node(spec);
+          }
         } else {
           Leaf lf = leaf(e);
           leaves.put(e.id(), lf);
@@ -605,6 +645,7 @@ final class DescriptionScene {
         gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
       }
     }
+    rightPorts.forEach(gb::node);
     // links
     Map<Integer, Integer> linkNote = new HashMap<>();
     for (int i = 0; i < d.notes().size(); i++) {
@@ -614,8 +655,14 @@ final class DescriptionScene {
         linkNote.put(n.linkIndex(), i);
       }
     }
+    Set<PortNeighbour> incoming = new HashSet<>();
     for (Link l : d.links()) {
       checkTime();
+      Element target = byId.get(l.to());
+      if (!d.leftToRight() && target != null && target.kind() == ElementKind.PORT
+          && l.direction() == null && l.length() > 1 && outsidePortContainer(l.from(), target.parent())) {
+        incoming.add(new PortNeighbour(target.parent(), l.from()));
+      }
       for (String id : List.of(l.from(), l.to())) {
         String nn = node(id);
         if (nn != null && nn.startsWith("n:")) {
@@ -626,7 +673,17 @@ final class DescriptionScene {
     List<Integer> drawn = new ArrayList<>();
     for (int i = 0; i < d.links().size(); i++) {
       checkTime();
-      addEdge(gb, i, d.links().get(i), linkNote.get(i), drawn);
+      addEdge(gb, i, d.links().get(i), linkNote.get(i), drawn, incoming);
+    }
+    for (List<Element> row : ports.values()) {
+      for (int j = 1; j < row.size(); j++) {
+        checkTime();
+        // A border occupies one rank. Top-to-bottom descriptions put the first declared port on the right.
+        String earlier = "e:" + row.get(j - 1).id();
+        String later = "e:" + row.get(j).id();
+        gb.edge(EdgeSpec.of("port-row:" + later, d.leftToRight() ? earlier : later,
+            d.leftToRight() ? later : earlier).withMinLength(0).withHidden(true));
+      }
     }
     for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
       checkTime();
@@ -648,13 +705,6 @@ final class DescriptionScene {
     }
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
-    LayoutOptions opt = LayoutOptions.defaults().withLabelledRankGaps().withLongestPair(true)
-        .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
-            : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
-    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
-    if (nodesep >= 1) {
-      opt = opt.withNodeSep(nodesep);
-    }
     double ranksep = look.resolver().number("ranksep", Selector.NONE).orElse(-1);
     if (ranksep >= 1) {
       opt = opt.withRankSep(ranksep);
@@ -673,7 +723,7 @@ final class DescriptionScene {
     return draw(lr, drawn, linkNote);
   }
 
-  private ClusterSpec clusterSpec(Element e) {
+  private ClusterSpec clusterSpec(Element e, Map<String, Double> portWidths) {
     FontSpec f = look.containerFont(e);
     TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
@@ -684,15 +734,61 @@ final class DescriptionScene {
     double top = 26.5 + th + (stereo == null ? 0 : stereo.height());
     double side = 16;
     double bottom = 16;
+    double right = side;
+    double minWidth = Math.floor(t.width()) + 16;
+    double minHeight = 0;
     if (ck == ContainerShapes.ContainerKind.NODE) {
       top += 9;
       side += 10;
+      right += 10;
       bottom += 4;
     } else if (ck == ContainerShapes.ContainerKind.DATABASE) {
       top += 15;
     }
     String parent = e.parent().isEmpty() || !clusters.contains(e.parent()) ? null : "g:" + e.parent();
-    return new ClusterSpec("g:" + e.id(), parent, top, side, side, bottom, Math.floor(t.width()) + 16, 0);
+    List<Element> members = ports.get(e.id());
+    if (members != null) {
+      boolean portOnly = !containersWithContents.contains(e.id());
+      // A row must still fit when rank constraints put several ports at the same position along the border.
+      switch (portSide(e.id())) {
+        case LEFT -> {
+          if (portOnly) {
+            top = members.size() == 1 ? 37 : 6;
+            side = 0;
+            right = 0;
+            bottom = 6;
+            minWidth = Math.ceil(t.width() + 9);
+          }
+          minHeight = members.size() * 24.0;
+        }
+        case RIGHT -> { /* the node keeps its normal padding around the child */ }
+        case BOTTOM -> {
+          if (portOnly) {
+            side = 10;
+            right = 10;
+            top -= 6;
+            bottom = 0;
+          }
+          minWidth = Math.max(minWidth, members.stream().mapToDouble(port -> portWidths.get(port.id())).sum());
+        }
+        default -> throw new IllegalStateException("Unexpected port border");
+      }
+    }
+    return new ClusterSpec("g:" + e.id(), parent, top, side, right, bottom, minWidth, minHeight);
+  }
+
+  private Side portSide(String id) {
+    if (d.leftToRight()) {
+      return Side.LEFT;
+    }
+    Element parent = byId.get(id);
+    return parent != null && parent.kind() == ElementKind.NODE && containersWithContents.contains(id)
+        && ports.get(id).size() == 1
+        ? Side.RIGHT : Side.BOTTOM;
+  }
+
+  private boolean outsidePortContainer(String id, String container) {
+    return !id.equals(container) && !id.startsWith(container + ".");
   }
 
   private String clusterOf(String g) {
@@ -759,7 +855,8 @@ final class DescriptionScene {
     return node.startsWith("n:") && noteLinkCount.getOrDefault(node, 0) == 1;
   }
 
-  private void addEdge(LayoutGraph.Builder gb, int i, Link l, Integer noteIdx, List<Integer> drawn) {
+  private void addEdge(LayoutGraph.Builder gb, int i, Link l, Integer noteIdx, List<Integer> drawn,
+      Set<PortNeighbour> incoming) {
     String a = node(l.from());
     String b = node(l.to());
     if (a == null || b == null) {
@@ -784,6 +881,12 @@ final class DescriptionScene {
       case LEFT -> Hint.LEFT;
       case RIGHT -> Hint.RIGHT;
     };
+    Element source = byId.get(l.from());
+    if (hint == Hint.NONE && l.length() > 1 && source != null && source.kind() == ElementKind.PORT
+        && incoming.contains(new PortNeighbour(source.parent(), l.to()))) {
+      // Opposing links to siblings share a rank constraint, but keep their own arrow directions (CMP-09/c).
+      hint = Hint.UP;
+    }
     boolean noteEnd = pointerNote(a) || pointerNote(b);
     gb.edge(new EdgeSpec("r" + i, a, b, Math.max(0, l.length() - 1), hint, l.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(end(l.leftEnd())),
@@ -853,6 +956,20 @@ final class DescriptionScene {
           .sourceLine(sourceLine(e.source()))));
     }
     List<Drawn> nodes = new ArrayList<>();
+    double left = 0;
+    double top = 0;
+    double portWidth = 0;
+    double portHeight = 0;
+    Set<String> above = new HashSet<>();
+    if (d.leftToRight()) {
+      for (List<Element> row : ports.values()) {
+        if (row.size() > 1) {
+          row.stream().filter(e -> lr.nodes().containsKey("e:" + e.id()))
+              .sorted(java.util.Comparator.comparingDouble(e -> lr.nodes().get("e:" + e.id()).centerY()))
+              .limit((row.size() + 1) / 2).forEach(e -> above.add(e.id()));
+        }
+      }
+    }
     for (Map.Entry<Integer, NoteBox> en : noteBoxes.entrySet()) {
       Note n = d.notes().get(en.getKey());
       if (n.onLink()) {
@@ -880,13 +997,26 @@ final class DescriptionScene {
     for (Element e : elements) {
       Leaf lf = leaves.get(e.id());
       Box b = lr.nodes().get("e:" + e.id());
-      if (lf == null || b == null) {
+      TextLayout port = portLabels.get(e.id());
+      if (b == null || lf == null && port == null) {
         continue;
       }
       Integer num = numbers.get("e:" + e.id());
+      Markers markers = Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num)).sourceLine(sourceLine(e.source()));
+      org.hl7.fhir.uml.draw.Group drawing;
+      if (port != null) {
+        double x = b.centerX() - port.width() / 2;
+        double y = above.contains(e.id()) ? b.centerY() - 18 - port.height() : b.centerY() + 6;
+        drawing = drawPort(e, port, b, x, y, markers);
+        left = Math.min(left, x - 7);
+        top = Math.min(top, y - 4);
+        portWidth = Math.max(portWidth, x + port.width() + 7);
+        portHeight = Math.max(portHeight, y + port.height() + 7);
+      } else {
+        drawing = drawLeaf(lf, b, markers);
+      }
       nodes.add(new Drawn(groupOrder(clusters.contains(e.parent()) ? e.parent() : ""), num == null ? 0 : num,
-          drawLeaf(lf, b, Markers.of("entity").qualifiedName(qn(e.id())).id(ent(num))
-              .sourceLine(sourceLine(e.source())))));
+          drawing));
     }
     nodes.sort((p, q) -> p.group() != q.group() ? Integer.compare(p.group(), q.group())
         : Integer.compare(p.num(), q.num()));
@@ -929,9 +1059,18 @@ final class DescriptionScene {
       out.add(new org.hl7.fhir.uml.draw.Group(mk, null, List.of(new PathShape(p, Paint.NONE,
           Stroke.dashed(look.arrowColour(), look.arrowThickness(), 7, 7)))));
     }
-    double w = Math.max(1, lr.width());
-    double h = Math.max(1, lr.height());
-    return new Body(out, w, h, Math.max(1, lr.exactWidth()), Math.max(1, lr.exactHeight()));
+    double w = Math.max(Math.max(1, lr.width()), Math.ceil(portWidth)) - left;
+    double h = Math.max(Math.max(1, lr.height()), Math.ceil(portHeight)) - top;
+    return new Body(left == 0 && top == 0 ? out : DisplayTransform.translate(out, -left, -top), w, h,
+        Math.max(Math.max(1, lr.exactWidth()), portWidth) - left,
+        Math.max(Math.max(1, lr.exactHeight()), portHeight) - top);
+  }
+
+  private org.hl7.fhir.uml.draw.Group drawPort(Element e, TextLayout label, Box b, double x, double y, Markers markers) {
+    Shape square = Shapes.port(look.shape(e, false));
+    List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>(TextDrawing.draw(label, x, y, look.textColour(e), m));
+    els.addAll(DisplayTransform.translate(square.elements(), b.centerX() - 6, b.centerY() - 6));
+    return new org.hl7.fhir.uml.draw.Group(markers, null, LinkDrawing.wrapLink(urlOf(e), els));
   }
 
   private org.hl7.fhir.uml.draw.Group drawLeaf(Leaf lf, Box b, Markers markers) {

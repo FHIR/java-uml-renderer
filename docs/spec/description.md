@@ -351,9 +351,13 @@ at most 1. When the outermost object is a cluster the canvas is `x2 + 8` wide an
 
 `port`, `portin`, `portout` declare a port **inside a component** (or other container) body; outside it the error is `Declare the port within an element body` (CMP-09/e). A port is a 12 x 12
 `rect` (`#F1F1F1`, stroke `#181818` width **1.5**, no radius) centred on the cluster border: the probe CMP-09/a puts ports on the **bottom** edge (cluster y 4..53, ports y 47..59), reversed
-order (the first port at the right). `port`, `portin`, `portout` look identical (no arrows). The label (14 px) is below the square, left of centre (x = square x - 2.832 for `p1`, baseline
-square y + 25.535), not centred. The container stays a cluster with its own children; a cluster with only ports is 70 x 49 (CMP-09/a) and is drawn as the component outline with its title. Links may
-end on a port (CMP-09/c: the arrow tip lands on the top of the square). Ports in a `node` container the same (CMP-09/f). Port positions and the cluster widening to fit them are layout (LAY-15).
+order (the first port at the right). `port`, `portin` and `portout` use the same square. Centre the label (14 px) below
+it (for `p1`, the 17.664 px label starts at square x − 2.832 and its baseline is at square y + 25.535). The container
+stays a cluster with its own children. CMP-09/a has a 70 × 49 component outline with its title. Links can start or end
+at a port (CMP-09/c and CMP-09/d: the links from above the container cross its top border and meet the upper
+half of the port on the bottom edge). A `node` with a port and a component puts the port on its outer right edge,
+with a gap between the port and the component (CMP-09/f). The left-to-right probes in
+section 15.5 put the ports on the left border. Port positions and the cluster widening to fit them are layout (LAY-15).
 Entity group class `entity`, `data-qualified-name` `C.p1`.
 
 ## 7. Links (CMP-10, CMP-11, CMP-12)

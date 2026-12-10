@@ -70,6 +70,25 @@ class ClassRendererTest {
     assertTrue(s.contains(link(1, 2, "dependency", 3)), s);
   }
 
+  /** TXT-05 official output: {@code url of X is [[...]]} wraps the class the same way {@code class X [[...]]} does. */
+  @Test
+  void urlOfLinksTheWholeClassLikeTheInlineLink() {
+    String byUrlOf = svg("class Patient", "url of Patient is [[http://example.org/patient.html{Patient}]]");
+    String inline = svg("class Patient [[http://example.org/patient.html{Patient}]]");
+    assertTrue(byUrlOf.contains("<g class=\"entity\" data-qualified-name=\"Patient\" id=\"ent0001\" data-source-line=\"1\">"
+        + "\n<a target=\"_top\" href=\"http://example.org/patient.html\""), byUrlOf);
+    assertTrue(byUrlOf.contains("title=\"Patient\" xlink:title=\"Patient\">\n<rect "), byUrlOf);
+    assertEquals(inline, byUrlOf);
+    // before the declaration, inside a package, as "url for", and an object: the same link
+    assertTrue(svg("url of A is [[http://e.org/a]]", "class A", "class B", "A --> B")
+        .contains("href=\"http://e.org/a\""));
+    assertTrue(svg("package p {", "class A", "}", "url of A is [[http://e.org/a]]").contains("href=\"http://e.org/a\""));
+    assertTrue(svg("class A", "url for A [[http://e.org/a]]").contains("href=\"http://e.org/a\""));
+    assertTrue(svg("object o", "url of o is [[http://e.org/o]]").contains("href=\"http://e.org/o\""));
+    // a name that is no entity is ignored
+    assertEquals(0, count(svg("class A", "url of Nobody is [[http://e.org/x]]"), "<a "));
+  }
+
   @Test
   void anUpLinkTakesTwoNumbersAndSwapsItsEnds() {
     assertTrue(svg("class A", "class B", "A -up-> B").contains(link(2, 1, "dependency", 4)));

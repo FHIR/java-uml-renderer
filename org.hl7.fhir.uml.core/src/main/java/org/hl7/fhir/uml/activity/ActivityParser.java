@@ -25,6 +25,7 @@ package org.hl7.fhir.uml.activity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
@@ -32,16 +33,21 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.hl7.fhir.uml.Issue;
 import org.hl7.fhir.uml.Limits;
+import org.hl7.fhir.uml.graph.description.ElementKind;
 import org.hl7.fhir.uml.layout.LayoutClock;
 import org.hl7.fhir.uml.layout.Regex;
 import org.hl7.fhir.uml.preproc.PreprocessResult;
+import org.hl7.fhir.uml.sequence.ParticipantKind;
 import org.hl7.fhir.uml.source.ColouredText;
 import org.hl7.fhir.uml.source.SourceLine;
 import org.hl7.fhir.uml.style.Color;
 import org.hl7.fhir.uml.style.SkinparamReader;
 import org.hl7.fhir.uml.style.Themes;
+import org.hl7.fhir.uml.text.OpenIconic;
 
 /**
  * Hand-written, line-oriented parser for new-syntax activity diagrams (docs/spec/activity.md sections 1 to 14). The
@@ -187,35 +193,55 @@ public final class ActivityParser {
         return true;
       }
     }
-    return bulletStatement(lines);
+    return laneOrBulletStatement(lines);
   }
 
   /** A bullet action: {@code * a}, {@code ** b} (spec activity 21); not an arrow such as {@code *-->}. */
   private static final Pattern BULLET = Regex.compile("^\\*+\\s*[^\\s*\\-.<>].*$");
 
-  /** The words that open a multi-line block whose lines are text, not statements, and the words that close it. */
   private static final Pattern TEXT_BLOCK_OPEN = Regex.compile(
       "^(?:(?:left|right|center|centered|top|bottom)\\s++)*+(?:legend|header|footer|title|caption)"
-          + "(?:\\s++(?:left|right|center|top|bottom))*+\\s*$|^(?:[rh]?note|ref)\\b[^:]*$", Pattern.CASE_INSENSITIVE);
+          + "(?:\\s++(?:left|right|center|top|bottom))*+$", Pattern.CASE_INSENSITIVE);
   private static final Pattern TEXT_BLOCK_CLOSE = Regex.compile(
-      "^end\\s*(?:legend|header|footer|title|caption|[rh]?note|ref)\\s*$", Pattern.CASE_INSENSITIVE);
+      "^end\\s*(?:legend|header|footer|title|caption)$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_OR_REF = Regex.compile(
+      "^(?:[&/]\\s*+)?([rh]?note|ref)\\b", Pattern.CASE_INSENSITIVE);
+  private static final Pattern NOTE_CLOSE = Regex.compile("^end\\s*[rh]?note$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern REF_CLOSE = Regex.compile("^end(?:\\s*ref)?$", Pattern.CASE_INSENSITIVE);
+  private static final Pattern BRACKET_DECLARATION = Regex.compile(
+      Stream.concat(Arrays.stream(ParticipantKind.values()), Arrays.stream(ElementKind.values()))
+          .map(Enum::name).distinct().collect(Collectors.joining("|", "^(?:", "|portin|portout)/?\\s")),
+      Pattern.CASE_INSENSITIVE);
+  private static final Pattern BRACKET_CLOSE = Regex.compile("^\\]$");
+  private static final Pattern MEMBER_DECLARATION = Regex.compile(
+      "^(?:abstract|class|interface|enum|annotation|entity|exception|metaclass|stereotype|struct|protocol"
+          + "|object|map|diamond|circle)\\s", Pattern.CASE_INSENSITIVE);
+  private static final Pattern MEMBER_CLOSE = Regex.compile("^}$");
 
   /**
-   * True when a statement outside every multi-line note, legend, header, footer or title and outside every braced
-   * body is a bullet action: in a {@code @startuml} block the oracle reads {@code * a} as an activity action (spec
-   * activity 21). Lines inside such a block are Creole list items or members ({@code object X { * a }}) and decide
-   * nothing.
+   * Text and member bodies can contain pipe rows and list items. A braced activity partition, by contrast,
+   * contains statements and can still contain a swimlane.
    */
-  private static boolean bulletStatement(List<SourceLine> lines) {
-    boolean inText = false;
+  private static boolean laneOrBulletStatement(List<SourceLine> lines) {
+    Pattern bodyEnd = null;
+    boolean memberDeclaration = false;
     int depth = 0;
     for (SourceLine sl : lines) {
       String t = sl.text().strip();
       if (t.isEmpty()) {
         continue;
       }
-      if (inText) {
-        inText = !Regex.on(TEXT_BLOCK_CLOSE, t).matches();
+      if (bodyEnd != null) {
+        if (Regex.on(bodyEnd, t).matches()) {
+          bodyEnd = null;
+        }
+        continue;
+      }
+      boolean opensMemberBody = memberDeclaration && t.equals("{");
+      memberDeclaration = Regex.on(MEMBER_DECLARATION, t).lookingAt();
+      bodyEnd = opensMemberBody || memberDeclaration && t.endsWith("{") ? MEMBER_CLOSE : textBodyEnd(t);
+      if (bodyEnd != null) {
+        memberDeclaration = false;
         continue;
       }
       if (t.startsWith("}")) {
@@ -226,15 +252,67 @@ public final class ActivityParser {
         depth++;
         continue;
       }
-      if (Regex.on(TEXT_BLOCK_OPEN, t).matches()) {
-        inText = true;
-        continue;
-      }
-      if (depth == 0 && Regex.on(BULLET, t).matches()) {
+      if (t.charAt(0) == '|' && !Regex.on(LANE_NUMERIC, t).matches() && Regex.on(LANE, t).matches()
+          || depth == 0 && Regex.on(BULLET, t).matches()) {
         return true;
       }
     }
     return false;
+  }
+
+  private static Pattern textBodyEnd(String t) {
+    if (Regex.on(TEXT_BLOCK_OPEN, t).matches()) {
+      return TEXT_BLOCK_CLOSE;
+    }
+    Matcher note = Regex.on(NOTE_OR_REF, t);
+    if (note.lookingAt()) {
+      boolean ref = note.group(1).equalsIgnoreCase("ref");
+      return blockNoteOrRef(t, note.end(), ref) ? (ref ? REF_CLOSE : NOTE_CLOSE) : null;
+    }
+    if (t.endsWith("[")) {
+      return !t.endsWith("[[")
+          && ("[(:\"".indexOf(t.charAt(0)) >= 0 || Regex.on(BRACKET_DECLARATION, t).lookingAt())
+          ? BRACKET_CLOSE : null;
+    }
+    // A sequence participant can have a trailing link after the opening bracket.
+    if (t.endsWith("]]") && Regex.on(BRACKET_DECLARATION, t).lookingAt()) {
+      int link = t.indexOf("[[");
+      if (link >= 0) {
+        String declaration = t.substring(0, link).stripTrailing();
+        if (declaration.endsWith("[") && !declaration.endsWith("[[")) {
+          return BRACKET_CLOSE;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The inline separator follows any quoted names and, for a note, its {@code <<stereotype>>}. */
+  private static boolean blockNoteOrRef(String text, int from, boolean ref) {
+    for (int i = from; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (c == ':') {
+        return false;
+      }
+      if (c == '"') {
+        i = text.indexOf('"', i + 1);
+        if (i < 0) {
+          return false;
+        }
+      } else if (!ref && text.startsWith("<<", i)) {
+        int close = OpenIconic.indexOfClose(text, i + 2);
+        if (close < 0) {
+          return false;
+        }
+        i = close + 1;
+      } else if (!ref && c == '#') {
+        // The sequence parser reads a colour token up to whitespace or the inline colon.
+        while (i + 1 < text.length() && !Character.isWhitespace(text.charAt(i + 1)) && text.charAt(i + 1) != ':') {
+          i++;
+        }
+      }
+    }
+    return true;
   }
 
   private static boolean deciding(String t, boolean actionEnd) {
@@ -263,10 +341,6 @@ public final class ActivityParser {
     }
     if (l.startsWith("partition ") || l.startsWith("floating note")) {
       return true;
-    }
-    if (c == '|' && !Regex.on(LANE_NUMERIC, t).matches()) {
-      Matcher m = Regex.on(LANE, t);
-      return m.matches();
     }
     if (c == '#' && Regex.on(DEPRECATED_COLOR, t).matches()) {
       return t.indexOf(':') > 0 && t.endsWith(";") || t.indexOf(":") > 0 && t.contains(";");

@@ -172,8 +172,9 @@ A procedure may be named with a leading `$` (`!procedure $stakeholder($label, $n
 | `!assert 1 == 2 : bad` | `Assertion error : bad` at that line | outside the subset: error issue naming `!assert` |
 
 Outside the subset, accepted by the oracle and an error issue naming the statement for us (decision 1300 D8): `!while`,
-`!foreach`, `!local`, `!assert`, `!definelong` with arguments, `!dump_memory`, `!log`, `!import`, `!theme ... from <lib>`, and the other
-built-ins. `!ifdef $d`/`!ifndef` keep working (decision 0008).
+`!foreach`, `!local`, `!assert`, `!dump_memory`, `!log`, `!import`, `!theme ... from <lib>`, and the other
+built-ins. `!ifdef $d`/`!ifndef` keep working (decision 0008). `!definelong` with arguments, once on this list, is supported: the oracle expands it (`PRE-06-definelong-call-forms`, block
+`definelong-arg`) and so do we (sections 12 and 13; decision [1448](../decisions/1448-doc-corrections-style-errors-definelong-lifeline.md)).
 
 ## 4. The `archimate` library
 

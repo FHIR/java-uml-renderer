@@ -219,6 +219,13 @@ class SequenceParserTest {
   }
 
   @Test
+  void aTableHeaderIsKeptInsideTheNote() {
+    SequenceDiagram d = ok("A -> B", "note right of B", "|= A |= B |", "|= Total |", "end note", "B -> A");
+    assertEquals(List.of("|= A |= B |", "|= Total |"), ((Note) d.items().get(1)).text());
+    assertTrue(d.items().get(2) instanceof Message);
+  }
+
+  @Test
   void structuralStatements() {
     SequenceDiagram d = ok("A -> B", "== Part ==", "====", "...", "... later ...", "|||", "||45||", "ref over A, B : see",
         "ref over A", "body", "end ref", "newpage Next", "autoactivate on", "return back");

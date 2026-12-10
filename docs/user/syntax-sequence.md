@@ -202,17 +202,19 @@ The duration label is written twice at the same position in the SVG, as PlantUML
 ## Appearance settings
 
 These `skinparam` settings are read for sequence diagrams (SEQ-30 to SEQ-37; general styling is on
-[Styling](styling.md)): `responseMessageBelowArrow`, `sequenceMessageAlign`, `lifelineStrategy solid`/`nosolid`,
+[Styling](styling.md)): `responseMessageBelowArrow`, `sequenceMessageAlign`,
 `boxPadding`, `style strictuml`, `maxMessageSize`, the `skinparam sequence { ... }` group (arrow, lifeline,
 participant, actor and group colours, fonts and thickness), `actorStyle awesome` and `actorStyle hollow`, plus the page
 settings shared by all diagrams (`backgroundColor`, `shadowing`, fonts, `scale`, `dpi`, `svgDimensionStyle`,
 `topurl`).
 
+`skinparam lifelineStrategy solid` and `nosolid` are accepted and have no effect: lifelines stay dashed, as they do in
+PlantUML (SEQ-32; [spec/sequence.md](../spec/sequence.md) §10.3).
+
 ```plantuml
 @startuml
 skinparam style strictuml
 skinparam sequenceMessageAlign center
-skinparam lifelineStrategy solid
 skinparam actorStyle awesome
 actor U
 participant P
@@ -234,6 +236,8 @@ Title, header, footer, caption and legend work as in every diagram ([Text and Cr
 | `<style>` rules for sequence elements | Ignored without a message, except `HorizontalAlignment` of `note`. Use `skinparam` instead. PlantUML honours `participant`, `lifeLine`, `group` and furniture rules here, so this is a known difference. |
 | `skinparam participantPadding 20` | Accepted and ignored; the image carries a banner, where PlantUML's does, pointing to the `<style>` rule PlantUML honours instead: `Pad participants with a style (ParticipantPadding is ignored):` and the rule. The words are this renderer's own (decision 1434). This renderer ignores that `participant { Padding … }` rule too (see `<style>` rules above), so participant spacing does not change either way. |
 | A note row joined with a leading `/` | Drawn, with a banner saying the form is old and `&` should be written instead: `Beginning a note with '/' joins it to the previous note's row; that form is old, so use '&' now.` (decision 1434). |
+| A participant name that starts with `$` (`participant $p`, `A -> $p`) | Not a sequence name: in a block with other sequence lines (such as `A -> B`) the line is `Syntax Error?`; `participant $p as P` is too. When every line also reads as a description diagram (`participant $p` alone, or with `$p -> B`), the block becomes one: the line is a keyword-less element named `participant` with the tag `$p`, so an actor named `participant` is drawn, and `$p -> B` adds the actors `$p` and `B`. Quote the name instead: `participant "$p" as P`. What PlantUML does with these lines was not checked. An undefined `$p` is left as written by the [preprocessor](preprocessor.md); a defined `!$p` variable is replaced first. |
+| `url of P is [[url]]` | Error `Syntax Error?` at that line; write `participant P [[url]]` instead ([Text and Creole](text-and-creole.md)). |
 | `mainframe` | Accepted, the frame is not drawn (COM-11). |
 | `skinparam monochrome`, `skinparam handwritten` | Accepted and ignored, no message (STY-11, STY-12 not built). |
 

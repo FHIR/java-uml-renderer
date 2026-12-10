@@ -31,7 +31,12 @@ import java.util.Objects;
  * container without members: unlinked, it is a sibling on the row of its level, never a cell of the grid of unlinked
  * nodes (graph-layout.md, round 3B 20.1).
  */
-public record NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo) {
+public record NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo,
+    Side border) {
+
+  public NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo) {
+    this(id, width, height, shape, cluster, solo, null);
+  }
 
   public NodeSpec(String id, double width, double height, NodeShape shape, String cluster) {
     this(id, width, height, shape, cluster, false);
@@ -50,14 +55,19 @@ public record NodeSpec(String id, double width, double height, NodeShape shape, 
   }
 
   public NodeSpec withShape(NodeShape s) {
-    return new NodeSpec(id, width, height, s, cluster, solo);
+    return new NodeSpec(id, width, height, s, cluster, solo, border);
   }
 
   public NodeSpec asSolo() {
-    return new NodeSpec(id, width, height, shape, cluster, true);
+    return new NodeSpec(id, width, height, shape, cluster, true, border);
   }
 
   public NodeSpec inCluster(String c) {
-    return new NodeSpec(id, width, height, shape, c, solo);
+    return new NodeSpec(id, width, height, shape, c, solo, border);
+  }
+
+  /** Place this node's centre on the specified side of its cluster before routing edges. */
+  public NodeSpec onBorder(Side side) {
+    return new NodeSpec(id, width, height, shape, cluster, solo, side);
   }
 }

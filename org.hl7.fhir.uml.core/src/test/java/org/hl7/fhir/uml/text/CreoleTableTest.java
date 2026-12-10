@@ -30,6 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.regex.Pattern;
+import org.hl7.fhir.uml.RenderRequest;
+import org.hl7.fhir.uml.UmlRenderer;
 import org.junit.jupiter.api.Test;
 
 /** The Creole table rules of docs/spec/creole-tables.md (TXT-08-legend-table-*). */
@@ -45,6 +48,73 @@ class CreoleTableTest {
 
   private static RichText.Table table(String src) {
     return (RichText.Table) CreoleParser.parse(src).blocks().get(0);
+  }
+
+  private static String svg(String body) {
+    var result = UmlRenderer.builder().build().render(RenderRequest.of("@startuml\n" + body + "\n@enduml\n"));
+    assertTrue(result.issues().isEmpty(), result.issues().toString());
+    assertEquals(1, result.images().size());
+    return result.images().get(0).svg();
+  }
+
+  private static void assertHeader(String svg, String label) {
+    assertTrue(Pattern.compile("<text [^>]*font-weight=\"700\"[^>]*>" + label + "</text>").matcher(svg).find(), svg);
+  }
+
+  @Test
+  void tableHeadersRenderInsideNotes() {
+    String rows = "\n|= Code |= Meaning |\n|= Total |\n| value |\nend note";
+    String sequence = svg("A -> B : request\nnote right of B" + rows + "\nB -> A : response");
+    assertTrue(sequence.contains("data-diagram-type=\"SEQUENCE\""), sequence);
+    assertTrue(sequence.contains("stroke-width:0.5;"), sequence);
+    assertTrue(sequence.contains(">response</text>"), sequence);
+    for (String diagram : List.of(sequence,
+        svg("A -> B\nnote right of \"A:B\"" + rows),
+        svg("class A\nnote as N" + rows),
+        svg("object A\nnote right of A" + rows),
+        svg("component A\nnote right of A" + rows),
+        svg("state A\nnote right of A" + rows),
+        svg("start\n:step;\nnote right" + rows + "\nstop"))) {
+      assertHeader(diagram, "Code");
+      assertHeader(diagram, "Meaning");
+      assertHeader(diagram, "Total");
+      assertTrue(diagram.contains(">value</text>"), diagram);
+    }
+  }
+
+  @Test
+  void inlineBackgroundsCoverTheTextBoundsIncludingBlankRuns() {
+    String output = svg("""
+        A -> B : <back:yellow>highlight</back> plain
+        note right of B
+        <back:#FFFF00>same</back>
+        |<back:#87e887>   </back>| green |
+        end note
+        """);
+    assertTrue(output.contains("<filter id=\"text-bg-1\" x=\"0\" y=\"0\" width=\"1\" height=\"1\">"
+        + "<feFlood flood-color=\"#FF0\" result=\"background\"/>"
+        + "<feComposite in=\"SourceGraphic\" in2=\"background\" operator=\"over\"/></filter>"), output);
+    assertTrue(output.contains("filter=\"url(#text-bg-1)\">highlight</text>"), output);
+    assertTrue(output.contains("filter=\"url(#text-bg-1)\">same</text>"), output);
+    assertFalse(Pattern.compile("<text [^>]*filter=[^>]*>plain</text>").matcher(output).find(), output);
+    assertTrue(output.contains("<feFlood flood-color=\"#87E887\""), output);
+    assertTrue(output.contains("filter=\"url(#text-bg-2)\">\u00A0\u00A0\u00A0</text>"), output);
+  }
+
+  @Test
+  void sequenceHighlightsSurviveWrappingAndLinkRestyling() {
+    String output = svg("""
+        skinparam maxMessageSize 90
+        skinparam hyperlinkUnderline false
+        skinparam hyperlinkColor blue
+        A -> B : <back:yellow>first second third fourth</back>
+        B -> A : <back:yellow>[[https://example.org linked]]</back>
+        """);
+    for (String label : List.of("first", "second", "third", "fourth", "linked")) {
+      assertTrue(output.contains("filter=\"url(#text-bg-1)\">" + label + "</text>"), output);
+    }
+    assertTrue(Pattern.compile("<text [^>]*fill=\"#00F\"[^>]*filter=\"url\\(#text-bg-1\\)\">linked</text>")
+        .matcher(output).find(), output);
   }
 
   @Test

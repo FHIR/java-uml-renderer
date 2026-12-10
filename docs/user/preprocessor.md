@@ -58,7 +58,7 @@ P -> S : length %strlen($base)
 |-|-|-|
 | `!define NAME value`, `!undef NAME` | Replaces `NAME` wherever it appears as a whole word, also in include targets | PRE-06 |
 | `!define NAME(x) text with x` | Called as `NAME(arg)`, with no space before the parenthesis | PRE-06 |
-| `!definelong NAME` ... `!enddefinelong` | A multi-line definition, called as `NAME()` (a bare `NAME` is not expanded) | PRE-06 |
+| `!definelong NAME` ... `!enddefinelong`, `!definelong NAME(x, y)` ... `!enddefinelong` | A multi-line definition, called as `NAME()` or `NAME(1, 2)` with exactly as many arguments as parameters and no space before the parenthesis, on its own line or inside one (a bare `NAME` is not expanded). The arguments replace the parameters wherever they appear as whole words in the body. Parameters have no default values (`!definelong D(x, y=7)` is the error `Cannot read the parameter 'y=7' of D`), and a call with another number of arguments is the error `No matching function for NAME`. Arguments are positional: `D(x=1)` puts in the text `x=1` | PRE-06 |
 | `!$var = value`, `!$var ?= value`, `!global $var = value` | Sets a variable (`?=` only if it is not set); `$var` is replaced in later lines | PRE-07, PRE-12 |
 | `!ifdef NAME`, `!ifndef NAME`, `!else`, `!endif` | Keeps or drops lines by whether a definition exists | PRE-06 |
 | `!if expr`, `!elseif expr`, `!else`, `!endif` | Keeps or drops lines by an expression with `==`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`, `+` and parentheses | PRE-12 |
@@ -68,6 +68,12 @@ P -> S : length %strlen($base)
 | `!option ...` | Ignored with the warning `!option <name> is ignored` | PRE-12 |
 
 Variables and definitions start fresh in every block of a file.
+
+A `$name` that no `!$name = ...` has set is left in the line as written. A diagram line that uses such a word as an
+element name, such as `participant $p` or `class $p`, may not mean what it seems: the diagram readers take a `$word`
+after a name as a tag, so the line can turn the block into a description diagram with an element named `participant`
+or `class`. Quote the name (`participant "$p" as P`); see [Sequence diagrams](syntax-sequence.md#not-supported-and-what-happens)
+and [Class and object diagrams](syntax-class-object.md#not-supported-and-what-happens).
 
 ## Includes
 
@@ -175,7 +181,7 @@ shows `%date()` can only match PlantUML's output on that day.
 
 | Input | Result |
 |-|-|
-| `!while`, `!foreach`, `!local`, `!assert`, `!import`, `!log`, `!dump_memory`, `!definelong` with arguments, and any other unknown `!` statement | Error `The preprocessor statement !<name> is not supported` at that line; no image. |
+| `!while`, `!foreach`, `!local`, `!assert`, `!import`, `!log`, `!dump_memory`, and any other unknown `!` statement | Error `The preprocessor statement !<name> is not supported` at that line; no image. |
 | `!endif` or `!else` with no `!if` | Error `!endif without a matching !if, !ifdef or !ifndef` at that line. |
 | A procedure called with a number of arguments no definition has | Error at the call line. |
 | `!if` never closed | Accepted, no error (as in PlantUML). |

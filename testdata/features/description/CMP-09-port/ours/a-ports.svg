@@ -1,12 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:72px;height:75px;background:#FFF;" width="72px" height="75px" viewBox="0 0 72 75" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:92px;height:83px;background:#FFF;" width="92px" height="83px" viewBox="0 0 92 83" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css">
 <defs/>
 <g font-family="sans-serif" lengthAdjust="spacing">
-<g class="entity" data-qualified-name="C" id="ent0001" data-source-line="1">
-<rect x="6" y="12" width="49.687" height="46.488" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
-<rect x="35.687" y="17" width="15" height="10" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="33.687" y="19" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<rect x="33.687" y="23" width="4" height="2" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;"/>
-<text x="21" y="45.535" fill="#000" font-size="14">C</text>
+<g class="cluster" data-qualified-name="C" id="ent0001" data-source-line="1">
+<rect x="14" y="4.012" width="70" height="49" fill="none" style="stroke:#181818;stroke-width:1;" rx="2.5" ry="2.5"/>
+<rect x="64" y="9.012" width="15" height="10" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="62" y="11.012" width="4" height="2" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<rect x="62" y="15.012" width="4" height="2" fill="none" style="stroke:#181818;stroke-width:1;"/>
+<text x="44.013" y="30.547" fill="#000" font-size="14" font-weight="700">C</text>
+</g>
+<g class="entity" data-qualified-name="C.p1" id="ent0002" data-source-line="2">
+<text x="57.168" y="72.547" fill="#000" font-size="14" textLength="17.664">p1</text>
+<rect x="60" y="47.012" width="12" height="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
+</g>
+<g class="entity" data-qualified-name="C.p2" id="ent0003" data-source-line="3">
+<text x="23.168" y="72.547" fill="#000" font-size="14" textLength="17.664">p2</text>
+<rect x="26" y="47.012" width="12" height="12" fill="#F1F1F1" style="stroke:#181818;stroke-width:1.5;"/>
 </g>
 </g>
 </svg>

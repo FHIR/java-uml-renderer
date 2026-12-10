@@ -18,7 +18,7 @@ note over A
   ** nested
   # numbered
   ----
-  | **Code** | **Meaning** |
+  |= Code |= Meaning |
   | A | active |
   | I | inactive |
 end note
@@ -36,11 +36,11 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Line breaks | `\n`; `\l` and `\r` end a line aligned left or right | TXT-02 |
 | Links | `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | TXT-03 |
 | Link on a whole element | `class Patient [[url]]`, `participant P [[url]]` | TXT-04 |
-| Link set separately | `url of Patient is [[url]]` | TXT-05 |
+| Link set separately | `url of Patient is [[url]]` (also `url for`, and without `is`), in class, object and description diagrams; it links the whole element, as `class Patient [[url]]` does. In all three, every form may come before or after the element, and a name that is no element is ignored. In class and object diagrams a short name is looked up from the package the line is written in, as the end of a relation is (`url of A` inside package `Q` links `Q.A`); outside any package it names an element of that name outside packages, else the first one declared in a package, and `Q.A` names one exactly. In description diagrams the name is compared with each element's full name and with its last part, so a short name links every element of that name. Not in sequence diagrams (see below) | TXT-05 |
 | Prefix for relative links | `skinparam topurl https://build.fhir.org/ig/example/` | COM-07 |
 | Wiki-style emphasis | `**bold**`, `//italic//`, `""monospace""`, `__underline__`, `--strike--`, `~~wave~~` | TXT-06 |
 | HTML-like tags | `<b>`, `<i>`, `<u>`, `<s>`, `<color:#hex>` or `<color:name>`, `<back:colour>`, `<size:18>`, `<font:Courier>` | TXT-07 |
-| Tables | rows of `| cell | cell |`, header cells in `**...**`, in notes and legends | TXT-08 |
+| Tables | rows of `\| cell \| cell \|` and bold header cells starting with `\|=`, in notes and legends | TXT-08 |
 | Lists | `*` bullets, `#` numbers, nested by repeating the character | TXT-09 |
 | Horizontal rules | `----` (the rule legends use), `====`, `....`, titled `..title..` | TXT-10 (legend rules done; other rule forms partial) |
 | Unicode escapes | `<U+2192>`, `&#8594;` | TXT-12 |
@@ -48,6 +48,11 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Icons and sprites | `<&icon>`, `<$sprite>`; see [Icons, sprites and libraries](icons-and-libraries.md) | TXT-14, TXT-15 |
 | Wrapping | `skinparam maxMessageSize` (sequence), `skinparam wrapWidth` (graph diagrams), `MaximumWidth` in `<style>` (mindmap) | TXT-18 |
 | Escapes and guillemets | `~` before markup shows it literally; quoted names; `<<x>>` is shown as `«x»` | TXT-19 |
+
+Use `<back:yellow>marked</back>` or `<back:#FFFF00>marked</back>` to highlight a text run, including
+inside a table cell. A cell colour such as `<#yellow>` fills the whole cell. Background tags with a short
+hex colour or a name prefixed with `#` appear as literal text wherever they occur. State transition labels accept
+the six-digit hex form.
 
 A title, header, footer, caption and legend take Creole too:
 
@@ -81,10 +86,12 @@ Patient --> Bad
 
 ## Not supported, and what happens
 
-None of these is an error; the image is produced and no issue is reported.
+None of these is an error, except `url of` in a sequence diagram; otherwise the image is produced and no issue is
+reported.
 
 | Input | Result |
 |-|-|
+| `url of P is [[url]]` in a sequence diagram | Error `Syntax Error?` at that line; no image. Whether PlantUML accepts the line there has not been checked. Write the link on the declaration instead: `participant P [[url]]` (TXT-04). |
 | `<img:...>` or `<img src=...>` | The text `(Cannot decode)` is drawn instead of the image (TXT-16; nothing is ever fetched). |
 | `<sub>`, `<sup>`, `<code>`, `<plain>` | Shown literally, tags included (TXT-17). |
 | Emoji shortcodes `<:smile:>`, LaTeX, AsciiMath | Shown literally (TXT-20, out of scope). Emoji characters typed directly are drawn as text. |

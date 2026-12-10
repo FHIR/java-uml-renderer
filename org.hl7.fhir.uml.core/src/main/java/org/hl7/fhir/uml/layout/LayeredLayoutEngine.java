@@ -26,6 +26,7 @@ package org.hl7.fhir.uml.layout;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -509,6 +510,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         eh[nn + l] = height;
         cy[nn + l] = top - pd[0] + height / 2;
       }
+      placeBorderNodes();
       // routes
       Obstacles obstacles = new Obstacles(nn);
       Obstacles ink = new Obstacles(nn);
@@ -754,6 +756,57 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return lv;
     }
 
+    /** Move border nodes in the drawing frame, after sizing clusters and before clipping edges. */
+    private void placeBorderNodes() {
+      record Border(int cluster, Side side) {}
+      Map<Border, List<Integer>> rows = new LinkedHashMap<>();
+      for (int i = 0; i < nn; i++) {
+        Side side = graph.nodes().get(i).border();
+        if (side == null || container[i] == root) {
+          continue;
+        }
+        rows.computeIfAbsent(new Border(container[i], side), k -> new ArrayList<>()).add(i);
+      }
+      for (var entry : rows.entrySet()) {
+        Border border = entry.getKey();
+        Box parent = orient(box(nn + border.cluster()));
+        List<Integer> row = entry.getValue();
+        boolean horizontal = border.side() == Side.TOP || border.side() == Side.BOTTOM;
+        boolean crossAxis = horizontal != ltr;
+        double[] along = crossAxis ? cx : cy;
+        double[] sizes = crossAxis ? ew : eh;
+        if (row.size() > 1) {
+          row.sort(Comparator.<Integer>comparingDouble(i -> along[i]).thenComparingInt(i -> ltr ? i : -i));
+          double end = Double.NEGATIVE_INFINITY;
+          boolean overlaps = false;
+          double span = 0;
+          for (int i : row) {
+            overlaps |= along[i] - sizes[i] / 2 < end - 1e-9;
+            end = along[i] + sizes[i] / 2;
+            span += sizes[i];
+          }
+          if (overlaps) {
+            // Different ranks can share a cross-axis position. Centre the row on the border in its layout order.
+            double next = (horizontal ? parent.centerX() : parent.centerY()) - span / 2;
+            for (int i : row) {
+              along[i] = next + sizes[i] / 2;
+              next += sizes[i];
+            }
+          }
+        }
+        double edge = switch (border.side()) {
+          case LEFT -> parent.x();
+          case RIGHT -> parent.right();
+          case TOP -> parent.y();
+          case BOTTOM -> parent.bottom();
+        };
+        double[] across = crossAxis ? cy : cx;
+        for (int i : row) {
+          across[i] = edge;
+        }
+      }
+    }
+
     Box box(int e) {
       return new Box(cx[e] - ew[e] / 2, cy[e] - eh[e] / 2, ew[e], eh[e]);
     }
@@ -789,6 +842,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       Box bb = box(b);
       Size lab = spec.label() == null ? null : (ltr ? spec.label().transpose() : spec.label());
       int side = ltr ? -1 : 1;
+      PortApproach startPort = spec.hidden() || a == b || edgeKindOverride[i] == 1 ? null : portApproach(a, b);
+      PortApproach endPort = spec.hidden() || a == b || edgeKindOverride[i] == 1 ? null : portApproach(b, a);
       if (gm != null && gm.kind == LevelLayout.SELF) {
         return selfLoop(spec, ba, gm.loopIndex, lab, side);
       }
@@ -805,7 +860,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           Coord head = clipped.get(clipped.size() - 1);
           if ((spec.tailInset() == 0 || Geometry.trimStart(path, p -> distance(p, tail) <= spec.tailInset()))
               && (spec.headInset() == 0 || Geometry.trimEnd(path, p -> distance(p, head) <= spec.headInset()))) {
-            return finishRoute(spec, gm, lab, clipped, path, ink, side, l);
+            return finishPortRoute(spec, gm, lab, clipped, path, ink, side, l, a, b, startPort, endPort);
           }
         }
       }
@@ -842,7 +897,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       List<Coord> path = crosses ? null : drawRoute(pts, spec, ink, a, b);
       if (canReroute && (crosses || (detoured && exceedsRight(path, right)))) {
         // If a detour still crosses ink, or grows the body's width, look for a shorter route around nearby boxes.
-        List<Coord> alternate = visibilityRoute(ba, bb, ink, a, b);
+        List<Coord> alternate = visibilityRoute(ba, bb, ink, a, b, centre(ba), centre(bb), List.of());
         if (alternate != null) {
           clipEnds(alternate, ba, bb, shape(a), shape(b), true, true);
           List<Coord> candidate = drawRoute(alternate, spec, ink, a, b);
@@ -858,7 +913,133 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       if (measureHidden) {
         return new EdgeRoute(spec.id(), true, path, null, null, null, null, null);
       }
-      return finishRoute(spec, gm, lab, pts, path, ink, side, l);
+      return finishPortRoute(spec, gm, lab, pts, path, ink, side, l, a, b, startPort, endPort);
+    }
+
+    /** The permitted side of a port, expressed in the engine's coordinate frame. */
+    private record PortApproach(Box parent, boolean inward, Coord normal) {
+      Coord waypoint(Coord centre) {
+        return new Coord(centre.x() + normal.x() * 12, centre.y() + normal.y() * 12);
+      }
+
+      boolean meetsPort(Coord end, Coord centre) {
+        return (end.x() - centre.x()) * normal.x() + (end.y() - centre.y()) * normal.y() > 0.01;
+      }
+
+      boolean clear(Coord p, Coord q) {
+        return inward ? parent.containsPoint(p.x(), p.y()) && parent.containsPoint(q.x(), q.y())
+            : !Geometry.segmentHits(p.x(), p.y(), q.x(), q.y(), parent);
+      }
+    }
+
+    private PortApproach portApproach(int e, int other) {
+      Side border = e < nn ? graph.nodes().get(e).border() : null;
+      if (border == null || container[e] == root) {
+        return null;
+      }
+      int parent = nn + container[e];
+      // The link between siblings on a common border travels outside the container.
+      boolean sibling = other < nn && container[e] == container[other]
+          && graph.nodes().get(other).border() == border;
+      boolean inward = !sibling && isInside(other, parent);
+      int sign = inward ? -1 : 1;
+      Coord normal = switch (border) {
+        case LEFT -> new Coord(-sign, 0);
+        case RIGHT -> new Coord(sign, 0);
+        case TOP -> new Coord(0, -sign);
+        case BOTTOM -> new Coord(0, sign);
+      };
+      return new PortApproach(box(parent), inward, orient(normal));
+    }
+
+    private EdgeRoute finishPortRoute(EdgeSpec spec, LevelLayout.EdgeGeom gm, Size lab, List<Coord> pts,
+        List<Coord> path, Obstacles ink, int side, int level, int a, int b,
+        PortApproach startPort, PortApproach endPort) {
+      if (startPort != null || endPort != null) {
+        Box ba = box(a);
+        Box bb = box(b);
+        Coord start = centre(ba);
+        Coord end = centre(bb);
+        List<PortApproach> bounds = new ArrayList<>(2);
+        if (startPort != null) {
+          bounds.add(startPort);
+        }
+        if (endPort != null) {
+          bounds.add(endPort);
+        }
+        if (!clearPortRoute(pts, path, a, b, startPort, endPort, bounds) && !deadline.expired()) {
+          List<Coord> alternate = visibilityRoute(ba, bb, ink, a, b,
+              startPort == null ? start : startPort.waypoint(start),
+              endPort == null ? end : endPort.waypoint(end), bounds);
+          if (alternate != null) {
+            if (startPort != null) {
+              alternate.add(0, start);
+            }
+            if (endPort != null) {
+              alternate.add(end);
+            }
+            clipEnds(alternate, ba, bb, shape(a), shape(b), true, true);
+            List<Coord> candidate = Geometry.straight(insetPath(alternate, spec));
+            if (clearPortRoute(alternate, candidate, a, b, startPort, endPort, bounds)
+                && !crossesAny(alternate, ink, a, b)) {
+              return finishRoute(spec, null, lab, alternate, candidate, ink, side, level);
+            }
+          }
+        }
+      }
+      return finishRoute(spec, gm, lab, pts, path, ink, side, level);
+    }
+
+    private static Coord centre(Box b) {
+      return new Coord(b.centerX(), b.centerY());
+    }
+
+    private boolean clearPortRoute(List<Coord> pts, List<Coord> path, int a, int b, PortApproach startPort,
+        PortApproach endPort, List<PortApproach> bounds) {
+      Box ba = box(a);
+      Box bb = box(b);
+      if (startPort != null && !startPort.meetsPort(pts.get(0), centre(ba))
+          || endPort != null && !endPort.meetsPort(pts.get(pts.size() - 1), centre(bb))) {
+        return false;
+      }
+      // Repaired splines must also stay clear of their own endpoint shapes after clipping.
+      Box startInk = endpointInk(ba, shape(a));
+      Box endInk = endpointInk(bb, shape(b));
+      double[] sample = Geometry.sample(path, 12);
+      for (int i = 0; i + 3 < sample.length; i += 2) {
+        Coord p = new Coord(sample[i], sample[i + 1]);
+        Coord q = new Coord(sample[i + 2], sample[i + 3]);
+        if (!clearBounds(bounds, p, q) || hitsEndpoint(p, q, startInk, shape(a))
+            || hitsEndpoint(p, q, endInk, shape(b))) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    private static Box endpointInk(Box b, NodeShape shape) {
+      if (shape == NodeShape.PORT) {
+        double w = Math.min(b.width(), 12);
+        double h = Math.min(b.height(), 12);
+        b = new Box(b.centerX() - w / 2, b.centerY() - h / 2, w, h);
+      }
+      return b.inflate(-0.01);
+    }
+
+    private boolean hitsEndpoint(Coord p, Coord q, Box b, NodeShape shape) {
+      if (shape == NodeShape.ELLIPSE) {
+        return inShape(p, b, shape) || inShape(q, b, shape);
+      }
+      return Geometry.segmentHits(p.x(), p.y(), q.x(), q.y(), b);
+    }
+
+    private static boolean clearBounds(List<PortApproach> bounds, Coord p, Coord q) {
+      for (PortApproach bound : bounds) {
+        if (!bound.clear(p, q)) {
+          return false;
+        }
+      }
+      return true;
     }
 
     private boolean inShape(Coord point, Box box, NodeShape shape) {
@@ -896,15 +1077,20 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     }
 
     private List<Coord> drawRoute(List<Coord> pts, EdgeSpec spec, Obstacles ink, int a, int b) {
-      List<Coord> drawn = new ArrayList<>(pts);
-      drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
-      drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
-          spec.headInset()));
+      List<Coord> drawn = insetPath(pts, spec);
       List<Coord> path = Geometry.smooth(drawn);
       if (ink.hitsSampled(Geometry.sample(path, 8), a, b)) {
         path = Geometry.straight(drawn);
       }
       return path;
+    }
+
+    private List<Coord> insetPath(List<Coord> pts, EdgeSpec spec) {
+      List<Coord> drawn = new ArrayList<>(pts);
+      drawn.set(0, Geometry.towards(pts.get(0), pts.get(1), spec.tailInset()));
+      drawn.set(drawn.size() - 1, Geometry.towards(pts.get(pts.size() - 1), pts.get(pts.size() - 2),
+          spec.headInset()));
+      return drawn;
     }
 
     /** True when element {@code e} lies (at any depth) inside cluster element {@code c}. */
@@ -999,11 +1185,11 @@ public final class LayeredLayoutEngine implements LayoutEngine {
     }
 
     /**
-     * The shortest polyline from the centre of {@code ba} to the centre of {@code bb} that keeps clear of the nodes near
-     * them (the corners of their boxes grown by 5 are the only turning points), or null when there are too many nodes
-     * near or no way.
+     * The shortest polyline between the given points that keeps clear of nearby nodes and any port borders.
+     * The corners of obstacle boxes grown by 5 are the only turning points.
      */
-    List<Coord> visibilityRoute(Box ba, Box bb, Obstacles ob, int a, int b) {
+    List<Coord> visibilityRoute(Box ba, Box bb, Obstacles ob, int a, int b, Coord start, Coord end,
+        List<PortApproach> bounds) {
       double rx0 = Math.min(ba.x(), bb.x());
       double ry0 = Math.min(ba.y(), bb.y());
       Box region = new Box(rx0, ry0, Math.max(ba.right(), bb.right()) - rx0, Math.max(ba.bottom(), bb.bottom()) - ry0)
@@ -1019,10 +1205,19 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         return null;
       }
       List<Coord> v = new ArrayList<>();
-      v.add(new Coord(ba.centerX(), ba.centerY()));
-      v.add(new Coord(bb.centerX(), bb.centerY()));
+      v.add(start);
+      v.add(end);
+      List<Box> boxes = new ArrayList<>();
       for (int i : near) {
-        Box o = ob.box(i).inflate(5);
+        boxes.add(ob.box(i));
+      }
+      for (PortApproach bound : bounds) {
+        if (!bound.inward() && !boxes.contains(bound.parent())) {
+          boxes.add(bound.parent());
+        }
+      }
+      for (Box obstacle : boxes) {
+        Box o = obstacle.inflate(5);
         double[][] c = {{o.x(), o.y()}, {o.right(), o.y()}, {o.right(), o.bottom()}, {o.x(), o.bottom()}};
         for (double[] k : c) {
           boolean inside = false;
@@ -1045,6 +1240,9 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       java.util.Arrays.fill(prev, -1);
       dist[0] = 0;
       for (int it = 0; it < n; it++) {
+        if (!bounds.isEmpty() && deadline.expired()) {
+          return null;
+        }
         int u = -1;
         for (int k = 0; k < n; k++) {
           if (!done[k] && (u < 0 || dist[k] < dist[u])) {
@@ -1060,7 +1258,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
             continue;
           }
           double d = dist[u] + dist(v.get(u), v.get(k));
-          if (d < dist[k] && ob.firstHit(v.get(u).x(), v.get(u).y(), v.get(k).x(), v.get(k).y(), a, b) < 0) {
+          if (d < dist[k] && clearBounds(bounds, v.get(u), v.get(k))
+              && ob.firstHit(v.get(u).x(), v.get(u).y(), v.get(k).x(), v.get(k).y(), a, b) < 0) {
             dist[k] = d;
             prev[k] = u;
           }
