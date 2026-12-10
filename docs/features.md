@@ -2,7 +2,7 @@
 
 Every feature the renderer needs, why it is needed, and where it stands. This is the working checklist for implementation: the orchestrating agent updates the **Status** column as work packages land (see [plan.md](plan.md) §10).
 
-Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each feature gets built and tested) · [user/README.md](user/README.md) (user documentation).
+Related: [roadmap.md](roadmap.md) (milestones) · [plan.md](plan.md) (how each feature gets built and tested) · [user/README.md](user/README.md) (user documentation) · [plantuml-feature-inventory.md](plantuml-feature-inventory.md) (documented PlantUML features and this renderer's status on each).
 
 ## How to read this
 
