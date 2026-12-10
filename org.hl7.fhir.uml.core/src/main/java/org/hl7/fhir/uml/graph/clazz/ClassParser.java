@@ -296,7 +296,7 @@ public final class ClassParser {
     private final List<HideShow> visibility = new ArrayList<>();
     private final List<List<String>> together = new ArrayList<>();
     private final List<Directive> directives = new ArrayList<>();
-    /** The {@code url of} lines in source order: target name and link text. */
+    /** The {@code url of} lines in source order: enclosing group, target name and link text. */
     private final List<String[]> urlOf = new ArrayList<>();
     private final Set<String> noteAliases = new java.util.HashSet<>();
     private final Deque<Frame> frames = new ArrayDeque<>();
@@ -387,12 +387,10 @@ public final class ClassParser {
         }
       }
       for (String[] u : urlOf) {
-        EB target = entityAt("", u[0]);
-        if (target == null) {
-          target = firstEndingWith(u[0]);
-        }
+        // resolved from the group the line was written in, as a relation's end is
+        EB target = findFrom(u[0], u[1]);
         if (target != null) {
-          target.link = new Link(u[1]);
+          target.link = new Link(u[2]);
         }
       }
       List<Entity> es = new ArrayList<>();
@@ -562,8 +560,9 @@ public final class ClassParser {
           if (um.matches()) {
             directives.add(new Directive("url", List.of(t), sl));
             // the link of the whole entity, as class X [[url]] (TXT-04, TXT-05 official output); applied when the
-            // block ends so the line may come before or after the declaration; a name that is no entity is ignored
-            urlOf.add(new String[] {um.group(1), um.group(2)});
+            // block ends so the line may come before or after the declaration, from the group it is written in; a
+            // name that is no entity is ignored
+            urlOf.add(new String[] {currentGroup(), um.group(1), um.group(2)});
             return true;
           }
           return false;
@@ -813,7 +812,11 @@ public final class ClassParser {
 
     /** Finds the entity a reference names, or null. */
     private EB find(String name) {
-      String g = currentGroup();
+      return findFrom(currentGroup(), name);
+    }
+
+    /** Finds the entity a reference written in group {@code g} names, or null: as {@link #find}, from that group. */
+    private EB findFrom(String g, String name) {
       while (true) {
         EB e = entityAt(g, name);
         if (e != null) {

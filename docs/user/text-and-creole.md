@@ -36,7 +36,7 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 | Line breaks | `\n`; `\l` and `\r` end a line aligned left or right | TXT-02 |
 | Links | `[[url]]`, `[[url label]]`, `[[url{tooltip} label]]` | TXT-03 |
 | Link on a whole element | `class Patient [[url]]`, `participant P [[url]]` | TXT-04 |
-| Link set separately | `url of Patient is [[url]]` (also `url for`, and without `is`), in class, object and description diagrams; it links the whole element, as `class Patient [[url]]` does. The line may come before or after the element; a name that is no element is ignored. Not in sequence diagrams (see below) | TXT-05 |
+| Link set separately | `url of Patient is [[url]]` (also `url for`, and without `is`), in class, object and description diagrams; it links the whole element, as `class Patient [[url]]` does. In all three, every form may come before or after the element, and a name that is no element is ignored. In class and object diagrams a short name is looked up from the package the line is written in, as the end of a relation is (`url of A` inside package `Q` links `Q.A`); outside any package it names an element of that name outside packages, else the first one declared in a package, and `Q.A` names one exactly. In description diagrams the name is compared with each element's full name and with its last part, so a short name links every element of that name. Not in sequence diagrams (see below) | TXT-05 |
 | Prefix for relative links | `skinparam topurl https://build.fhir.org/ig/example/` | COM-07 |
 | Wiki-style emphasis | `**bold**`, `//italic//`, `""monospace""`, `__underline__`, `--strike--`, `~~wave~~` | TXT-06 |
 | HTML-like tags | `<b>`, `<i>`, `<u>`, `<s>`, `<color:#hex>` or `<color:name>`, `<back:colour>`, `<size:18>`, `<font:Courier>` | TXT-07 |

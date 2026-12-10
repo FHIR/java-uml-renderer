@@ -134,6 +134,32 @@ class ClassParserTest {
     assertEquals("u", entity(ok("package p {", "class C", "}", "url of C is [[u]]"), "p.C").link().raw());
   }
 
+  /** Decision 1446: a {@code url of} line resolves its name from the package it is written in, as a relation does. */
+  @Test
+  void urlOfIsScopedLikeARelation() {
+    // inside Q, after the declaration: Q.A, as "B --> A" in Q resolves
+    ClassDiagram d = ok("package P {", "class A", "}", "package Q {", "class A", "class B", "url of A is [[q]]",
+        "B --> A", "}");
+    assertEquals(null, entity(d, "P.A").link());
+    assertEquals("q", entity(d, "Q.A").link().raw());
+    assertEquals("Q.A", d.relations().get(0).right());
+    // inside Q, before Q's declaration
+    d = ok("package P {", "class A", "}", "package Q {", "url of A is [[q]]", "class A", "}");
+    assertEquals(null, entity(d, "P.A").link());
+    assertEquals("q", entity(d, "Q.A").link().raw());
+    // inside P, both orders
+    d = ok("package P {", "url of A is [[p]]", "class A", "}", "package Q {", "class A", "}");
+    assertEquals("p", entity(d, "P.A").link().raw());
+    assertEquals(null, entity(d, "Q.A").link());
+    d = ok("package P {", "class A", "}", "package Q {", "class A", "}", "package P {", "url of A is [[p]]", "}");
+    assertEquals("p", entity(d, "P.A").link().raw());
+    assertEquals(null, entity(d, "Q.A").link());
+    // outside both, before and after: the first declared, as a relation's end; a qualified name picks its package
+    d = ok("url of A is [[r]]", "package P {", "class A", "}", "package Q {", "class A", "}", "url of Q.A is [[qa]]");
+    assertEquals("r", entity(d, "P.A").link().raw());
+    assertEquals("qa", entity(d, "Q.A").link().raw());
+  }
+
   @Test
   void membersAndModifiers() {
     ClassDiagram d = ok("class A {", "+pub : int", "-priv()", "#prot : int", "~pkg", "{static} +s : int",

@@ -180,6 +180,29 @@ class ObjectParserTest {
     assertEquals(1, d.groups().size());
   }
 
+  /** Decision 1446: {@code url of} and {@code url for}, before or after the declaration, scoped like a relation. */
+  @Test
+  void urlOfFormsOrderAndScope() {
+    ObjectDiagram d = ok("url of a is [[http://a]]", "object a", "object b", "url for b [[http://b]]",
+        "url of Nobody is [[http://x]]");
+    assertEquals("http://a", node(d, "a").link().raw());
+    assertEquals("http://b", node(d, "b").link().raw());
+    assertEquals(2, d.nodes().size());
+    // the same short name in two packages: a line inside a package names that package's node, before or after it
+    ObjectDiagram s = ok("package P {", "object a", "}", "package Q {", "url of a is [[http://q-before]]", "object a",
+        "}", "package Q {", "url of a is [[http://q-after]]", "}");
+    assertEquals(null, node(s, "P.a").link());
+    assertEquals("http://q-after", node(s, "Q.a").link().raw());
+    ObjectDiagram s2 = ok("package P {", "url of a is [[http://p]]", "object a", "}", "package Q {", "object a", "}");
+    assertEquals("http://p", node(s2, "P.a").link().raw());
+    assertEquals(null, node(s2, "Q.a").link());
+    // outside both packages a short name resolves as a relation's end does: the first declared
+    ObjectDiagram s3 = ok("package P {", "object a", "}", "package Q {", "object a", "}", "url of a is [[http://r]]",
+        "url of Q.a is [[http://qa]]");
+    assertEquals("http://r", node(s3, "P.a").link().raw());
+    assertEquals("http://qa", node(s3, "Q.a").link().raw());
+  }
+
   @Test
   void portsNameARowOfAKnownNode() {
     ObjectDiagram d = ok("map m {", "a => 1", "}", "map \"x\" as n {", "}", "m::a --> n", "n --> m::a");

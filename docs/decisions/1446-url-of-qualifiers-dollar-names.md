@@ -21,6 +21,16 @@ and when the block ends sets the link of the entity with that id, or else the fi
 description scene; a name that is no entity is ignored, as in the object parser, and creates nothing. The class is then
 drawn exactly as with the inline link: a test compares the two SVGs byte for byte.
 
+**Review round 2.** The first version resolved the name from the root, so with classes `P.A` and `Q.A`, `url of A`
+written inside package `Q` linked `P.A`, while `B --> A` in the same package means `Q.A`. Each line now keeps the
+package it was written in, and the name is resolved at the end of the block from that package with the lookup a
+relation uses (`ClassParser.findFrom`: that package and its parents, then the first id ending in `.` + the name). The
+object parser had its own form: only `url of`, applied at once, so a line before `object A` was dropped and `url for`
+was not read. It now records the line the same way (`url of` or `url for`, with or without `is`, the enclosing
+package) and applies it when the block ends with `ObjectParser.findFrom`. The description scene is unchanged: it
+matches the name against each element's full id and its last part, without packages, so a short name links every
+element of that name (documented in [text-and-creole.md](../user/text-and-creole.md)).
+
 **Sequence diagrams.** No stored output, spec or decision records `url of` in a sequence diagram, and no feature or
 publisher case uses it. The line stays `Syntax Error?`; the user documentation now says so and points to
 `participant P [[url]]` (TXT-04). Open question for a spec session: does PlantUML accept `url of P is [[...]]` after
@@ -35,8 +45,9 @@ link path, and no qualifier box or text. The two images are identical apart from
 
 **Decision.** No code change: the renderer already matches the stored output. The user page said the qualifier box
 "was not measured" and the inventory listed the dropped qualifier as a gap; both now say the qualifier is read and not
-drawn, as in PlantUML's stored output. [spec/class.md](../spec/class.md) §14 records the observation. Open: other
-placements (a qualifier on a directed or styled link, in a package) were not probed.
+drawn, as in PlantUML's stored output for those two undirected lines. [spec/class.md](../spec/class.md) §14 records
+the observation. Open: other placements (a qualifier on a directed or styled link such as `A [key] --> B`, in a
+package) were not probed; the renderer drops the qualifier there too.
 
 ## Names that start with `$`
 
@@ -67,6 +78,9 @@ record the diagram type and names PlantUML draws.
 - `ClassRendererTest.urlOfLinksTheWholeClassLikeTheInlineLink`: the anchor wraps the entity's shapes as in the TXT-05
   official output, the SVG equals the one for `class Patient [[...]]`, and the link also appears before the
   declaration, in a package, with `url for`, and on an object.
+- `ClassParserTest.urlOfIsScopedLikeARelation` and `ObjectParserTest.urlOfFormsOrderAndScope` (round 2): the same short
+  name in two packages, the line inside each package and outside both, before and after the declaration, a qualified
+  name, `url for`, and an unknown name.
 
 ## Corpus
 
