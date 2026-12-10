@@ -181,11 +181,11 @@ class ClassIndexBound1411Test {
     assertFalse(r.issues().get(0).message().contains("names"));
   }
 
-  /** The parts limit survives the activity fallback too (a class body holding {@code |x|}). */
+  /** The parts limit survives the activity fallback too (a class member named {@code stop}). */
   @Test
   void thePartsLimitSurvivesTheActivityFallback() {
     Limits lim = Limits.defaults().withMaxIdChars(800);
-    RenderResult r = render("set separator none\nclass \"" + parts(100) + "\"\nclass D {\n|x|\n}\n", lim);
+    RenderResult r = render("set separator none\nclass \"" + parts(100) + "\"\nclass D {\nstop\n}\n", lim);
     assertTrue(r.images().isEmpty(), "an image came back");
     assertEquals(List.of(Issue.error("f.puml", 4, "The names in the diagram have more than 100 dot-separated parts")),
         r.issues());

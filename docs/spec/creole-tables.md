@@ -199,8 +199,8 @@ item is `4.758 - 0.212 (size - 13)` above the baseline (4.55 at 14 px), the squa
 
 ## 11. What the implementation did differently before decision 1318 (kept for the record)
 
-Items 1-9 and 10 (partly) were done in decision 1318; open: the `<back:colour>` highlight (`filter` and `feFlood`
-are not drawn), the `legend {}` / `title {}` blocks of `<style>` in class diagrams (IDEA4RC_DATAMODEL,
+Items 1-9 and 10 (partly) were done in decision 1318. Decision 1447 implemented the `<back:colour>` highlight.
+Still open are the `legend {}` / `title {}` blocks of `<style>` in class diagrams (IDEA4RC_DATAMODEL,
 IDEA4RC_ModelOverview-no-colors) and the theme font (`!theme plain` gives the legend Verdana in the oracle; ours has
 no theme in description diagrams).
 

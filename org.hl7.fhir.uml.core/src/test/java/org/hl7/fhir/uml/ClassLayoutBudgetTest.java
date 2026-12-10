@@ -261,10 +261,10 @@ class ClassLayoutBudgetTest {
     TestClock dc = TestClock.still();
     Gate dm = pastTheBudget(dc, false);
     RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", dc, dm);
-    // a block the activity parser rejects (a swimlane-like line in a class body) is drawn by the class fallback
+    // a block the activity parser rejects (a member named stop) is drawn by the class fallback
     TestClock fc = TestClock.still();
     Gate fm = pastTheBudget(fc, false);
-    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
+    RenderResult fallback = render("class C0 {\nstop\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     assertTrue(direct.images().isEmpty() && fallback.images().isEmpty());
     assertEquals(fallback.issues(), direct.issues());
@@ -303,7 +303,7 @@ class ClassLayoutBudgetTest {
     RenderResult direct = render("class C0\nC0 --> B\ntitle SLOW\n", dc, dm);
     TestClock fc = TestClock.still();
     Gate fm = pastTheBudget(fc, true);
-    RenderResult fallback = render("class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
+    RenderResult fallback = render("class C0 {\nstop\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     TestClock oc = TestClock.still();
     Gate om = pastTheBudget(oc, true);
     RenderResult object = render("object A\nobject B\nA --> B\ntitle SLOW\n", oc, om);
@@ -365,7 +365,7 @@ class ClassLayoutBudgetTest {
     assertEquals(List.of(Issue.budgetExceeded("", 0)), or.issues());
     assertEquals(0, om.calls);
     Issue budgetError = Issue.budgetExceeded("f.puml", 1);
-    for (String body : List.of("class A\ntitle T\n", "object A\ntitle T\n", "class C0 {\n|x|\n}\ntitle T\n")) {
+    for (String body : List.of("class A\ntitle T\n", "object A\ntitle T\n", "class C0 {\nstop\n}\ntitle T\n")) {
       Counting pm = new Counting();
       RenderResult pr = render(body, new TestClock(2 * BUDGET_NS, 0), pm);
       assertTrue(pr.images().isEmpty(), body);
@@ -385,7 +385,7 @@ class ClassLayoutBudgetTest {
     RenderResult direct = render("!pragma zzz\nclass C0\nC0 --> B\ntitle SLOW\n", dc, dm);
     TestClock fc = TestClock.still();
     Gate fm = pastTheBudget(fc, false);
-    RenderResult fallback = render("!pragma zzz\nclass C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
+    RenderResult fallback = render("!pragma zzz\nclass C0 {\nstop\n}\nC0 --> B\ntitle SLOW\n", fc, fm);
     assertTrue(dm.reached() && fm.reached(), "the title was not measured: the budget ran out earlier");
     List<Issue> expected = List.of(Issue.warning("f.puml", 2, "!pragma zzz is ignored"),
         Issue.budgetExceeded("f.puml", 1));
@@ -397,7 +397,7 @@ class ClassLayoutBudgetTest {
   @Test
   void withinTheBudgetTheDiagramsStillDraw() {
     for (String body : List.of("class A\nclass B\nA --> B\ntitle SLOW\n", "object A\nobject B\nA --> B\ntitle SLOW\n",
-        "class C0 {\n|x|\n}\nC0 --> B\ntitle SLOW\n")) {
+        "class C0 {\nstop\n}\nC0 --> B\ntitle SLOW\n")) {
       RenderResult r = render(body, TestClock.still(), new Gate("SLOW", null, 0, false));
       assertEquals(1, r.images().size(), body);
       assertTrue(r.issues().stream().noneMatch(Issue::isError), r.issues().toString());
@@ -458,7 +458,7 @@ class ClassLayoutBudgetTest {
 
   /**
    * A class diagram that passes a size limit reports it whichever family reads the block first (decision 1406): with a
-   * class body holding {@code |x|} the activity parser rejects the block, and its fallback used to drop the class
+   * class member named {@code stop} the activity parser rejects the block, and its fallback used to drop the class
    * parser's limit error and report the activity's {@code Syntax Error?} at line 2. Now both blocks report the limit at
    * the line where the class parser found it, with no image.
    */
@@ -469,7 +469,7 @@ class ClassLayoutBudgetTest {
       direct.append("class C").append(i).append('\n');
     }
     direct.append("}\n");
-    String fallback = direct.toString().replace("class C6\n", "class C6\nclass D {\n|x|\n}\n");
+    String fallback = direct.toString().replace("class C6\n", "class C6\nclass D {\nstop\n}\n");
     Limits lim = Limits.defaults().withMaxIdChars(512);
     String msg = "The names in the diagram add up to more than 512 characters";
     RenderResult d = render(direct.toString(), lim, FIXED);

@@ -18,17 +18,24 @@ Date 2026-12-09. Implements items 3 and 9 in the feature inventory.
 ## Tables in notes
 
 - `TXT-08-legend-table-families/official/l-sequence-note.svg` shows bold first-row text in a sequence note
-  with 0.5 px grid lines. `j-class-note.svg` shows the corresponding class note. The stored two-column
-  sequence example already rendered. A one-cell row such as `|= A |` or `| a |` reproduced the reported
-  error because the activity probe read it as a swimlane before the sequence parser saw the note.
+  with 0.5 px grid lines. `j-class-note.svg` shows the corresponding class note. Multi-cell header rows
+  such as `|= A |= B |` already rendered. The error affected one-cell rows such as `|= A |` and
+  `| a |` because the activity probe read them as swimlanes before the diagram parser saw the note.
 - The activity probe now recognises lanes in the same scan that distinguishes Creole list items from
-  bullet actions. It skips the bodies of multi-line text blocks for both forms. The sequence parser
-  already passes header cells through to Creole.
-- Parser and end-to-end tests cover headers and ragged rows in sequence notes and verify the drawing in
-  class, object, component, state and activity notes. The background test checks named and hex colours,
-  filter reuse, a plain run and a highlighted blank run. A sequence test also covers wrapped and linked text.
+  bullet actions. It skips multi-line notes, refs, legends and other text blocks, bracketed descriptions
+  and braced class and object member bodies. A colon inside a quoted name or note stereotype is part of
+  the opener. A colon after those fields introduces inline note or ref text.
+- `ActivityDetectionTest` checks one-cell rows in those bodies, real swimlanes, and the rendered output
+  for a stereotyped sequence note and bracketed participant and component descriptions.
+  `CreoleTableTest` checks rendering of one-cell rows in notes, named and hex highlights, filter reuse,
+  highlighted blank runs, and highlights in wrapped and linked text.
 
 ## Conformance
+
+The follow-up comparison at `4118e645` and the updated renderer covers all committed feature and
+publisher inputs. The only changed block is `SEQ-06-participant-multiline-body/b-creole`. Its bold
+text in a bracketed body had been read as an activity bullet. The block renders again through
+`UmlRenderer`, as shown in the stored official output and the existing snapshot.
 
 On Windows with JDK 25, rendering the five changed images with and without the new filters isolates the
 highlight's effect. The raster similarity increased in each image and the pass/fail results for T0 to T3
@@ -49,6 +56,6 @@ reference-host geometry. All three snapshots pass T0 to T3 before and after. In 
 comparator, `MM-08-links-creole/c` scores 0.982394 to 0.996671, `e-back-forms` scores 0.990249 to
 0.998744, and `f-back-in-cells` scores 0.993018 to 0.998777.
 
-Corpus output may change where supported `<back:…>` tags occur and where a one-cell table row in a
-multi-line text block previously changed the selected diagram family. Corpus validation is deferred
-to the host runs.
+Corpus output may change where supported `<back:…>` tags occur or where a one-cell pipe row in a
+note, multi-line label, bracketed description or member body previously changed the selected diagram
+family. Corpus validation is deferred to the host runs.

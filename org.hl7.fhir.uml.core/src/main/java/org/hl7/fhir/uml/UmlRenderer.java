@@ -781,8 +781,8 @@ public final class UmlRenderer {
   }
 
   /**
-   * A block the activity parser rejected that is a class diagram by its own syntax (a legend table read as swimlanes,
-   * for example) is drawn as the class diagram the oracle draws.
+   * A block the activity parser rejected that is a class diagram by its own syntax (for example when a class member
+   * named {@code stop} also looks like an activity statement) is drawn as the class diagram the oracle draws.
    */
   private boolean classOverride(PreprocessResult pr, Limits lim, Limits now, long end, SourceBlock block,
       ImageNames.BlockName name, List<RenderedImage> images, List<Issue> issues) {

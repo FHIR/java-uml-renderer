@@ -51,7 +51,7 @@ B -> A : escapes <U+2192> &#8594; ~**not bold**
 
 Use `<back:yellow>marked</back>` or `<back:#FFFF00>marked</back>` to highlight a text run, including
 inside a table cell. A cell colour such as `<#yellow>` fills the whole cell. Background tags with a short
-hex colour or a name prefixed with `#` appear as literal text in tables. State transition labels accept
+hex colour or a name prefixed with `#` appear as literal text wherever they occur. State transition labels accept
 the six-digit hex form.
 
 A title, header, footer, caption and legend take Creole too:

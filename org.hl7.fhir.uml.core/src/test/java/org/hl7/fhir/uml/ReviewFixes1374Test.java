@@ -38,14 +38,14 @@ class ReviewFixes1374Test {
   }
 
   /**
-   * F3: a block the activity parser rejects (a class body holds a swimlane-like line) that the class parser accepts is
+   * F3: a block the activity parser rejects (a class member is named {@code stop}) that the class parser accepts is
    * drawn by the class fallback. Its 40,000 links make the class parse quadratic; one absolute deadline runs through
    * the fallback's parsing and routing, so a 300 ms budget ends the block with the budget error near the budget
    * (about 28 s before).
    */
   @Test
   void theClassFallbackOfARejectedActivityKeepsTheBlockDeadline() {
-    StringBuilder b = new StringBuilder("@startuml\nclass C0 {\n|x|\n}\n");
+    StringBuilder b = new StringBuilder("@startuml\nclass C0 {\nstop\n}\n");
     for (int i = 0; i < 40_000; i++) {
       b.append("\"A\" -right-> \"B").append(i).append("\"\n");
     }
@@ -64,7 +64,7 @@ class ReviewFixes1374Test {
   @Test
   void theClassFallbackStillDrawsWithinTheBudget() {
     RenderResult r = UmlRenderer.builder().build()
-        .render(RenderRequest.of("@startuml\nclass C0 {\n|x|\n}\nC0 --> C1\n@enduml\n").sourceName("f.puml"));
+        .render(RenderRequest.of("@startuml\nclass C0 {\nstop\n}\nC0 --> C1\n@enduml\n").sourceName("f.puml"));
     assertEquals("(no error)", firstError(r));
     assertEquals(1, r.images().size());
   }
