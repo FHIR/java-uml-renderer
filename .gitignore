@@ -2,6 +2,9 @@ target/
 __pycache__/
 .DS_Store
 
+# Local work slots and probes (see AGENTS.md, "Scratch / slot convention"); never committed.
+/scratch/
+
 # Corpus files are third-party content, pulled on demand by tools/corpus/fetch.py.
 # Their list and pinned commits are in testdata/corpus/manifest.csv, which is checked in.
 testdata/corpus/src/

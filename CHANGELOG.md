@@ -1,15 +1,29 @@
 # Changelog
 
 All notable changes to this project are recorded here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project will use
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) from its first release.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Design decisions behind each change are in [docs/decisions/](docs/decisions); progress against the milestones is in
 [docs/roadmap.md](docs/roadmap.md).
 
 ## [Unreleased]
 
-No version has been released yet. The current development version is `0.1.0-SNAPSHOT`. Work so far, by milestone:
+The current development version is `0.1.0-SNAPSHOT`.
+
+### Added
+
+- [docs/plantuml-feature-inventory.md](docs/plantuml-feature-inventory.md): documented PlantUML features compared with
+  what this renderer does, with the gaps that are candidates to add, the features already decided out of scope, and
+  places where the existing documentation disagrees with the renderer's behaviour.
+
+### Changed
+
+- `scratch/` is ignored through `.gitignore` instead of each clone's `.git/info/exclude`.
+
+## [0.0.1] - 2026-12-09
+
+First release, marked experimental in the README. Work in this release, by milestone:
 
 ### Added
 
@@ -68,4 +82,5 @@ No version has been released yet. The current development version is `0.1.0-SNAP
 - Integration into `org.hl7.fhir.core` and the FHIR IG publisher (M6), deferred until the owners socialise a complete
   pass.
 
-[Unreleased]: https://github.com/FHIR/java-uml-renderer/commits/main
+[Unreleased]: https://github.com/FHIR/java-uml-renderer/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/FHIR/java-uml-renderer/releases/tag/v0.0.1
