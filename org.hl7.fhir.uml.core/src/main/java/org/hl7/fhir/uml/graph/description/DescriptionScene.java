@@ -579,6 +579,32 @@ final class DescriptionScene {
         noteByAlias.put(n.alias(), i);
       }
     }
+    LayoutOptions opt = LayoutOptions.defaults().withLabelledRankGaps().withLongestPair(true)
+        .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
+            : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
+    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
+    if (nodesep >= 1) {
+      opt = opt.withNodeSep(nodesep);
+    }
+    Map<String, Double> portWidths = new HashMap<>();
+    for (var entry : ports.entrySet()) {
+      List<Element> row = entry.getValue();
+      boolean wideBottomRow = false;
+      for (Element port : row) {
+        checkTime();
+        TextLayout label = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(port.display()))), m,
+            org.hl7.fhir.uml.text.LayoutOptions.of(look.font(port), Align.CENTER));
+        portLabels.put(port.id(), label);
+        wideBottomRow |= label.width() > 16 + opt.nodeSep();
+      }
+      // A long label can fill the gap below a neighbouring square. Reserve the actual label widths for that row.
+      wideBottomRow &= row.size() > 1 && portSide(entry.getKey()) == Side.BOTTOM;
+      for (Element port : row) {
+        double labelWidth = portLabels.get(port.id()).width();
+        double width = d.leftToRight() ? Math.max(12, labelWidth) : wideBottomRow ? Math.max(16, labelWidth) : 16;
+        portWidths.put(port.id(), width);
+      }
+    }
     LayoutGraph.Builder gb = LayoutGraph.builder();
     List<String> order = new ArrayList<>(numbers.keySet());
     order.removeIf(k -> k.startsWith("r:"));
@@ -592,15 +618,11 @@ final class DescriptionScene {
           continue;
         }
         if (clusters.contains(e.id())) {
-          gb.cluster(clusterSpec(e));
+          gb.cluster(clusterSpec(e, portWidths));
         } else if (e.kind() == ElementKind.PORT) {
-          TextLayout label = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m,
-              org.hl7.fhir.uml.text.LayoutOptions.of(look.font(e), Align.CENTER));
-          portLabels.put(e.id(), label);
-          double width = d.leftToRight() ? Math.max(12, label.width()) : 16;
           Side side = portSide(e.parent());
-          NodeSpec spec = new NodeSpec(k, width, d.leftToRight() ? 24 : 12, NodeShape.PORT, clusterOf(e.parent()))
-              .onBorder(side);
+          NodeSpec spec = new NodeSpec(k, portWidths.get(e.id()), d.leftToRight() ? 24 : 12, NodeShape.PORT,
+              clusterOf(e.parent())).onBorder(side);
           if (side == Side.RIGHT) {
             rightPorts.add(spec);
           } else {
@@ -683,13 +705,6 @@ final class DescriptionScene {
     }
     LayoutGraph graph = gb.build();
     problems.addAll(graph.issues());
-    LayoutOptions opt = LayoutOptions.defaults().withLabelledRankGaps().withLongestPair(true)
-        .withDirection(d.leftToRight() ? org.hl7.fhir.uml.layout.Direction.LEFT_TO_RIGHT
-            : org.hl7.fhir.uml.layout.Direction.TOP_TO_BOTTOM);
-    double nodesep = look.resolver().number("nodesep", Selector.NONE).orElse(-1);
-    if (nodesep >= 1) {
-      opt = opt.withNodeSep(nodesep);
-    }
     double ranksep = look.resolver().number("ranksep", Selector.NONE).orElse(-1);
     if (ranksep >= 1) {
       opt = opt.withRankSep(ranksep);
@@ -708,7 +723,7 @@ final class DescriptionScene {
     return draw(lr, drawn, linkNote);
   }
 
-  private ClusterSpec clusterSpec(Element e) {
+  private ClusterSpec clusterSpec(Element e, Map<String, Double> portWidths) {
     FontSpec f = look.containerFont(e);
     TextLayout t = TextBlockLayout.layout(CreoleParser.parseLabel(text(norm0(e.display()))), m,
         org.hl7.fhir.uml.text.LayoutOptions.of(f, Align.CENTER));
@@ -721,6 +736,7 @@ final class DescriptionScene {
     double bottom = 16;
     double right = side;
     double minWidth = Math.floor(t.width()) + 16;
+    double minHeight = 0;
     if (ck == ContainerShapes.ContainerKind.NODE) {
       top += 9;
       side += 10;
@@ -732,29 +748,33 @@ final class DescriptionScene {
     String parent = e.parent().isEmpty() || !clusters.contains(e.parent()) ? null : "g:" + e.parent();
     List<Element> members = ports.get(e.id());
     if (members != null) {
+      boolean portOnly = !containersWithContents.contains(e.id());
+      // A row must still fit when rank constraints put several ports at the same position along the border.
       switch (portSide(e.id())) {
         case LEFT -> {
-          if (!containersWithContents.contains(e.id())) {
+          if (portOnly) {
             top = members.size() == 1 ? 37 : 6;
+            side = 0;
             right = 0;
             bottom = 6;
             minWidth = Math.ceil(t.width() + 9);
           }
-          side = 0;
+          minHeight = members.size() * 24.0;
         }
-        case RIGHT -> right = 0;
+        case RIGHT -> { /* the node keeps its normal padding around the child */ }
         case BOTTOM -> {
-          side = 10;
-          right = 10;
-          if (!containersWithContents.contains(e.id())) {
+          if (portOnly) {
+            side = 10;
+            right = 10;
             top -= 6;
+            bottom = 0;
           }
-          bottom = 0;
+          minWidth = Math.max(minWidth, members.stream().mapToDouble(port -> portWidths.get(port.id())).sum());
         }
         default -> throw new IllegalStateException("Unexpected port border");
       }
     }
-    return new ClusterSpec("g:" + e.id(), parent, top, side, right, bottom, minWidth, 0);
+    return new ClusterSpec("g:" + e.id(), parent, top, side, right, bottom, minWidth, minHeight);
   }
 
   private Side portSide(String id) {

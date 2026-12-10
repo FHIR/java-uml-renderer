@@ -101,6 +101,9 @@ The ArchiMate library and the `archimate` keyword are covered on
 [Icons, sprites and libraries](icons-and-libraries.md#archimate).
 
 Ports draw as labelled squares on the container border. Use the port name or alias at either end of a link.
+In plain description diagrams, sibling ports have separate squares and ordinary children stay clear of the
+border. Links to outside elements can go around the container to reach the port from outside. Routing can
+still cross a container in crowded or nested diagrams.
 
 ```plantuml
 @startuml

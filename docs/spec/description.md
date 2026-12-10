@@ -354,8 +354,9 @@ at most 1. When the outermost object is a cluster the canvas is `x2 + 8` wide an
 order (the first port at the right). `port`, `portin` and `portout` use the same square. Centre the label (14 px) below
 it (for `p1`, the 17.664 px label starts at square x − 2.832 and its baseline is at square y + 25.535). The container
 stays a cluster with its own children. CMP-09/a has a 70 × 49 component outline with its title. Links can start or end
-at a port (CMP-09/c: the arrow pointing at the port lands on the top of the square). A `node` with a port and a
-component puts the port on its outer right edge, beside the component (CMP-09/f). The left-to-right probes in
+at a port (CMP-09/c and CMP-09/d: the links from above the container cross its top border and meet the upper
+half of the port on the bottom edge). A `node` with a port and a component puts the port on its outer right edge,
+with a gap between the port and the component (CMP-09/f). The left-to-right probes in
 section 15.5 put the ports on the left border. Port positions and the cluster widening to fit them are layout (LAY-15).
 Entity group class `entity`, `data-qualified-name` `C.p1`.
 
