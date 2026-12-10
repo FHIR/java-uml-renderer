@@ -24,14 +24,15 @@ output (the "oracle") is the target, but its source code is forbidden
 input (see [Architectural invariants](#architectural-invariants)). Scope is
 set by corpus evidence: features nobody uses are not built.
 
-Status (2026-12-06): M0–M4 implemented (gate reviews deferred by the owners,
+Status (2026-12-09): M0–M4 implemented (gate reviews deferred by the owners,
 D16); M5 at the plan §5 release bar except the owners' visual review of a
 stratified sample (D15). The M7 hardening round and the pass on the owners'
 answers to it (decision 1414, records 1415 to 1425; items 9, 10, 15 and 16
 needed no work) are implemented. The Linux and Windows corpus runs (WP-7.3) and the WP-7.4 cross-host gate passed at `1236d074` on GitHub
 runners against the macOS reference, and their per-host baselines are committed (decisions 1436, 1437).
-What remains is owner-blocked: the owners' clean-room analysis of the hand-over package
-(WP-7.5, `docs/handover/`) and the release (WP-7.7). Integration into
+Version 0.0.1, an experimental release, was published on 2026-12-09 as the GitHub
+release `v0.0.1` (decision 1444). What remains is owner-blocked: the owners' clean-room
+analysis of the hand-over package (WP-7.5, `docs/handover/`) and the 1.0 release (WP-7.7). Integration into
 `org.hl7.fhir.core` / `fhir-ig-publisher` is **out of scope** here until the
 owners socialise a complete pass (D14). See
 `docs/decisions/1426-owner-answers-pass-summary.md` (the pass, and every
@@ -46,6 +47,7 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | Path | Contents |
 |-|-|
 | `docs/plan.md`, `docs/features.md`, `docs/roadmap.md` | Plan, feature grid with evidence, milestones and gates |
+| `docs/plantuml-feature-inventory.md` | Documented PlantUML features against this renderer's status, gap candidates, decided exclusions and documentation discrepancies (2026-12-09, from docs, code and CLI probes; no oracle run) |
 | `docs/survey/` | Usage survey of PlantUML in FHIR IG repositories |
 | `docs/spec/` | Behaviour specs, one per area, written in the spec step |
 | `docs/decisions/` | One short record per design decision |
@@ -67,11 +69,11 @@ owner item still open), `docs/decisions/1409-m7-hardening-round-status.md`,
 | `org.hl7.fhir.uml.core/`, `.cli/`, `.conformance/` | Library (no file, network or process API, checked by `NoFileOrNetworkAccessTest`), CLI (options for built-in font metrics, every `Limits` setting and a fixed clock, decision 1423; every file access through the `ManagedFileAccess` stand-in in `org.hl7.fhir.utilities.filesystem`, decision 1438), conformance tooling (see plan §6.1) |
 | `.github/workflows/ci.yml` | CI on push and PR (Temurin 17): `./mvnw verify -Dmaven.test.failure.ignore=true -Dmaven.test.redirectTestOutputToFile=true` (log teed to `maven.log`, test output in `target/surefire-reports/*-output.txt`) so every module runs its tests, prints every `FONT-EVIDENCE ` line from the test output files into the job log, uploads `maven.log` and each module's `target/surefire-reports/` and `target/font-evidence/` as the `test-evidence-attempt-<n>` artifact, then gates with `tools/ci/check_surefire.py --informational-failures` (decision 1429; test failures are warnings on Linux until the cross-platform work, decision 1439). Actions are pinned to commit SHAs; `.github/dependabot.yml` proposes updates |
 | `.github/workflows/release.yml` | On a published GitHub release tagged `v<version>`: sets the Maven version from the tag, builds with `-Prelease` (core sources and javadoc jars, standalone CLI jar), runs the CI test gate and uploads the jars and `SHA256SUMS` to the release; run by hand it is a dry run that keeps them as a workflow artifact. How to release: `docs/releasing.md` (decision 1444) |
-| `scratch/` | Local `dev-*` slots — ignored via `.git/info/exclude` |
+| `scratch/` | Local `dev-*` slots and probe work — ignored via `.gitignore` |
 
 Ignored by `.gitignore`: `target/`, `__pycache__/`, `.DS_Store`,
-`testdata/corpus/src/`, `testdata/corpus/official/`. The `dev-*` skills,
-agents, and `scratch/` are ignored locally via `.git/info/exclude`.
+`testdata/corpus/src/`, `testdata/corpus/official/`, `scratch/`. The `dev-*`
+skills and agents are ignored locally via `.git/info/exclude`.
 
 ---
 
@@ -454,7 +456,7 @@ An exploration carries no `Issue` binding.
 
 - `<MMDD>` is the local date (zero-padded month + day); `<##>` is a
   zero-padded two-digit slot number.
-- `scratch/` is **ignored** (`/scratch/` in `.git/info/exclude`). Nothing
+- `scratch/` is **ignored** (`/scratch/` in `.gitignore`). Nothing
   in it is ever committed.
 - Because the slot is ignored, **no plan phase may declare a `scratch/` path
   as an owned path.** `plan.md` is a control file that `dev-do` edits
