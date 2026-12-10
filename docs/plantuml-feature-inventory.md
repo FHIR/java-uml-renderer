@@ -235,7 +235,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Long descriptions in brackets | Supported | no features.md row | |
 | Nested containers | Supported | [CMP-05][s9] | |
 | Links, `-(0)-` and the other link forms, links to containers | Supported | [CMP-10][s9], [CMP-11][s9] | |
-| Ports: `port`, `portin`, `portout` | Supported | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | Declarations inside a container draw labelled squares on its border. Links can start and end at a port, including by alias. Placement and spacing are approximate. |
+| Ports: `port`, `portin`, `portout` | Supported | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | Declarations inside a container draw labelled squares on its border. Named or aliased ports accept links in both directions; sibling ports get their own squares and containers keep clearance around their children. Links to a port route around its container where they can (PlantUML's stored CMP-09/c and d cross it); crowded or nested layouts can still cross ([decision 1445](decisions/1445-description-diagram-ports.md)). |
 | Notes | Supported | [CMP-13][s9] | |
 | `together` | Supported | [CMP-14][s9] | |
 | Sprites and icons in elements | Supported | [CMP-15][s9] | |
