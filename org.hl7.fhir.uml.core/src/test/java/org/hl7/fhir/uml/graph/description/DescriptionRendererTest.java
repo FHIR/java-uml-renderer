@@ -26,11 +26,16 @@ package org.hl7.fhir.uml.graph.description;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.StringReader;
 import java.util.regex.Pattern;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 
 /** The description renderer through the public API: typing, numbering and DOM order. */
 class DescriptionRendererTest {
@@ -58,6 +63,74 @@ class DescriptionRendererTest {
   void containerIsDrawnBeforeItsMembers() {
     String s = svg("node N {", "  agent X", "}");
     assertTrue(s.indexOf("class=\"cluster\"") < s.indexOf("class=\"entity\""), s);
+  }
+
+  @Test
+  void componentPortsShareTheBottomBorderAndKeepTheirLinkEnds() throws Exception {
+    Document svg = parse(svg("component C {", "  port p", "  portin \"Input\" as pi", "  portout po", "}",
+        "[Client]", "[Client] --> pi", "po --> [Client]"));
+    Element cluster = group(svg, "C");
+    Element outline = (Element) cluster.getElementsByTagName("rect").item(0);
+    double bottom = number(outline, "y") + number(outline, "height");
+    double previousX = Double.POSITIVE_INFINITY;
+    for (String name : new String[] {"C.p", "C.pi", "C.po"}) {
+      Element port = group(svg, name);
+      Element square = (Element) port.getElementsByTagName("rect").item(0);
+      assertEquals(12, number(square, "width"));
+      assertEquals(12, number(square, "height"));
+      assertEquals(bottom, number(square, "y") + 6, 0.002);
+      assertTrue(number(square, "x") < previousX);
+      previousX = number(square, "x");
+    }
+    assertEquals("Input", group(svg, "C.pi").getElementsByTagName("text").item(0).getTextContent());
+    String client = group(svg, "Client").getAttribute("id");
+    String input = group(svg, "C.pi").getAttribute("id");
+    String output = group(svg, "C.po").getAttribute("id");
+    var links = svg.getElementsByTagName("polygon");
+    assertEquals(2, links.getLength());
+    Element incoming = (Element) links.item(0).getParentNode();
+    Element outgoing = (Element) links.item(1).getParentNode();
+    assertEquals(client, incoming.getAttribute("data-entity-1"));
+    assertEquals(input, incoming.getAttribute("data-entity-2"));
+    assertEquals(output, outgoing.getAttribute("data-entity-1"));
+    assertEquals(client, outgoing.getAttribute("data-entity-2"));
+    Element square = (Element) group(svg, "C.pi").getElementsByTagName("rect").item(0);
+    assertEquals(number(square, "y"), Double.parseDouble(((Element) links.item(0)).getAttribute("points")
+        .split(" ")[0].split(",")[1]), 0.002);
+  }
+
+  @Test
+  void deploymentNodePortSitsOnTheRightBorderBesideItsChild() throws Exception {
+    Document svg = parse(svg("node N {", "  port p", "  component X", "}"));
+    Element outline = (Element) group(svg, "N").getElementsByTagName("polygon").item(0);
+    String[] points = outline.getAttribute("points").split("[,\\s]+");
+    double right = Double.NEGATIVE_INFINITY;
+    for (int i = 0; i < points.length; i += 2) {
+      right = Math.max(right, Double.parseDouble(points[i]));
+    }
+    Element square = (Element) group(svg, "N.p").getElementsByTagName("rect").item(0);
+    Element child = (Element) group(svg, "N.X").getElementsByTagName("rect").item(0);
+    assertEquals(right, number(square, "x") + 6, 0.002);
+    assertTrue(number(child, "x") + number(child, "width") < number(square, "x"));
+  }
+
+  private static Document parse(String svg) throws Exception {
+    return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new InputSource(new StringReader(svg)));
+  }
+
+  private static Element group(Document svg, String name) {
+    var groups = svg.getElementsByTagName("g");
+    for (int i = 0; i < groups.getLength(); i++) {
+      Element element = (Element) groups.item(i);
+      if (name.equals(element.getAttribute("data-qualified-name"))) {
+        return element;
+      }
+    }
+    throw new AssertionError("Missing group " + name);
+  }
+
+  private static double number(Element element, String attribute) {
+    return Double.parseDouble(element.getAttribute(attribute));
   }
 
   @Test

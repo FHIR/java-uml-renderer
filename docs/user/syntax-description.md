@@ -85,7 +85,7 @@ UC1 .> UC2 : <<include>>
 | Actor and its shorthand; actor style | `actor Patient`, `:Care team: as Team`; `skinparam actorStyle awesome` | CMP-06 |
 | Use case and its shorthand | `usecase "Book appointment" as UC1`, `(View results) as UC2` | CMP-07 |
 | Interface and its shorthand | `interface REST`, `() "Socket" as Sock` | CMP-08 |
-| Ports on a component | `port p1`, `portin in1`, `portout out1` inside `component X { ... }` | CMP-09 |
+| Ports on a component or deployment node | `port p1`, `portin "Request" as in1`, `portout out1` inside a container body | CMP-09 |
 | Links | `-->`, `..>`, `--`, `-`, `-(0)-`, labels, direction hints, `-[hidden]-`, length (`-`, `--`, `---`), colour and style (`-[#blue,dashed]->`) | CMP-10 |
 | Links to and from containers | `Deep --> Outer` (clipped at the container border) | CMP-11 |
 | Main direction | `left to right direction` | CMP-12 |
@@ -100,6 +100,8 @@ UC1 .> UC2 : <<include>>
 The ArchiMate library and the `archimate` keyword are covered on
 [Icons, sprites and libraries](icons-and-libraries.md#archimate).
 
+Ports draw as labelled squares on the container border. Use the port name or alias at either end of a link.
+
 ```plantuml
 @startuml
 component Server {
@@ -108,6 +110,7 @@ component Server {
   portout out1
 }
 [Client] --> p1
+out1 --> [Client]
 @enduml
 ```
 
@@ -116,6 +119,7 @@ component Server {
 | Input | Result |
 |-|-|
 | A statement no description element accepts | Error `Syntax Error?` at that line; no image. |
+| A port declaration at the diagram root | Error `Declare the port within an element body`; no image for the block. |
 | An `archimate` element with the alias before the stereotype (`archimate #Business "X" as x <<business-process>>`) | Error `Syntax Error?` at that line. Put `as x` last. |
 | Class elements mixed with description elements | Needs `allowmixing`; the diagram is then a class diagram ([Class and object diagrams](syntax-class-object.md#not-supported-and-what-happens)). |
 | Ports on a container placed on a side other than the bottom, links to ports | Accepted; placement was only measured for the simplest cases (spec description.md §13). |

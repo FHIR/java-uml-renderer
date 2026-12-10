@@ -85,7 +85,7 @@ class DescriptionSuiteTest {
    * line only (the scorecard has no per-image rows for it), so these passes say the right blocks error and the right images exist.
    */
   @ParameterizedTest
-  @CsvSource({ "description, 19, 16, 17", "preproc, 55, 50, 55" })
+  @CsvSource({ "description, 19, 17, 17", "preproc, 55, 50, 55" })
   void featureProbesStayAboveTheirFloors(String family, int t0, int t1, int t2) throws IOException {
     Path root = repoRoot().resolve("testdata/features/" + family);
     Path ours = OUT.resolve("ours-features-" + family);
@@ -143,11 +143,12 @@ class DescriptionSuiteTest {
     boolean seen = false;
     for (var r : run.results()) {
       if (r.id.equals("CMP-09-port-class-mixing")) {
-        // ports of a class-mixed component are drawn (decision 1358): T0 passes; the port geometry (rank gaps, the
-        // 26 px offset above the ports, TB ports) is still open, so T1 and T2 fail
+        // Class-mixed ports were drawn in decision 1358; decision 1445 adds the plain description blocks.
+        // Content now passes for the whole case. The unlinked mixed block still has a canvas-size gap.
         seen = true;
         assertTrue(r.t0(), "CMP-09 class-mixing T0");
-        assertFalse(r.t1() || r.t2(), "CMP-09 class-mixing now passes T1 or T2: update the floors and features.md");
+        assertTrue(r.t1(), "CMP-09 class-mixing T1");
+        assertFalse(r.t2(), "CMP-09 class-mixing now passes T2: update the floors and features.md");
       }
       if (r.id.equals("CMP-16-archimate-library")) {
         // the library probe: T0 and T2 pass, T1 fails on CMP-16/i, a grouping nested in a library group (decision 1342)

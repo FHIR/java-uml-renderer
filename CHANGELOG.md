@@ -36,6 +36,11 @@ The current development version is `0.1.0-SNAPSHOT`.
 - Draw Creole `<back:colour>` highlights in labels, notes, legends and table cells, and accept single-column
   tables and header cells in sequence notes.
 
+### Fixed
+
+- Plain component and deployment diagrams draw `port`, `portin` and `portout` on container borders, with their
+  labels and links. [Decision 1445](docs/decisions/1445-description-diagram-ports.md)
+
 ## [0.0.1] - 2026-12-09
 
 First release, marked experimental in the README. Work in this release, by milestone:

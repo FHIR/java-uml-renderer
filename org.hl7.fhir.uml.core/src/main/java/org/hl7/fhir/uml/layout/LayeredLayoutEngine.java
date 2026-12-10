@@ -509,6 +509,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         eh[nn + l] = height;
         cy[nn + l] = top - pd[0] + height / 2;
       }
+      placeBorderNodes();
       // routes
       Obstacles obstacles = new Obstacles(nn);
       Obstacles ink = new Obstacles(nn);
@@ -752,6 +753,28 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       }
       issues.addAll(lv.issues.stream().filter(x -> !issues.contains(x)).toList());
       return lv;
+    }
+
+    /** Move border nodes in the drawing frame, after sizing clusters and before clipping edges. */
+    private void placeBorderNodes() {
+      for (int i = 0; i < nn; i++) {
+        Side side = graph.nodes().get(i).border();
+        if (side == null || container[i] == root) {
+          continue;
+        }
+        Box parent = orient(box(nn + container[i]));
+        Box member = orient(box(i));
+        double x = member.centerX();
+        double y = member.centerY();
+        switch (side) {
+          case LEFT -> x = parent.x();
+          case RIGHT -> x = parent.right();
+          case TOP -> y = parent.y();
+          case BOTTOM -> y = parent.bottom();
+        }
+        cx[i] = ltr ? y : x;
+        cy[i] = ltr ? x : y;
+      }
     }
 
     Box box(int e) {

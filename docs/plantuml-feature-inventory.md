@@ -40,7 +40,7 @@ Counts of table rows per status. One row can stand for a family of related forms
 | Class diagrams | 25 | 2 | 7 | 6 | 0 | 40 |
 | Object diagrams | 4 | 1 | 0 | 0 | 0 | 5 |
 | Use case diagrams | 6 | 2 | 1 | 1 | 0 | 10 |
-| Component and deployment diagrams | 14 | 1 | 1 | 0 | 0 | 16 |
+| Component and deployment diagrams | 15 | 0 | 1 | 0 | 0 | 16 |
 | Activity diagrams, current syntax | 19 | 1 | 3 | 6 | 0 | 29 |
 | Activity diagrams, legacy syntax | 5 | 0 | 0 | 0 | 0 | 5 |
 | State diagrams | 10 | 1 | 2 | 1 | 0 | 14 |
@@ -54,7 +54,7 @@ Counts of table rows per status. One row can stand for a family of related forms
 | Standard library | 2 | 0 | 0 | 0 | 2 | 4 |
 | Layout engines and pragmas | 1 | 1 | 1 | 0 | 2 | 5 |
 | Output formats and command line | 2 | 0 | 0 | 9 | 2 | 13 |
-| **Total** | **198** | **30** | **33** | **62** | **24** | **347** |
+| **Total** | **200** | **28** | **33** | **62** | **24** | **347** |
 
 ## 1. Diagram types
 
@@ -71,7 +71,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Component diagram | Supported | [CMP-01][s9] to [CMP-17][s9] | Section 6. |
 | Deployment diagram | Supported | [CMP-04][s9] | Section 6: every deployment element keyword drew in a probe. |
 | State diagram | Supported | [STA-01][s10] to [STA-07][s10] | Section 9. |
-| Mixed class and description elements (`allowmixing`) | Partial | [SRC-11][s1] | Class and component elements draw together, and so do ports declared in a component body with links to them, also by alias. The `[C]` bracket shorthand in a mixed diagram is *error, no image* (`Syntax Error?` at that line). |
+| Mixed class and description elements (`allowmixing`) | Partial | [SRC-11][s1], [CMP-09][s9] | Class and component elements draw together. Ports and their links draw in both plain description and class-mixed diagrams. The `[C]` bracket shorthand in a mixed diagram is *error, no image* (`Syntax Error?` at that line). |
 | ArchiMate diagram (`archimate` keyword and the library) | Supported | [CMP-16][s9], [PRE-11][s2] | |
 | Mind map (`@startmindmap`) | Supported | [MM-01][s13] to [MM-10][s13] | Section 10. |
 | Work breakdown structure (`@startwbs`) | Supported | [WBS-01][s13] | Section 10. |
@@ -235,7 +235,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Long descriptions in brackets | Supported | no features.md row | |
 | Nested containers | Supported | [CMP-05][s9] | |
 | Links, `-(0)-` and the other link forms, links to containers | Supported | [CMP-10][s9], [CMP-11][s9] | |
-| Ports: `port`, `portin`, `portout` | Partial | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | In a plain description diagram the ports and every link to them are *silently dropped*. With `allowmixing` and a class in the diagram, ports and links to them draw (section 1). See the discrepancies. |
+| Ports: `port`, `portin`, `portout` | Supported | [CMP-09][s9] (~2 / 2), [LAY-15][s14] | Declarations inside a container draw labelled squares on its border. Links can start and end at a port, including by alias. Placement and spacing are approximate. |
 | Notes | Supported | [CMP-13][s9] | |
 | `together` | Supported | [CMP-14][s9] | |
 | Sprites and icons in elements | Supported | [CMP-15][s9] | |
@@ -535,7 +535,6 @@ Class and object diagrams:
 
 Use case, component and deployment diagrams:
 
-- **Ports in plain description diagrams** ([CMP-09][s9], ~2 / 2): ports and their links vanish without a message.
 - **`[C]` shorthand in an `allowmixing` diagram** ([SRC-11][s1]): the diagram fails.
 - **Business actor alone; business use case** (no row): the actor fails without a link; the use case looks ordinary.
 - **`--` in a use case description** (no row): shown as text, not as a rule.
@@ -630,7 +629,6 @@ Layout:
 
 Places where a probe disagreed with this repository's documentation. The tables above report the probe result.
 
-1. **Ports.** [features.md CMP-09][s9] says ports are "drawn for plain description diagrams", and [user/syntax-description.md](user/syntax-description.md) lists them as supported. In a plain component diagram, ports and every link to them are dropped without a message; the committed `ours/` snapshots of the CMP-09 feature case under `testdata/features/description/` also lack the ports that the stored official output has. Ports do draw, with their links, in an `allowmixing` diagram that contains a class.
 
 [s1]: features.md#1-source-handling
 [s2]: features.md#2-preprocessor
