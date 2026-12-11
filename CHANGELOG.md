@@ -26,6 +26,9 @@ The current development version is `0.1.0-SNAPSHOT`.
 
 ### Fixed
 
+- Unlabelled parallel links between supported neighbouring nodes in the same container can fan out in declaration
+  order in class, object, description, state and legacy activity diagrams. This includes member-qualified class
+  links, map-row links and supported nodes stacked in left-to-right layouts.
 - `url of X is [[...]]` now links a class in a class diagram, as `class X [[...]]` does; before, the line was accepted
   and the class got no link. `url of` and `url for` in class and object diagrams resolve a short name from the package
   the line is written in, as a relation does, and work before the element's declaration in object diagrams too

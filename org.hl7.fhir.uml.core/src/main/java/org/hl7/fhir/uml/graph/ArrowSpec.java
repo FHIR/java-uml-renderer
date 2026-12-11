@@ -54,6 +54,12 @@ public record ArrowSpec(boolean reversed, boolean dotted, int length, Optional<H
     UP, DOWN, LEFT, RIGHT
   }
 
+  /** Whether the SVG origin is at the head. Left and up hints start at the written right operand. */
+  public boolean originAtHead() {
+    Hint written = hint.orElse(null);
+    return reversed != (written == Hint.UP || written == Hint.LEFT);
+  }
+
   private static final Pattern BODY = Regex.compile(
       "^(<)?([-.]*)(?:\\[([^\\]]*)\\])?(up|down|left|right|u|d|l|r)?(?:\\[([^\\]]*)\\])?([-.]*)(>)?$",
       Pattern.CASE_INSENSITIVE);

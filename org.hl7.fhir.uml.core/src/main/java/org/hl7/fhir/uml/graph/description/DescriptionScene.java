@@ -633,6 +633,13 @@ final class DescriptionScene {
           leaves.put(e.id(), lf);
           NodeShape ns = e.kind() == ElementKind.USECASE ? NodeShape.ELLIPSE : NodeShape.RECTANGLE;
           NodeSpec spec = new NodeSpec("e:" + e.id(), lf.width(), lf.height(), ns, clusterOf(e.parent()));
+          spec = spec.withFlatFanBox(switch (e.kind()) {
+            case AGENT, RECTANGLE, USECASE -> new Box(0, 0, lf.width(), lf.height());
+            // The measured TB stick-figure actor includes its name. Wider names and alternate figures are unprobed.
+            case ACTOR -> !d.leftToRight() && lf.width() <= 27 && lf.height() <= 78 && lf.shape().height() == 58
+                ? new Box(lf.width() / 2 - 13.5, 0, 27, 78) : null;
+            default -> null;
+          });
           gb.node(e.container() ? spec.asSolo() : spec);
         }
       } else {
@@ -642,7 +649,7 @@ final class DescriptionScene {
           continue;
         }
         NoteBox nb = noteBoxes.get(idx);
-        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
+        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))).withFlatFanBox(null));
       }
     }
     rightPorts.forEach(gb::node);
@@ -890,7 +897,8 @@ final class DescriptionScene {
     boolean noteEnd = pointerNote(a) || pointerNote(b);
     gb.edge(new EdgeSpec("r" + i, a, b, Math.max(0, l.length() - 1), hint, l.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(end(l.leftEnd())),
-        LinkDrawing.inset(end(l.rightEnd()))).withNoteLabel(noteIdx != null));
+        LinkDrawing.inset(end(l.rightEnd()))).withNoteLabel(noteIdx != null)
+        .withFlatFanInsets(LinkDrawing.flatFanInset(end(l.leftEnd())), LinkDrawing.flatFanInset(end(l.rightEnd()))));
     if (!l.hidden() && !noteEnd) {
       drawn.add(i);
     }
@@ -1243,7 +1251,7 @@ final class DescriptionScene {
       dash = new double[] {1, 3};
     }
     List<org.hl7.fhir.uml.draw.Element> els = new ArrayList<>(
-        LinkDrawing.drawRoute(end(l.leftEnd()), end(l.rightEnd()), route, colour, width, dash));
+        LinkDrawing.drawRoute(end(l.leftEnd()), end(l.rightEnd()), route, colour, width, dash, inverted(l)));
     Paint fc = cl.arrowFontColour();
     if (note != null && route.label() != null) {
       Box lb = route.label();

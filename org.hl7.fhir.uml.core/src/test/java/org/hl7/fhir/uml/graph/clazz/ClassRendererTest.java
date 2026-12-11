@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.graph.FlatFanSvg;
 import org.junit.jupiter.api.Test;
 
 /** The class renderer through the public API: numbering, markers, DOM order and the rules of decision 0701. */
@@ -68,6 +69,98 @@ class ClassRendererTest {
     assertTrue(s.contains("data-qualified-name=\"A\" id=\"ent0001\""), s);
     assertTrue(s.contains("data-qualified-name=\"B\" id=\"ent0002\""), s);
     assertTrue(s.contains(link(1, 2, "dependency", 3)), s);
+  }
+
+  @Test
+  void flatFanStartsAtTheWrittenOriginIncludingAnOriginWithAHead() {
+    String s = svg("skinparam nodesep 100", "class A", "class B",
+        "A -right-> B", "B -right-> A", "A <|-r- B");
+    var routes = Pattern.compile("<g class=\"link\"[^>]*>\\s*<polygon points=\"([\\d.]+),([\\d.]+),[^\"]*\"[^>]*>\\s*"
+        + "<path d=\"M([\\d.]+),([\\d.]+) C(?:[\\d.]+,){4}([\\d.]+),[\\d.]+\"").matcher(s);
+    assertTrue(routes.find(), s);
+    assertTrue(Double.parseDouble(routes.group(3)) < Double.parseDouble(routes.group(5)), s);
+    assertTrue(routes.find(), s);
+    assertTrue(Double.parseDouble(routes.group(3)) > Double.parseDouble(routes.group(5)), s);
+    assertTrue(routes.find(), s);
+    double tip = Double.parseDouble(routes.group(1));
+    double start = Double.parseDouble(routes.group(3));
+    assertTrue(tip < start && start < Double.parseDouble(routes.group(5)), s);
+    assertEquals(16.8, Math.hypot(start - tip,
+        Double.parseDouble(routes.group(4)) - Double.parseDouble(routes.group(2))), 0.002);
+  }
+
+  @Test
+  void memberQualifiedFlatLinksFanOutAndKeepTheirArrowheads() {
+    String s = svg("skinparam nodesep 100", "class A {", "f", "g", "}", "class B {", "x", "y", "}",
+        "A::f -r-> B::x", "B::x -l[hidden]-> A::f", "B::y .l.> A::g");
+    var routes = Pattern.compile("<g class=\"link\"[^>]*>\\s*<polygon points=\"([\\d.]+),[^\"]*\"[^>]*>\\s*"
+        + "<path d=\"M([\\d.]+),([\\d.]+) C[^\"]*\"[^>]*>").matcher(s);
+    assertTrue(routes.find(), s);
+    double rightTip = Double.parseDouble(routes.group(1));
+    double lowerStart = Double.parseDouble(routes.group(3));
+    assertTrue(routes.find(), s);
+    double leftTip = Double.parseDouble(routes.group(1));
+    double upperStart = Double.parseDouble(routes.group(3));
+    assertTrue(leftTip < Double.parseDouble(routes.group(2)), s);
+    assertTrue(rightTip > Double.parseDouble(routes.group(2)), s);
+    assertTrue(lowerStart > upperStart, s);
+    assertTrue(routes.group().contains("stroke-dasharray:7,7"), s);
+    assertEquals(2, count(s, "class=\"link\""), s);
+  }
+
+  @Test
+  void classCirclesFanFromTheirMeasuredSlotsAboveTheNames() throws Exception {
+    var fan = new FlatFanSvg(svg("circle A", "circle B", "A -r-> B", "A -r-> B", "A -r-> B"));
+    var circle = FlatFanSvg.element(fan.entity("A"), "ellipse", 0);
+    double cx = FlatFanSvg.number(circle, "cx");
+    double cy = FlatFanSvg.number(circle, "cy");
+    var links = fan.strands();
+    assertEquals(3, links.size());
+    for (var link : links) {
+      assertEquals(cx + 9, link.start().x(), 0.001);
+    }
+    assertTrue(links.get(0).start().y() > cy + 4);
+    assertEquals(cy + 3, links.get(1).start().y(), 0.001);
+    assertTrue(links.get(2).start().y() < cy);
+  }
+
+  @Test
+  void fannedMapRowsUseDependencyArrowheadsWithFivePixelInsets() throws Exception {
+    var fan = new FlatFanSvg(svg("object T", "map M {", "a *-> T", "b *-> T", "c *-> T", "}"));
+    var map = fan.rect("M");
+    var target = fan.rect("T");
+    var links = fan.strands();
+    assertEquals(3, links.size());
+    for (var link : links) {
+      assertEquals(fan.entity("M").getAttribute("id"), link.origin());
+      assertEquals(fan.entity("T").getAttribute("id"), link.target());
+      assertEquals(map.x() + Math.round(map.width()), link.start().x(), 0.001);
+      assertTrue(link.tip().x() >= target.x(), link.toString());
+      assertEquals(5, FlatFanSvg.distance(link.tip(), link.end()), 0.002);
+      assertEquals(link.end(), link.notch());
+    }
+    assertEquals(target.x(), links.get(1).tip().x(), 0.001);
+    assertEquals(target.centerY(), links.get(1).tip().y(), 0.51);
+    assertTrue(links.get(0).start().y() > links.get(1).start().y() + 1);
+    assertTrue(links.get(2).start().y() < links.get(1).start().y() - 1);
+    var single = new FlatFanSvg(svg("object T", "map M {", "a *-> T", "}")).strands().get(0);
+    assertEquals(12, FlatFanSvg.distance(single.tip(), single.notch()), 0.002);
+  }
+
+  @Test
+  void implicitShortcutWithAbsorbedHiddenRankHintKeepsItsRoute() throws Exception {
+    // LAY-22/a places A between P and C in the reference. Our layout places C in the middle.
+    String s = svg("class A", "class H", "P -- A", "P <|. C", "A <|. C", "P -r[hidden]-> A",
+        "P -d[hidden]-> C", "A -d[hidden]-> C");
+    var drawing = new FlatFanSvg(s);
+    var p = drawing.rect("P");
+    var c = drawing.rect("C");
+    assertTrue(p.right() < c.x() && c.right() < drawing.rect("A").x(), s);
+    var link = Pattern.compile("<g class=\"link\" data-entity-1=\"ent0003\" data-entity-2=\"ent0005\"[^>]*>"
+        + "\\s*<polygon points=\"([\\d.]+),([\\d.]+),").matcher(s);
+    assertTrue(link.find(), s);
+    assertEquals(p.right(), Double.parseDouble(link.group(1)), 0.001);
+    assertEquals(p.centerY(), Double.parseDouble(link.group(2)), 0.001);
   }
 
   /** TXT-05 official output: {@code url of X is [[...]]} wraps the class the same way {@code class X [[...]]} does. */

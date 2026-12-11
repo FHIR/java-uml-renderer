@@ -76,6 +76,11 @@ note right of Patient : the subject\nof care
 | Main direction | `left to right direction` | COM-10, LAY-05 |
 | Keep a group together | `together {` ... `}` | CLS-22 |
 
+In class and object diagrams, unlabelled parallel relations between neighbouring boxes on one rank can fan out in
+declaration order. Hidden relations reserve a place in the fan. In a flat pair, member-qualified ends such as
+`A::field -r-> B::field` attach to the class outlines. Fanned map-row links leave the map outline and use dependency
+arrowheads. [Known routing differences](differences.md#graph-diagrams-same-constraints-not-same-coordinates)
+
 ```plantuml
 @startuml
 left to right direction

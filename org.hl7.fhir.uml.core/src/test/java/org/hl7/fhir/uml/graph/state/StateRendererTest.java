@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.graph.FlatFanSvg;
 import org.hl7.fhir.uml.text.FontGeometryEvidence;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +58,12 @@ class StateRendererTest {
     assertTrue(s.contains("data-qualified-name=\"B\" id=\"ent0002\""), s);
     assertTrue(s.contains(link(1, 2, 3)), s);
     assertTrue(s.contains("data-diagram-type=\"STATE\""), s);
+  }
+
+  @Test
+  void flatTransitionsStartAtTheirMarkedOrigins() throws Exception {
+    var fan = new FlatFanSvg(svg("state A", "state B", "A -r-> B", "B -l-> A"));
+    fan.assertOppositeHeads(fan.rect("A"), fan.rect("B"), "ent0001", "ent0002");
   }
 
   @Test

@@ -556,13 +556,13 @@ final class ClassScene {
           }
         } else if (!g.hasBody()) {
           // a package without braces is a node of its own
-          gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())));
+          gb.node(new NodeSpec("g:" + g.id(), 50.5, 39.5, null, clusterOf(g.parent())).withFlatFanBox(null));
         } else if (g.hasBody()) {
           // a package with empty braces, linked or not, is a leaf node of its own: its title in a tab, 20 wider than
           // the title (class.md 15.2; corpus frankoemig vital-signs-demo)
           TextLayout t = title(g);
           clusterTitles.put(g.id(), t);
-          gb.node(new NodeSpec("g:" + g.id(), t.width() + 20, 52.977, null, clusterOf(g.parent())));
+          gb.node(new NodeSpec("g:" + g.id(), t.width() + 20, 52.977, null, clusterOf(g.parent())).withFlatFanBox(null));
         }
       } else if (k.startsWith("e:")) {
         String id = k.substring(2);
@@ -570,9 +570,15 @@ final class ClassScene {
         if (b == null) {
           continue;
         }
-        gb.node(new NodeSpec("e:" + id, b.width, b.height,
-            entities.get(id).kind() == EntityKind.PORT ? org.hl7.fhir.uml.layout.NodeShape.PORT : b.shape(),
-            clusterOf(entities.get(id).group())));
+        Entity e = entities.get(id);
+        NodeSpec spec = new NodeSpec("e:" + id, b.width, b.height,
+            e.kind() == EntityKind.PORT ? org.hl7.fhir.uml.layout.NodeShape.PORT : b.shape(), clusterOf(e.group()));
+        gb.node(switch (e.kind()) {
+          // The circle is at (width / 2, 8). Its label is outside the measured slot.
+          case CIRCLE -> spec.withFlatFanBox(topToBottomClass ? new Box(b.width / 2 - 9, -1, 18, 24) : null);
+          case LOLLIPOP, DIAMOND, OTHER, PORT -> spec.withFlatFanBox(null);
+          default -> spec;
+        });
         if (topToBottomClass && entities.get(id).kind() == EntityKind.CLASS) {
           attachmentItems.add(k);
         }
@@ -583,7 +589,7 @@ final class ClassScene {
         if (nb == null || n.onLink()) {
           continue;
         }
-        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))));
+        gb.node(new NodeSpec(noteNode(idx), nb.width, nb.height, null, clusterOf(noteGroup(n))).withFlatFanBox(null));
       }
     }
     // a note on a member takes no number but is still placed beside its class (drawn loose, outside any group)
@@ -592,7 +598,7 @@ final class ClassScene {
       if (!n.member().isEmpty() && !n.onLink() && boxes.containsKey(n.target())) {
         NoteBox nb = en.getValue();
         gb.node(new NodeSpec(noteNode(en.getKey()), nb.width, nb.height, null,
-            clusterOf(entities.get(n.target()).group())));
+            clusterOf(entities.get(n.target()).group())).withFlatFanBox(null));
       }
     }
     // relations
@@ -700,7 +706,7 @@ final class ClassScene {
   private void addAssociation(LayoutGraph.Builder gb, int j, Relation before, List<String> drawn) {
     Association as = d.associations().get(j);
     String pt = POINT + j;
-    gb.node(new NodeSpec("p:" + j, 4, 4, null, null));
+    gb.node(new NodeSpec("p:" + j, 4, 4, null, null).withFlatFanBox(null));
     Relation r = before != null ? before
         : new Relation(as.left(), as.right(), Relation.End.NONE, Relation.End.NONE, false, 2, null, false, false,
             Relation.Style.NONE, null, null, null, null, null, Relation.LabelArrow.NONE, false, as.source());
@@ -1317,7 +1323,10 @@ final class ClassScene {
     }
     gb.edge(new EdgeSpec("r" + key, a, b, Math.max(0, r.length() - 1), hint, r.hidden(), noteEnd ? null : label,
         noteEnd ? null : tail, noteEnd ? null : head, LinkDrawing.inset(r.leftEnd()),
-        LinkDrawing.inset(r.rightEnd())).withNoteLabel(noteIdx != null));
+        LinkDrawing.inset(r.rightEnd())).withNoteLabel(noteIdx != null)
+        // Map-row links have the shaft of an ordinary dependency in a flat fan (OBJ-03/n).
+        .withFlatFanInsets(LinkDrawing.flatFanInset(r.leftEnd()),
+            LinkDrawing.flatFanInset(objects && r.generated() ? Relation.End.ARROW : r.rightEnd())));
     if (!r.hidden() && !noteEnd && !hiddenEntities.contains(r.left()) && !hiddenEntities.contains(r.right())) {
       drawn.add(key);
     }
@@ -1415,7 +1424,9 @@ final class ClassScene {
     if (st.dotted()) {
       dash = new double[] {1, 3};
     }
-    List<Element> els = new ArrayList<>(LinkDrawing.drawRoute(r.leftEnd(), r.rightEnd(), route, colour, width, dash));
+    Relation.End rightGlyph = route.flatFan() && objects && r.generated() ? Relation.End.ARROW : r.rightEnd();
+    List<Element> els = new ArrayList<>(LinkDrawing.drawRoute(r.leftEnd(), rightGlyph, route, colour, width, dash,
+        inverted(r)));
     Paint fc = look.arrowFontColour();
     if (note != null && route.label() != null) {
       Box lb = route.label();

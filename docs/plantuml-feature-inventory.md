@@ -157,7 +157,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 
 | PlantUML feature | Status | features.md ID | Notes / evidence |
 |-|-|-|-|
-| Element keywords: class, abstract, interface, enum, annotation, struct, entity, exception, metaclass, protocol, stereotype, circle, diamond | Supported | [CLS-01][s7], [CLS-07][s7], [CLS-29][s7] | |
+| Element keywords: class, abstract, interface, enum, annotation, struct, entity, exception, metaclass, protocol, stereotype, circle, diamond | Supported | [CLS-01][s7], [CLS-07][s7], [CLS-29][s7] | Circles can participate in top-to-bottom flat parallel fans. |
 | `record` and `dataclass` keywords | Not supported | no features.md row | *Error, no image*: `Syntax Error?`. Both are documented on plantuml.com. |
 | Fields and methods in a body or added with `:` | Supported | [CLS-02][s7], [CLS-03][s7] | |
 | Separators with and without titles | Supported | [CLS-04][s7] | |
@@ -169,7 +169,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 | Direction hints, hidden links, link length | Supported | [CLS-13][s7] to [CLS-15][s7] | |
 | `[norank]` on a link | Ignored | no features.md row | Output identical to the same link without it. |
 | Link colour and style, bracket and inline forms | Supported | [CLS-16][s7] | |
-| Links between members (`A::x --> B::y`) | Supported | [LAY-15][s14] | The link draws; row anchoring not compared. |
+| Links between members (`A::x --> B::y`) | Supported | [LAY-15][s14], [graph-layout.md 16.3.1](spec/graph-layout.md#1631-how-the-links-of-a-flat-pair-are-drawn-measured-2026-12-10) | For flat pairs, member-qualified ends resolve to their classes. Unlabelled flat parallel links between neighbouring classes in the same container fan out in declaration order when their slots share a centre line. Row anchoring for cross-rank links has not been compared. |
 | Qualified associations (`A [key] -- B`) | Ignored | [CLS-24][s7] (~6 for the row) | The link draws; the qualifier is read and not drawn; same as PlantUML per [spec/class.md](spec/class.md) §14 (CLS-24/g and h official output). Directed forms (`A [key] --> B`) are not recorded on PlantUML's side. |
 | Lollipop interfaces, association classes | Supported | [CLS-24][s7] | |
 | `hide` and `show`: circle, empty members, fields, methods, stereotype, one class by name, one class's fields | Supported | [CLS-17][s7], [STY-14][s4] | |
@@ -229,7 +229,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 
 | PlantUML feature | Status | features.md ID | Notes / evidence |
 |-|-|-|-|
-| Element keywords: action, actor, agent, artifact, boundary, card, circle, cloud, collections, component, control, database, entity, file, folder, frame, hexagon, interface, label, node, package, person, process, queue, rectangle, stack, storage, usecase | Supported | [CMP-01][s9] to [CMP-08][s9] | All 28 drew. |
+| Element keywords: action, actor, agent, artifact, boundary, card, circle, cloud, collections, component, control, database, entity, file, folder, frame, hexagon, interface, label, node, package, person, process, queue, rectangle, stack, storage, usecase | Supported | [CMP-01][s9] to [CMP-08][s9] | All 28 drew. Supported stick-figure actors can participate in top-to-bottom flat parallel fans. Description circles keep their ordinary routes. |
 | `[Name]` and `()` shorthands | Supported | [CMP-03][s9], [CMP-08][s9] | |
 | `componentStyle` uml1 and rectangle | Supported | [CMP-03][s9] | |
 | Long descriptions in brackets | Supported | no features.md row | |
@@ -286,7 +286,7 @@ Kinds started with their own `@start…` line are listed by that line; kinds wri
 |-|-|-|-|
 | Start and named activities, `as` | Supported | [ACO-01][s12] | |
 | Branches and link labels | Supported | [ACO-02][s12] | |
-| Direction hints | Supported | [ACO-03][s12] | |
+| Direction hints | Supported | [ACO-03][s12] | A block containing only two actions and their parallel links keeps the ordinary routes. |
 | Synchronisation bars, partitions | Supported | [ACO-04][s12] | |
 | Notes (`note right of "a"`) | Supported | [LAY-29][s14] | |
 
@@ -531,7 +531,8 @@ Class and object diagrams:
 - **`[norank]`, `groupInheritance`** (no row): no visible effect on layout.
 - **`hide private members` and similar, `hide @unlinked`** ([CLS-17][s7], [STY-14][s4]): the hidden items stay.
 - **`monochrome`** ([STY-11][s4], 4 / 2): colours stay.
-- **Map-row links** ([OBJ-03][s8]): links start from the box, not the row.
+- **Map-row links** ([OBJ-03][s8]): links start from the box. Fanned links use the dependency arrowheads seen in
+  OBJ-03/n, o and v. The ordinary route retains the diamond used by single links such as OBJ-03/a, c and i.
 
 Use case, component and deployment diagrams:
 

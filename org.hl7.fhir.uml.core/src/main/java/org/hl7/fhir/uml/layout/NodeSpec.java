@@ -29,10 +29,16 @@ import java.util.Objects;
  * A node to lay out: an id, the size of its box (in the drawing's frame, whatever the direction), the outline used to
  * clip edge ends, and the cluster it belongs to ({@code null} for the top level). {@code solo} marks a braced
  * container without members: unlinked, it is a sibling on the row of its level, never a cell of the grid of unlinked
- * nodes (graph-layout.md, round 3B 20.1).
+ * nodes (graph-layout.md, round 3B 20.1). {@code flatFanBox} is the box used by flat parallel links, relative to
+ * the drawn node's top left, or {@code null} for nodes that use ordinary routing.
  */
 public record NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo,
-    Side border) {
+    Side border, Box flatFanBox) {
+
+  public NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo, Side border) {
+    this(id, width, height, shape, cluster, solo, border, shape == null || shape == NodeShape.RECTANGLE
+        ? new Box(0, 0, Size.clean(width), Size.clean(height)) : null);
+  }
 
   public NodeSpec(String id, double width, double height, NodeShape shape, String cluster, boolean solo) {
     this(id, width, height, shape, cluster, solo, null);
@@ -47,6 +53,13 @@ public record NodeSpec(String id, double width, double height, NodeShape shape, 
     width = Size.clean(width);
     height = Size.clean(height);
     shape = shape == null ? NodeShape.RECTANGLE : shape;
+    if (flatFanBox != null) {
+      double fanWidth = Size.clean(flatFanBox.width());
+      double fanHeight = Size.clean(flatFanBox.height());
+      flatFanBox = Double.isFinite(flatFanBox.x()) && Double.isFinite(flatFanBox.y())
+          && Math.round(fanWidth) > 0 && Math.round(fanHeight) > 0
+          ? new Box(flatFanBox.x(), flatFanBox.y(), fanWidth, fanHeight) : null;
+    }
   }
 
   /** A rectangular top-level node. */
@@ -59,15 +72,19 @@ public record NodeSpec(String id, double width, double height, NodeShape shape, 
   }
 
   public NodeSpec asSolo() {
-    return new NodeSpec(id, width, height, shape, cluster, true, border);
+    return new NodeSpec(id, width, height, shape, cluster, true, border, flatFanBox);
   }
 
   public NodeSpec inCluster(String c) {
-    return new NodeSpec(id, width, height, shape, c, solo, border);
+    return new NodeSpec(id, width, height, shape, c, solo, border, flatFanBox);
   }
 
   /** Place this node's centre on the specified side of its cluster before routing edges. */
   public NodeSpec onBorder(Side side) {
-    return new NodeSpec(id, width, height, shape, cluster, solo, side);
+    return new NodeSpec(id, width, height, shape, cluster, solo, side, flatFanBox);
+  }
+
+  public NodeSpec withFlatFanBox(Box box) {
+    return new NodeSpec(id, width, height, shape, cluster, solo, border, box);
   }
 }

@@ -48,6 +48,9 @@ note left of Draft : created by\nthe form
 | Notes; hiding empty descriptions | `note left of A : text`, multi-line `end note`, `note "text" as N`; `hide empty description` | STA-07 |
 | State colours | `skinparam state { ... }` | spec/state.md §9 |
 
+Unlabelled parallel transitions between neighbouring states on one rank can fan out in declaration order. Start
+and end circles can participate in top-to-bottom diagrams.
+
 ```plantuml
 @startuml
 state Running {

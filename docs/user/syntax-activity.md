@@ -159,6 +159,10 @@ endif
 | Synchronisation bars and partitions | `===B1===`, `partition Name {` ... `}` | ACO-04 |
 | Notes | `note right of "Activity" : text` | spec/activity-legacy.md §8 |
 
+In diagrams that use the legacy layout, unlabelled parallel links between neighbouring actions on one rank can
+fan out in declaration order. Start and end circles can participate in top-to-bottom diagrams. A block containing
+only two actions and their links, with no start node, keeps the ordinary routes.
+
 ```plantuml
 @startuml
 partition Intake {

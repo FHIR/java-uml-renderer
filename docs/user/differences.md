@@ -121,6 +121,11 @@ What this means in practice:
   from its output. Thirty of the 40 graph exceptions differ only by one to four pairs of boxes on the same rank (cause
   "O" in `exceptions.md`); five more place a note by that order (cause "N").
 - **Edges route differently.** Bends, curve shapes and the exact anchor points of arrows are not compared.
+- **Some flat parallel links keep the ordinary routes.** These include sets with labels, pairs spanning another node,
+  pairs in different containers such as packages, and pairs whose layout slots have different centre lines, such as a
+  circle and a rectangle. If a strand would cross other drawn content, only that strand keeps its ordinary route.
+  The special slots for class-diagram circles, description actors, and state and legacy activity start and end
+  circles apply only in top-to-bottom layouts.
 - **The canvas may be larger or smaller**, within the area window.
 - Five exceptions have other causes: edge margins in two very wide data models, the side a note is placed on, a node
   placed inside instead of outside a cluster, and one diagram whose whole arrangement differs.

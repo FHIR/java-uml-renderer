@@ -40,6 +40,7 @@ import java.util.Objects;
  *       and the canvas keeps only 7 units to its right (graph-layout.md 17.7).
  *   <li>{@code tailInset}, {@code headInset}: how far the path stops short of the outline at each end, to leave room
  *       for an arrowhead or decoration; the outline points themselves are reported separately.
+ *   <li>{@code flatFanInsets}: optional tail and head insets (width and height) for flat parallel links.
  * </ul>
  */
 public record EdgeSpec(
@@ -54,7 +55,13 @@ public record EdgeSpec(
     Size headLabel,
     double tailInset,
     double headInset,
-    boolean noteLabel) {
+    boolean noteLabel,
+    Size flatFanInsets) {
+
+  public EdgeSpec(String id, String from, String to, int minLength, Hint hint, boolean hidden, Size label,
+      Size tailLabel, Size headLabel, double tailInset, double headInset, boolean noteLabel) {
+    this(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tailInset, headInset, noteLabel, null);
+  }
 
   public EdgeSpec(String id, String from, String to, int minLength, Hint hint, boolean hidden, Size label,
       Size tailLabel, Size headLabel, double tailInset, double headInset) {
@@ -77,30 +84,42 @@ public record EdgeSpec(
   }
 
   public EdgeSpec withMinLength(int n) {
-    return new EdgeSpec(id, from, to, n, hint, hidden, label, tailLabel, headLabel, tailInset, headInset, noteLabel);
+    return new EdgeSpec(id, from, to, n, hint, hidden, label, tailLabel, headLabel, tailInset, headInset, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withHint(Hint h) {
-    return new EdgeSpec(id, from, to, minLength, h, hidden, label, tailLabel, headLabel, tailInset, headInset, noteLabel);
+    return new EdgeSpec(id, from, to, minLength, h, hidden, label, tailLabel, headLabel, tailInset, headInset, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withHidden(boolean h) {
-    return new EdgeSpec(id, from, to, minLength, hint, h, label, tailLabel, headLabel, tailInset, headInset, noteLabel);
+    return new EdgeSpec(id, from, to, minLength, hint, h, label, tailLabel, headLabel, tailInset, headInset, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withLabel(Size s) {
-    return new EdgeSpec(id, from, to, minLength, hint, hidden, s, tailLabel, headLabel, tailInset, headInset, noteLabel);
+    return new EdgeSpec(id, from, to, minLength, hint, hidden, s, tailLabel, headLabel, tailInset, headInset, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withEndLabels(Size tail, Size head) {
-    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tail, head, tailInset, headInset, noteLabel);
+    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tail, head, tailInset, headInset, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withInsets(double tail, double head) {
-    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tail, head, noteLabel);
+    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tail, head, noteLabel,
+        flatFanInsets);
   }
 
   public EdgeSpec withNoteLabel(boolean v) {
-    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tailInset, headInset, v);
+    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tailInset, headInset, v,
+        flatFanInsets);
+  }
+
+  public EdgeSpec withFlatFanInsets(double tail, double head) {
+    return new EdgeSpec(id, from, to, minLength, hint, hidden, label, tailLabel, headLabel, tailInset, headInset,
+        noteLabel, new Size(tail, head));
   }
 }

@@ -618,7 +618,8 @@ final class StateScene {
   private org.hl7.fhir.uml.draw.Group link(int i, Transition t, EdgeRoute route, NoteBox note) {
     String e1 = GraphDraw.ent(num.get("s:" + t.from()));
     String e2 = GraphDraw.ent(num.get("s:" + t.to()));
-    Markers mk = (inverted(t) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
+    boolean originAtHead = route.flatFan() ? t.arrow().originAtHead() : inverted(t);
+    Markers mk = (originAtHead ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
         .id("lnk" + num.get("t:" + i)).linkType("dependency");
     ArrowSpec a = t.arrow();
     Paint colour = look.arrowColour();
@@ -654,7 +655,8 @@ final class StateScene {
       }
       els.add(GraphDraw.arrowHead(route.headPoint(), dx / len, dy / len, colour, 1));
     }
-    els.add(new PathShape(GraphDraw.path(path), Paint.NONE, new Stroke(colour, width, dash, false)));
+    els.add(new PathShape(GraphDraw.path(route.drawingPath(originAtHead)), Paint.NONE,
+        new Stroke(colour, width, dash, false)));
     if (note != null && route.label() != null) {
       // the note on the link sits in the rank gap with the transition's own label centred above it (17.7)
       Box lb = route.label();
@@ -803,7 +805,12 @@ final class StateScene {
         h = lv.height;
       }
       NodeShape shape = composites.contains(s.id()) ? NodeShape.COMPOSITE_STATE : sb.shape;
-      gb.node(new NodeSpec("s:" + s.id(), w, h, shape, parent));
+      NodeSpec spec = new NodeSpec("s:" + s.id(), w, h, shape, parent);
+      gb.node(switch (s.kind()) {
+        case STATE -> spec;
+        case START, END -> spec.withFlatFanBox(d.leftToRight() ? null : new Box((w - 20) / 2, 0, 20, 24));
+        default -> spec.withFlatFanBox(null);
+      });
     }
     List<Integer> noteIdx = new ArrayList<>();
     for (int i = 0; i < d.notes().size(); i++) {
@@ -828,7 +835,7 @@ final class StateScene {
       if (anchor == null && !where.isEmpty() && clusters.contains(where)) {
         parent = "s:" + where;
       }
-      gb.node(new NodeSpec("n:" + i, nb.width, nb.height, null, parent));
+      gb.node(new NodeSpec("n:" + i, nb.width, nb.height, null, parent).withFlatFanBox(null));
       noteIdx.add(i);
     }
     List<Integer> trs = new ArrayList<>();
@@ -898,7 +905,7 @@ final class StateScene {
           double x = node.x() + Math.rint(node.width()) + 20 + 8 * loop;
           label = new Box(x, label.y(), label.width(), label.height());
           entry.setValue(new EdgeRoute(r.id(), false, r.path(), r.tailPoint(), r.headPoint(), label,
-              r.tailLabel(), r.headLabel()));
+              r.tailLabel(), r.headLabel(), r.flatFan()));
           slotLabel = true;
         }
       }
@@ -1097,7 +1104,7 @@ final class StateScene {
       p.add(new Coord(c.x() + dx, c.y() + dy));
     }
     return new EdgeRoute(r.id(), r.hidden(), p, move(r.tailPoint(), dx, dy), move(r.headPoint(), dx, dy),
-        move(r.label(), dx, dy), move(r.tailLabel(), dx, dy), move(r.headLabel(), dx, dy));
+        move(r.label(), dx, dy), move(r.tailLabel(), dx, dy), move(r.headLabel(), dx, dy), r.flatFan());
   }
 
   private static Coord move(Coord c, double dx, double dy) {
