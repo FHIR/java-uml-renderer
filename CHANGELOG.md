@@ -9,7 +9,9 @@ Design decisions behind each change are in [docs/decisions/](docs/decisions); pr
 
 ## [Unreleased]
 
-The current development version is `0.1.0-SNAPSHOT`.
+The current development version is `0.0.3`.
+
+## [0.0.2] - 2026-12-15
 
 ### Added
 
