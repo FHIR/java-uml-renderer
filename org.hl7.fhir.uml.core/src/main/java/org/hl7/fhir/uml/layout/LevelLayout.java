@@ -1563,7 +1563,7 @@ final class LevelLayout {
     return compIndex[NetworkSimplex.find(comp, item)];
   }
 
-  private static long pairKey(int a, int b) {
+  static long pairKey(int a, int b) {
     return ((long) Math.min(a, b) << 32) | Math.max(a, b);
   }
 

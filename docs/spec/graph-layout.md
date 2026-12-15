@@ -343,7 +343,8 @@ for parity; it can stay a later option. This applies only to the Smetana configu
   itself stops about 5 before the tip for a four-point arrowhead (class.md).
 - A long edge across ranks is a multi-segment Bezier through points in the empty ranks (LAY-02/c: 4 points; LAY-01/j:
   the edge A to C runs beside B, 10 points).
-- Parallel edges between one pair are separated by **12.3** at the centre: LAY-12/f gives x = 20.8 and 33.2 around a
+- Parallel edges between one pair on **different ranks** are separated by **12.3** at the centre (on one rank, a flat
+  pair, they fan out by the box height instead: 16.3.1): LAY-12/f gives x = 20.8 and 33.2 around a
   centre 27; /r (four edges) 15.8, 28.1, 40.4, 52.7. Opposite edges A to B and B to A are two such strands (LAY-12/h).
   A parallel edge with a label takes the label's route (LAY-12/g).
 - Self loop: a small bump on the right of the node, start at (right, cy - 8.9), widest 18.3 right of the node,
@@ -549,6 +550,166 @@ This is why the authors of hidden-edge families (`Presented Form -- Attachments`
 row, P 26, A 85, C 145, H 205. In the corpus 8 of the 19 failures of "main direction only" are exactly these
 (official links all flat: bias 100, ours stacked), and 26 of the 162 T2 failures are from the one HL7-cz family that
 uses the pattern (11 same rank, 12 main direction, 2 canvas, 1 gap).
+
+### 16.3.1 How the links of a flat pair are drawn (measured 2026-12-10)
+
+16.3 says where the nodes of a pair go. This subsection covers how the links are drawn once the pair is **flat**:
+two **neighbours** in one rank with n >= 2 links between them. Section 11.4 covers parallel links between different
+ranks. The oracle draws the n links as a **fan** of n curves. The report that raised this was a community class
+diagram with two side-by-side classes and 11 `EHDS::x -r-> BE::y` links (3 of them `.r.>`).
+
+Probes: the 26 blocks of the proposed case `LAY-12-flat-parallel-edges`
+([decision 1449](../decisions/1449-flat-parallel-edges-probes-pending-reference-capture.md)), plus about 90 throwaway
+blocks. They were rendered with PlantUML 1.2026.10 on a **Windows host**. The proposed case awaits capture on the
+macOS reference host (1449). Committed LAY-50 and OBJ-03 output also provides evidence. Text widths on Windows differ
+from the reference host (an empty class `A` is 41.338 wide
+there and 41.659 on the reference host), so the coordinates below are that host's. The rule is stated in box
+geometry only and does not depend on the host.
+
+**Which links count.** All links between the two nodes form one fan, numbered i = 0 .. n-1 in **declaration order**.
+Every one of these is included:
+
+- any direction or direction hint that 16.3 leaves flat (`A -r-> B`, `B -l-> A`, `A <-r- B`: /i; `A -r-> B`,
+  `A -u-> B`, `A <|-r- B`, `A -l- B` in one fan: /u);
+- with or without a head (`A - B`: /j), and solid or dotted (/j);
+- any form 16.3 makes flat (`->`, `-r->`, `-right->`, and a `-->` absorbed by a flat one: /l);
+- member-qualified ends (`A::f -r-> B::x`; the end is the class, with no row anchoring: /m, /n), and map rows (`m`
+  with rows `a *-> t1`, `b *-> t1`, `c *-> t1`: the strands leave the map's box and use dependency
+  arrowheads with a 5 px shaft inset: /y and committed OBJ-03/n, o, v);
+- a `[hidden]` link: it takes its index and is not drawn (/k: the two visible links of three are at the outer
+  positions, the middle one is empty).
+
+**Which nodes.** The rule works on each node's **layout box** (its slot), not on the shape drawn, and clips against
+that box. It is measured for:
+
+| Node | Layout box | Evidence |
+|---|---|---|
+| class, object, interface and the other class-diagram boxes | the drawn box | /a to /u |
+| map | the whole map box; rows are ignored | /y (H 86, crossings 26.93 from `cy`), committed OBJ-03/n |
+| agent and rectangle (the other description boxes, such as component or node, are unmeasured and keep their ordinary routes) | the drawn box | committed LAY-50 h1-e |
+| state | the drawn box | probe `b2-states-three` (50 x 50, crossings 17.5 from `cy`) |
+| class-diagram `circle` | 18 x 24, centred on the circle's centre x and 3 below its centre y; the name under the circle is outside it | /v (crossings 30.888, 24, 17.112 for a circle centred at y 21), scope probes a and a2, and committed LAY-50 h4-right-up-circle (all CLASS) |
+| state `[*]`, old-activity `(*)` | 20 x 24, the circle at its top | /w (`[*] -r-> A` x 3, crossings 5.658 from `cy`, D 53), probe `c-old-activity-start-three` (6.607, D 42) |
+| actor, usecase | actor 27 x 78 (the name inside), usecase as drawn | probe `g-usecase-actor` |
+
+The circle, start-circle and actor boxes are **inferred** from where the crossings fall (the y offsets and the x
+of the clipped ends). They are not set out anywhere else in these specs. Node kinds not in the table were not
+probed and are outside this rule. The class-diagram circle, start-circle and actor boxes are measured
+top to bottom only; in left-to-right layouts those links keep their ordinary routes (decision 1450).
+
+**The rule (top to bottom).** Use node slots as in scale.md 10.1: `W = round(w)` and `H = round(h)`, with the box
+drawn at the left and top of its slot.
+
+- L is the **left** node of the pair and R the right one. Which node is the link's origin, its head or declared
+  first does not matter for the fan's shape (/f, /g, /h, /u).
+- `cxL` and `cxR` are the slot centres, and `D = cxR - cxL`.
+- `cy` is the rank's centre line. Both slots are centred on it, and a single flat link is drawn on it.
+- `H_L` is the slot height of L, and only of L: `f` (L short, R tall) and `g` (L tall, R short) give different fans
+  for the same pair of boxes.
+
+Link i has the offset `o_i = H_L x (1/2 - i / (n - 1))`, with y growing downwards. The **first declared link is the
+lowest** (`cy + H_L/2`) and the last the highest (`cy - H_L/2`), with even spacing between them. When n is odd, the
+middle link is straight on `cy`, identical to a single link (/b). Its unclipped curve is the cubic
+
+    P0 = (cxL, cy)   P1 = (cxL + D/3, cy + o_i)   P2 = (cxL + 2D/3, cy + o_i)   P3 = (cxR, cy)
+
+so `x(t) = cxL + t D` and `y(t) = cy + 3 t (1 - t) o_i`. The drawn piece is the part of this curve between the point
+where it leaves L's slot and the point where it enters R's slot, written as one `C` segment whose control points are
+those of that piece (the curve cut at both parameters). Both crossings lie on the curve, 0 to 0.36 **outside** the
+slot edge (never inside). The straight single link shows the same offset (/b: start x 47.242 for a slot ending at
+47).
+
+**Path direction.** The fan's shape is fixed by L and R, but each path is written **from the link's origin** (its
+`data-entity-1`) to the other node:
+
+- The origin is the **left operand** for `->`, `-r->`, `-right->`, `-d->`, `-down->`, `--`, `-` and their dotted
+  forms, whatever decoration is written at either end (`A <-r- B`, `A <|-r- B`, `A *-r- B`, `A o-r- B`, `A x-r- B`
+  all start at A).
+- The origin is the **right operand** for `-l-`/`-left-` and `-u-`/`-up-` with any decoration, and with none
+  (`A -l- B` starts at B).
+- So the path runs right to left when the origin is R. Examples: /h (`B -l-> A`, B on the right: from B), /u
+  (`A -u-> B`: 121.797 to 47.297; `A -l- B`: 126.755 to 47.297), committed LAY-50 h4-plain-up-class and
+  h5-g-opposing-flat-three, and LAY-22 t (`A - P` with A on the right: from A).
+
+Decorations stay at the end where they are written. At an end with an arrowhead, the tip is the crossing point, and
+that end of the path and the control point next to it move back together along the tangent at the tip: 5 px for
+`>` and `<` (class.md), about 16.8 for `|>` and `<|`, about 11.2 for `*` and `o`. When the head is at the origin, it
+is the path's **start** that moves back, so a path can start at its head end and its first point is off the slot
+(/u: `A <|-r- B` starts at 65.146 with the tip on A at 47.297; `A -u-> B` starts 4.96 short of B at 121.797). An end
+without a head is the crossing point itself (/j). The origin rule is not special to flat pairs. Of the links
+between two rectangular nodes, 6955 of 6964 in the committed feature and publisher output and 297 of 302 in these
+probes (including 29 link forms in one throwaway probe) start at `data-entity-1`. Every exception is a short link
+whose pull-back carries its start past the middle of the drawn piece, so the start lies nearer the other node: the
+nodesep-1 links below, and committed CLS-09 04, 21, 31 and 47, CLS-10 c, CMP-10 c, LAY-18 zz-ltr-hub-partners-1-0-2,
+LAY-22 d and k.
+
+**Narrow gap.** With `skinparam nodesep 1` (/x: two `A -r-> B`, slots 6..47 and 48..89) the fan still holds: the
+crossings are 18.0 from `cy`, which is `24 x 3t(1-t)` at t about 0.49. The drawn piece is then shorter than the
+arrowhead's 5 px pull-back, so the path runs **backwards**: `M47.172,53.996 C47.394,54.002 42.618,54.14 42.84,54.133`,
+with the tip at 47.838 on B's slot and the head lying over A. With L taller than R (probe `d2-nodesep-1-three-tall`),
+the outer links reach R through its top and bottom (tips at y 64.779 and 113.221), and the middle link is the same
+kind of backwards stub.
+
+**Consequences** (all measured):
+
+- **Pitch.** On each side the crossings that meet the same vertical face are evenly spaced. Their pitch is `H_L / (n - 1) x 3 t (1 - t)`, where t is
+  that side's crossing parameter, so each end has its own pitch. Crossings that
+  clip against a shorter box's top or bottom side (see below) share that side's y and are not on this pitch.
+- **Box size and gap.** The pitch grows with H_L and with the boxes' widths, and shrinks as the gap grows.
+- **Count.** For one pair of boxes, more links only fill in the same outermost positions (/a, /b, /c, /d all start
+  the outer links at y = 52.414 and 19.586 around `cy` 36).
+- **Top and bottom sides.** An outer curve can leave or enter a **shorter** box through its top or bottom side:
+  in /g the tip is on B's bottom edge at (78.434, 113.353), on a slot bottom of 113.
+
+| Block | n | H_L | D | crossings on L (y) | crossings on R, tips (y) |
+|---|---|---|---|---|---|
+| a, two | 2 | 48 | 59 | 52.414, 19.586 | 52.37, 19.63 |
+| d, eleven | 11 | 48 | 59 | 52.414, 49.131 ... 19.586 (pitch 3.283) | 52.37, 49.096 ... 19.63 |
+| e, nodesep 140 | 3 | 48 | 181 | 43.232, 36, 28.768 | 43.289, 36, 28.711 |
+| f, L short, R tall | 3 | 48 | 59 | 105.414, 89, 72.586 | 105.37, 89, 72.63 |
+| g, L tall, R short | 3 | 154 | 59 | 141.389, 89, 36.611 | (78.434, 113.353) on B's bottom, 89, (78.434, 64.647) on B's top |
+| h, `B -l-> A`, tail B tall, right | 3 | 48 | 59 | tips 105.414, 89, 72.586 (heads on L) | path starts 105.37, 89, 72.63 |
+| n, 11 member links, nodesep 140 | 11 | 295 | 181 | 203.278, 194.523 ... 115.722 | 204.975, 195.88 ... 114.025 |
+| community diagram (Windows render) | 11 | 388 | 373 | 340.465 ... 71.535 (pitch 26.893), x 276.14 | 318.755 ... 93.245 (pitch 22.551), x 415.976 |
+
+Over blocks a to q, u to y and the throwaway probes, every neighbouring flat pair without a label matches the rule
+to within 0.353 px at both ends. That covers 1 to 6 and 11 links, equal and unequal heights, wide boxes, nodesep 1,
+18, 60, 80, 100, 140 and 300, the node kinds in the table above, and the community diagram (0.138).
+
+**Left to right.** The flat pair stands one above the other. With x and y swapped, the same rule gives the fan's
+**shape**:
+
+- The curve runs between the two slot centres. They share the column centre `cx`, and D is the vertical distance
+  between them.
+- The offsets are horizontal, `o_i = W_low x (1/2 - i / (n - 1))` towards +x. `W_low` is the **slot width of the
+  lower node**, and only of that one.
+- The **first declared link is the rightmost**.
+- Each link is clipped at both slots in the same way.
+
+Evidence:
+
+- /p: three links at x = 44.604, 30.335 and 16.067 on 41-wide slots.
+- /q: the 191-wide node is lower, so the outer curves leave the narrow upper box through its sides (x 122.071) and
+  enter the wide one through its top.
+- The throwaway probes `x-ltr-wide-top` and `x2-ltr-wide-bottom`: swapping which node is wide swaps the fan.
+
+In both LTR blocks the origin is the left operand and is on top, so the paths run downwards; this agrees with the
+origin rule above, but a `-l-`, `-u-` or head-at-origin link in a left-to-right flat pair was not probed. In
+left-to-right diagrams `-d->` links run between ranks and keep 11.4.
+
+**Not covered by the rule.**
+
+- **Pairs that are not neighbours.** The rule needs the two nodes next to each other in the rank. With another node
+  between them the links run above the middle node as two- and three-segment curves (/t). A package can cause this
+  even when the source does not suggest it: in /z, tall `A` and short `C` are in package `P` and tall `B` is
+  outside, with two `A -r-> B`. The rank order comes out B, C, A (x 6, 79.5, 140), so A and B are not neighbours and
+  both links are three-segment curves over C, not a fan. Without the package (probe `e2-node-between-unlinked`) the
+  order is A, B, C and the pair fans as the rule says (141.389, 36.611).
+- **Labelled flat parallel links** take another route. The gap widens to fit the labels. The first labelled link is
+  straight on `cy` with its label above it. Further labelled links alternate below and above as three-segment curves,
+  with label baselines 26 apart (/r: 41.495, 67.495, 15.495; the first link is at y 49). When the set mixes labelled
+  and unlabelled links, the labelled one takes the centre and the others bend round its label, unevenly (/s: the
+  first starts 1.3 below `cy`, the third rises to 23 above it).
 
 ### 16.4 Rank spread of the rest (confirmed, unchanged)
 

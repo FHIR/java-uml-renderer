@@ -23,6 +23,8 @@
  */
 package org.hl7.fhir.uml.layout;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,6 +36,7 @@ import java.util.List;
  *   <li>{@code tailPoint}, {@code headPoint}: where the edge meets the outline of each end (for arrowheads); null
  *       for a hidden edge.
  *   <li>{@code label}, {@code tailLabel}, {@code headLabel}: the label boxes, or null.
+ *   <li>{@code flatFan}: whether this route is a strand of a same-rank fan, drawn from the link's SVG origin.
  * </ul>
  */
 public record EdgeRoute(
@@ -44,10 +47,26 @@ public record EdgeRoute(
     Coord headPoint,
     Box label,
     Box tailLabel,
-    Box headLabel) {
+    Box headLabel,
+    boolean flatFan) {
+
+  public EdgeRoute(String id, boolean hidden, List<Coord> path, Coord tailPoint, Coord headPoint, Box label,
+      Box tailLabel, Box headLabel) {
+    this(id, hidden, path, tailPoint, headPoint, label, tailLabel, headLabel, false);
+  }
 
   public EdgeRoute {
     path = List.copyOf(path);
+  }
+
+  /** The spline in SVG order. The route's arrowhead points and {@link #path()} stay in tail-to-head order. */
+  public List<Coord> drawingPath(boolean originAtHead) {
+    if (!flatFan || !originAtHead) {
+      return path;
+    }
+    List<Coord> reversed = new ArrayList<>(path);
+    Collections.reverse(reversed);
+    return reversed;
   }
 
   /** The path as a polyline sampled with {@code perSegment} points per Bezier segment (for checks and tests). */

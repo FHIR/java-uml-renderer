@@ -36,6 +36,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.graph.FlatFanSvg;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -45,6 +46,52 @@ import org.xml.sax.InputSource;
 
 /** The description renderer through the public API: typing, numbering and DOM order. */
 class DescriptionRendererTest {
+
+  @Test
+  void flatDescriptionLinksStartAtTheirMarkedOrigins() throws Exception {
+    var fan = new FlatFanSvg(svg("rectangle A", "rectangle B", "A -r-> B", "B -l-> A"));
+    fan.assertOppositeHeads(fan.rect("A"), fan.rect("B"), "ent0001", "ent0002");
+  }
+
+  @Test
+  void mixedCircleAndRectangleKeepTheirSingleLinkEndpointsInEitherOrder() throws Exception {
+    for (String left : new String[] {"circle A", "rectangle A"}) {
+      boolean circleFirst = left.startsWith("circle");
+      String right = circleFirst ? "rectangle B" : "circle B";
+      var single = new FlatFanSvg(svg(left, right, "A -r-> B"));
+      var parallel = new FlatFanSvg(svg(left, right, "A -r-> B", "A -r-> B", "A -r-> B"));
+      var baseline = single.strands().get(0);
+      var referenceBox = single.rect(circleFirst ? "B" : "A");
+      var box = parallel.rect(circleFirst ? "B" : "A");
+      assertEquals(3, parallel.strands().size());
+      for (var link : parallel.strands()) {
+        assertEquals(referenceBox.centerY(), circleFirst ? baseline.tip().y() : baseline.start().y(), 0.51);
+        assertEquals(box.centerY(), circleFirst ? link.tip().y() : link.start().y(), 0.51);
+        assertEquals(circleFirst ? box.x() : box.right(), circleFirst ? link.tip().x() : link.start().x(), 0.51);
+        Element circle = FlatFanSvg.element(parallel.entity(circleFirst ? "A" : "B"), "ellipse", 0);
+        Element referenceCircle = FlatFanSvg.element(single.entity(circleFirst ? "A" : "B"), "ellipse", 0);
+        var endpoint = circleFirst ? link.start() : link.tip();
+        var reference = circleFirst ? baseline.start() : baseline.tip();
+        assertEquals(reference.x() - FlatFanSvg.number(referenceCircle, "cx"),
+            endpoint.x() - FlatFanSvg.number(circle, "cx"), 0.001);
+        assertEquals(reference.y() - FlatFanSvg.number(referenceCircle, "cy"),
+            endpoint.y() - FlatFanSvg.number(circle, "cy"), 0.001);
+      }
+    }
+  }
+
+  @Test
+  void leftToRightDescriptionCirclesAndActorsKeepOrdinaryRoutes() throws Exception {
+    for (String kind : new String[] {"circle", "actor"}) {
+      var drawing = new FlatFanSvg(svg("left to right direction", "rectangle Anchor",
+          kind + " A", kind + " B", "A -r-> B", "A -r-> B", "A -r-> B"));
+      var links = drawing.strands();
+      assertEquals(3, links.size(), kind);
+      assertTrue(Math.abs(links.get(0).start().y() - links.get(0).tip().y()) > 1, kind);
+      assertEquals(links.get(0), links.get(1), kind);
+      assertEquals(links.get(1), links.get(2), kind);
+    }
+  }
 
   private static final UmlRenderer R = UmlRenderer.builder().build();
 

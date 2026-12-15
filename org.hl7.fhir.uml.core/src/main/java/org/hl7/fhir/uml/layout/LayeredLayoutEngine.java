@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -535,6 +536,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         boxRight = Math.max(boxRight, naturalBoxRight(orient(box(i)), i >= nn));
       }
       double pathRight = boxRight - NATURAL_PATH_MARGIN;
+      double[] fanOffsets = flatFanOffsets(es, obstacles);
       Map<String, EdgeRoute> routes = new LinkedHashMap<>();
       double hiddenLeft = firstRankNoteExtent();
       for (int i = 0; i < m; i++) {
@@ -545,7 +547,8 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         boolean measureHidden = edge.hidden() && (gm != null && gm.detourOffset > 0
             || ltr && opts.stateLayout() && !graph.notes().isEmpty()
             && edge.hint() != Hint.SAME_RANK && !edge.from().equals(edge.to()));
-        EdgeRoute path = deadline.expired() ? quickRoute(i) : route(i, obstacles, ink, pathRight, measureHidden);
+        EdgeRoute path = deadline.expired() ? quickRoute(i)
+            : route(i, obstacles, ink, pathRight, measureHidden, fanOffsets[i]);
         if (measureHidden && !path.path().isEmpty()) {
           hiddenLeft = Math.min(hiddenLeft, Geometry.xExtreme(path.path(), ltr, false));
           path = new EdgeRoute(edge.id(), true, List.of(), null, null, null, null, null);
@@ -583,6 +586,151 @@ public final class LayeredLayoutEngine implements LayoutEngine {
 
     private LevelLayout.EdgeGeom edgeGeometry(int edge) {
       return edgeSlot[edge] < 0 ? null : levels[edgeLevel[edge]].geom[edgeSlot[edge]];
+    }
+
+    /** Groups eligible actual endpoints in declaration order. Hidden edges still occupy a slot in the fan. */
+    private double[] flatFanOffsets(List<EdgeSpec> edges, Obstacles obstacles) {
+      double[] offsets = new double[edges.size()];
+      Arrays.fill(offsets, Double.NaN);
+      Map<Long, IntList> pairs = new LinkedHashMap<>();
+      for (int i = 0; i < edges.size() && !deadline.expired(); i++) {
+        LevelLayout.EdgeGeom gm = edgeGeometry(i);
+        if (gm == null || gm.kind != LevelLayout.FLAT_ADJACENT) {
+          continue;
+        }
+        EdgeSpec edge = edges.get(i);
+        int a = index.get(edge.from());
+        int b = index.get(edge.to());
+        if (a < nn && b < nn && graph.nodes().get(a).flatFanBox() != null
+            && graph.nodes().get(b).flatFanBox() != null) {
+          pairs.computeIfAbsent(LevelLayout.pairKey(a, b), unused -> new IntList()).add(i);
+        }
+      }
+      Map<Integer, Set<Integer>> flatOrder = null;
+      for (IntList pair : pairs.values()) {
+        if (deadline.expired()) {
+          break;
+        }
+        if (pair.size() < 2 || hasFanLabels(edges, pair)) {
+          continue;
+        }
+        EdgeSpec first = edges.get(pair.get(0));
+        int a = index.get(first.from());
+        int b = index.get(first.to());
+        if (!finalRankNeighbours(a, b, obstacles)) {
+          continue;
+        }
+        // Preserve the route when the reference puts a leaf between the endpoints of an implicit shortcut
+        // (LAY-22/a and o). A chain going back round a cycle does not make the direct flat link a shortcut.
+        if (hasAbsorbedRankLink(edges, pair)) {
+          if (flatOrder == null) {
+            flatOrder = flatOrder(edges);
+          }
+          if (spansFlatChain(flatOrder, a, b) || spansFlatChain(flatOrder, b, a)) {
+            continue;
+          }
+        }
+        // Internal x is drawing x in TB, drawing y in LTR. The latter takes the lower node's width.
+        int reference = (cx[a] < cx[b]) != ltr ? a : b;
+        double span = flatFanBox(reference).height();
+        for (int i = 0; i < pair.size(); i++) {
+          offsets[pair.get(i)] = span * (0.5 - i / (pair.size() - 1.0));
+        }
+      }
+      return offsets;
+    }
+
+    private boolean hasAbsorbedRankLink(List<EdgeSpec> edges, IntList pair) {
+      boolean absorbed = false;
+      boolean implicitFlat = false;
+      for (int i = 0; i < pair.size(); i++) {
+        EdgeSpec edge = edges.get(pair.get(i));
+        Hint hint = edge.hint();
+        if (hint == Hint.SAME_RANK || (ltr ? hint == Hint.UP || hint == Hint.DOWN
+            : hint == Hint.LEFT || hint == Hint.RIGHT)) {
+          return false;
+        }
+        boolean flat = hint == Hint.NONE && edge.minLength() == 0;
+        implicitFlat |= flat;
+        absorbed |= !flat;
+      }
+      return implicitFlat && absorbed;
+    }
+
+    private Map<Integer, Set<Integer>> flatOrder(List<EdgeSpec> edges) {
+      Map<Integer, Set<Integer>> after = new LinkedHashMap<>();
+      for (int i = 0; i < edges.size() && !deadline.expired(); i++) {
+        EdgeSpec edge = edges.get(i);
+        LevelLayout.EdgeGeom gm = edgeGeometry(i);
+        if (gm == null || gm.kind != LevelLayout.FLAT_ADJACENT && gm.kind != LevelLayout.FLAT_ARC) {
+          continue;
+        }
+        Hint hint = edge.hint();
+        boolean reverse = ltr ? hint == Hint.UP : hint == Hint.LEFT;
+        if (reverse || (ltr ? hint == Hint.DOWN : hint == Hint.RIGHT)
+            || hint == Hint.NONE && edge.minLength() == 0) {
+          int a = index.get(reverse ? edge.to() : edge.from());
+          int b = index.get(reverse ? edge.from() : edge.to());
+          if (a < nn && b < nn) {
+            after.computeIfAbsent(a, unused -> new HashSet<>()).add(b);
+          }
+        }
+      }
+      return after;
+    }
+
+    private boolean spansFlatChain(Map<Integer, Set<Integer>> after, int a, int b) {
+      Set<Integer> successors = after.getOrDefault(a, Set.of());
+      if (!successors.contains(b)) {
+        return false;
+      }
+      for (int between : successors) {
+        if (deadline.expired()) {
+          return true;
+        }
+        if (between != a && between != b && after.getOrDefault(between, Set.of()).contains(b)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /** An unranked grid leaf inside a package can still occupy the space between two leaves on its parent's band. */
+    private boolean finalRankNeighbours(int a, int b, Obstacles obstacles) {
+      if (container[a] != container[b]) {
+        return false;
+      }
+      LevelLayout level = levels[container[a]];
+      int rank = level.rank[slotOf[a]];
+      if (rank < 0 || rank != level.rank[slotOf[b]] || !FlatFan.centred(flatFanBox(a), flatFanBox(b))) {
+        return false;
+      }
+      Box left = box(cx[a] <= cx[b] ? a : b);
+      Box right = box(cx[a] <= cx[b] ? b : a);
+      double top = Math.max(left.y(), right.y());
+      double bottom = Math.min(left.bottom(), right.bottom());
+      return right.x() >= left.right() && bottom > top
+          && !obstacles.overlapsAny(new Box(left.right(), top, right.x() - left.right(), bottom - top));
+    }
+
+    private Box flatFanBox(int i) {
+      Box local = graph.nodes().get(i).flatFanBox();
+      if (ltr) {
+        local = local.transpose();
+      }
+      Box node = box(i);
+      return new Box(node.x() + local.x(), node.y() + local.y(),
+          Math.round(local.width()), Math.round(local.height()));
+    }
+
+    private static boolean hasFanLabels(List<EdgeSpec> edges, IntList pair) {
+      for (int i = 0; i < pair.size(); i++) {
+        EdgeSpec edge = edges.get(pair.get(i));
+        if (edge.label() != null || edge.tailLabel() != null || edge.headLabel() != null || edge.noteLabel()) {
+          return true;
+        }
+      }
+      return false;
     }
 
     private List<Coord> fitDetour(int level, LevelLayout.EdgeGeom gm, Box from, Box to) {
@@ -829,7 +977,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       return new EdgeRoute(spec.id(), false, Geometry.straight(List.of(p, q)), p, q, null, null, null);
     }
 
-    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink, double right, boolean measureHidden) {
+    EdgeRoute route(int i, Obstacles obstacles, Obstacles ink, double right, boolean measureHidden, double fanOffset) {
       EdgeSpec spec = graph.edges().get(i);
       if (spec.hidden() && !measureHidden) {
         return new EdgeRoute(spec.id(), true, List.of(), null, null, null, null, null);
@@ -840,6 +988,12 @@ public final class LayeredLayoutEngine implements LayoutEngine {
       LevelLayout.EdgeGeom gm = edgeGeometry(i);
       Box ba = box(a);
       Box bb = box(b);
+      if (!spec.hidden() && !Double.isNaN(fanOffset)) {
+        EdgeRoute fan = FlatFan.route(spec, flatFanBox(a), flatFanBox(b), ltr, fanOffset);
+        if (fan != null && !ink.hitsSampled(fan.sampled(12), a, b)) {
+          return fan;
+        }
+      }
       Size lab = spec.label() == null ? null : (ltr ? spec.label().transpose() : spec.label());
       int side = ltr ? -1 : 1;
       PortApproach startPort = spec.hidden() || a == b || edgeKindOverride[i] == 1 ? null : portApproach(a, b);
@@ -1635,7 +1789,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
         p.add(c.transpose());
       }
       return new EdgeRoute(r.id(), r.hidden(), p, orient(r.tailPoint()), orient(r.headPoint()), orient(r.label()),
-          orient(r.tailLabel()), orient(r.headLabel()));
+          orient(r.tailLabel()), orient(r.headLabel()), r.flatFan());
     }
 
     static EdgeRoute translate(EdgeRoute r, double dx, double dy) {
@@ -1647,7 +1801,7 @@ public final class LayeredLayoutEngine implements LayoutEngine {
           r.headPoint() == null ? null : r.headPoint().translate(dx, dy),
           r.label() == null ? null : r.label().translate(dx, dy),
           r.tailLabel() == null ? null : r.tailLabel().translate(dx, dy),
-          r.headLabel() == null ? null : r.headLabel().translate(dx, dy));
+          r.headLabel() == null ? null : r.headLabel().translate(dx, dy), r.flatFan());
     }
   }
 }

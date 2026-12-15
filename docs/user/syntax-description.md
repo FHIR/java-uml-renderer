@@ -100,6 +100,10 @@ UC1 .> UC2 : <<include>>
 The ArchiMate library and the `archimate` keyword are covered on
 [Icons, sprites and libraries](icons-and-libraries.md#archimate).
 
+Unlabelled parallel links between neighbouring elements on one rank can fan out in declaration order. This applies
+to supported pairs of agents, rectangles and use cases that share a slot centre line. Stick-figure actors can
+participate in top-to-bottom diagrams. Circles keep their ordinary routes.
+
 Ports draw as labelled squares on the container border. Use the port name or alias at either end of a link.
 In plain description diagrams, sibling ports have separate squares and ordinary children stay clear of the
 border. Links to outside elements can go around the container to reach the port from outside. Routing can

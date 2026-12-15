@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.hl7.fhir.uml.RenderRequest;
 import org.hl7.fhir.uml.RenderResult;
 import org.hl7.fhir.uml.UmlRenderer;
+import org.hl7.fhir.uml.graph.FlatFanSvg;
 import org.junit.jupiter.api.Test;
 
 /** The legacy activity renderer through the public API: numbering, markers and the rules of decision 0911. */
@@ -62,6 +63,12 @@ class OldActivityRendererTest {
     String s = svg("(*) --> \"First\"");
     assertFalse(s.contains("data-qualified-name=\"First\""), s);
     assertTrue(s.contains("rx=\"12.5\""), s);
+  }
+
+  @Test
+  void flatActivityLinksStartAtTheirMarkedOrigins() throws Exception {
+    var fan = new FlatFanSvg(svg("\"A\" -right-> \"B\"", "\"B\" -left-> \"A\"", "\"B\" --> (*)"));
+    fan.assertOppositeHeads(fan.rect(0), fan.rect(1), "ent0001", "ent0002");
   }
 
   @Test

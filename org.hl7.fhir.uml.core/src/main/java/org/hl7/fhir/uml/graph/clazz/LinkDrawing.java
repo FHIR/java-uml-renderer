@@ -115,7 +115,7 @@ public final class LinkDrawing {
    * start (tail) to the outline point of each end.
    */
   public static List<Element> drawRoute(Relation.End leftEnd, Relation.End rightEnd, EdgeRoute route, Paint colour,
-      double width, double[] dash) {
+      double width, double[] dash, boolean originAtHead) {
     List<Element> els = new ArrayList<>();
     List<Coord> path = route.path();
     if (leftEnd != Relation.End.NONE && route.tailPoint() != null) {
@@ -124,13 +124,8 @@ public final class LinkDrawing {
     if (rightEnd != Relation.End.NONE && route.headPoint() != null) {
       els.addAll(endGlyph(rightEnd, route.headPoint(), path.get(path.size() - 1), colour));
     }
-    PathData pd = new PathData();
-    pd.moveTo(path.get(0).x(), path.get(0).y());
-    for (int k = 1; k + 2 < path.size(); k += 3) {
-      pd.cubicTo(path.get(k).x(), path.get(k).y(), path.get(k + 1).x(), path.get(k + 1).y(), path.get(k + 2).x(),
-          path.get(k + 2).y());
-    }
-    els.add(new PathShape(pd, Paint.NONE, new Stroke(colour, width, dash, false)));
+    els.add(new PathShape(GraphDraw.path(route.drawingPath(originAtHead)), Paint.NONE, new Stroke(colour, width, dash,
+        false)));
     return els;
   }
 
@@ -163,6 +158,14 @@ public final class LinkDrawing {
       case NESTED -> 16;
       case CROW_ZERO_ONE -> 15;
       case CROW_ZERO_MANY -> 18;
+    };
+  }
+
+  public static double flatFanInset(Relation.End end) {
+    return switch (end) {
+      case EXTENDS -> 16.8;
+      case COMPOSITION, AGGREGATION -> 11.2;
+      default -> inset(end);
     };
   }
 

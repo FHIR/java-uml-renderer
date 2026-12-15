@@ -318,7 +318,12 @@ final class OldActivityScene {
       Size s = sizeOf(n);
       String parent = n.partition().isEmpty() || !parts.containsKey(n.partition()) ? null : "p:" + n.partition();
       NodeShape shape = n.kind() == OldActivityDiagram.Kind.DECISION ? NodeShape.DIAMOND : NodeShape.RECTANGLE;
-      gb.node(new NodeSpec("n:" + n.id(), s.width(), s.height(), shape, parent));
+      NodeSpec spec = new NodeSpec("n:" + n.id(), s.width(), s.height(), shape, parent);
+      gb.node(switch (n.kind()) {
+        case ACTIVITY -> spec;
+        case START, END -> spec.withFlatFanBox(ltr ? null : new Box((s.width() - 20) / 2, 0, 20, SHIELD));
+        default -> spec.withFlatFanBox(null);
+      });
     }
     List<Integer> noteIdx = new ArrayList<>();
     for (int i = 0; i < d.notes().size(); i++) {
@@ -326,7 +331,7 @@ final class OldActivityScene {
       TextLayout t = noteText(i);
       OldActivityDiagram.Node target = byId.get(nt.targetId());
       String parent = target == null || target.partition().isEmpty() ? null : "p:" + target.partition();
-      gb.node(new NodeSpec("q:" + i, t.width() + 21, t.height() + 10, null, parent));
+      gb.node(new NodeSpec("q:" + i, t.width() + 21, t.height() + 10, null, parent).withFlatFanBox(null));
       noteIdx.add(i);
     }
     for (int i = 0; i < d.links().size(); i++) {
@@ -537,7 +542,8 @@ final class OldActivityScene {
   private Group link(int i, OldActivityDiagram.Link l, EdgeRoute route) {
     String e1 = GraphDraw.ent(ent(l.from()));
     String e2 = GraphDraw.ent(ent(l.to()));
-    Markers mk = (inverted(l) ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
+    boolean originAtHead = route.flatFan() ? l.arrow().originAtHead() : inverted(l);
+    Markers mk = (originAtHead ? Markers.of("link").ends(e2, e1) : Markers.of("link").ends(e1, e2))
         .id("lnk" + linkNum.get(i)).linkType("dependency");
     ArrowSpec a = l.arrow();
     Paint colour = look.arrowColour();
@@ -569,7 +575,8 @@ final class OldActivityScene {
       }
       els.add(GraphDraw.arrowHead(route.headPoint(), dx / len, dy / len, colour, 1));
     }
-    els.add(new PathShape(GraphDraw.path(path), Paint.NONE, new Stroke(colour, width, dash, false)));
+    els.add(new PathShape(GraphDraw.path(route.drawingPath(originAtHead)), Paint.NONE,
+        new Stroke(colour, width, dash, false)));
     if (!l.label().isEmpty() && route.label() != null) {
       TextLayout tl = labelText(l.label());
       els.addAll(TextDrawing.draw(tl, route.label().x(), route.label().y(), look.arrowFontColour(), m));
